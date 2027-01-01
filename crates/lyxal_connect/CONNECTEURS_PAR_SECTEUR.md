@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P7 à P24 ; P1 à P6 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P11 à P24 ; P1 à P10 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -17,9 +17,9 @@
 ## En bref
 
 - Les **22 sections** de la nouvelle nomenclature ont une réponse, découpées en 28 fiches de métiers.
-- **114 services** avec une source technique ouverte manquent aux lots P1 à P24, dont **27 indispensables** à leur métier, plus une quarantaine pour l'agriculture, l'automobile et l'assurance (dont 14 indispensables, quelques-uns communs aux deux comptes). Quelques-uns étaient déjà cités dans les accès à demander ou la deuxième vague, sans source vérifiée.
+- **113 services** avec une source technique ouverte manquent aux lots P1 à P24, dont **26 indispensables** à leur métier, plus une quarantaine pour l'agriculture, l'automobile et l'assurance (dont 14 indispensables, quelques-uns communs aux deux comptes). Quelques-uns étaient déjà cités dans les accès à demander ou la deuxième vague, sans source vérifiée.
 - **Le vrai blocage français** : coiffure, pharmacie, notaires, syndics, crèches, aide à domicile, campings et industrie travaillent avec des logiciels **sans documentation publique**. Là, il faut des accords, pas du code.
-- **Meilleur gain immédiat** : Wedof, Apimo, Billetweb, BeezUP et Trackdéchets.
+- **Meilleur gain immédiat** : Apimo, Billetweb, BeezUP et Trackdéchets.
 
 ## 1. Le cadre : la nomenclature de l'Insee
 
@@ -65,7 +65,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo, odoo, dolibarr, salesforce, folk, close, nocrm | P18 | — |
 | Comptabilité et facturation | pennylane, evoliz, abby, inqom, quickbooks, axonaut, sage_active, vosfactures, myunisoft, chift | — | Cegid, EBP, Sage 50/100, Tiime |
 | Facturation électronique | chorus_pro, pennylane, evoliz, abby | connecteur générique XP Z12-013 | fichiers AFNOR |
-| Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez | P8 | **Silae**, Skello, Combo, Swile, Edenred |
+| Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez, welcome_to_the_jungle, teamtailor, personio, hibob, recruitee, workable | — | **Silae**, Skello, Combo, Swile, Edenred |
 | Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma, gocardless, mollie, paypal, payplug, stancer, square | P15 | Agicap, Mangopay |
 | Signature et documents | yousign, pandadoc | P14 | — |
 | Rendez-vous, formulaires | calendly, cal_com, acuity, typeform, tally, jotform | — | — |
@@ -264,7 +264,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 **Métiers** : boutique de quartier, boulangerie, fleuriste, opticien (§23), pharmacie (§23), grande distribution, grossiste, vente en ligne.
 
 - **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, square, mollie, paypal, payplug, stancer, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
-- **Planifiés** : Lightspeed (P10), Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés au lot P10** : `lightspeed_retail` (caisse de magasin).
+- **Planifiés** : Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -304,7 +305,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 - **Données publiques** : RappelConso (rappels de produits) et prix des carburants sont **déjà accessibles** avec notre connecteur `data_economie` [V, 19 554 rappels]. À montrer aux clients, sans rien écrire.
 - **Boulangerie et fleuriste** : aucun logiciel propre au métier avec une API publique. La réponse est : caisse (Loyverse, `sumup`, `square`, Lightspeed), livraison (§13) et socle.
-- **Ordre** : P3 et P10 (caisses) → BeezUP → Octopia → Loyverse → fidélité.
+- **Ordre** : BeezUP → Octopia → Loyverse → fidélité.
 
 ## 10. G — Commerce et réparation automobiles
 
@@ -418,8 +419,8 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 **Métiers** : hôtels, campings, locations, offices de tourisme, agences de voyages, activités.
 
-- **Planifiés** : Mews, Cloudbeds, Guesty, Smoobu, Beds24, Hostaway (P9).
-- **Livrés utiles** : le socle seulement. **C'est le secteur le moins servi aujourd'hui avec la restauration.**
+- **Livrés utiles** : `mews`, `cloudbeds`, `guesty`, `hostaway`, `beds24` et le socle.
+- **Planifié** : Smoobu (signature propre de chaque requête, à décider par le CTO).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -434,7 +435,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 | Accès à demander | Métier, usage | Constat |
 |---|---|---|
-| **Booking.com** (connectivité), **Airbnb**, **Expedia** | Première source de réservations [S] | [V] documentations publiques, mais usage réservé aux partenaires agréés. À passer par Apaleo, Mews ou Smoobu en attendant |
+| **Booking.com** (connectivité), **Airbnb**, **Expedia** | Première source de réservations [S] | [V] documentations publiques, mais usage réservé aux partenaires agréés. À passer par Mews, Cloudbeds, Guesty, Hostaway ou Beds24 en attendant |
 | **D-Edge, Amenitiz, Medialog, Thaïs PMS, Septeo Hospitality** | Logiciels d'hôtel français ; aucun chiffre trouvé | [V] sites ouverts, pas de documentation publique |
 | **eSeason, Inaxel, Secureholiday (Ctoutvert)** | **Campings** ; aucun chiffre trouvé | [V] sites ouverts, pas de documentation ; aucun service de camping n'a pu être vérifié |
 | Oracle OPERA Cloud | Hôtels de chaîne | [V] fichiers de description publics sur le dépôt d'Oracle ; environnement chez le client |
@@ -442,13 +443,13 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Données publiques** : classement des hébergements d'Atout France ([V] site ouvert, connexion demandée), OpenAgenda (§25).
 - **Logiciels libres** : QloApps (hôtel, bâti sur PrestaShop).
-- **Ordre** : P9 → Apaleo → DATAtourisme → demandes camping.
+- **Ordre** : Apaleo → DATAtourisme → demandes camping.
 
 ## 13. I — Restauration
 
 **Métiers** : restaurants, cafés, restauration rapide, cantines, traiteurs, cuisines de livraison.
 
-- **Planifiés** : Lightspeed Restaurant, Innovorder, HubRise, TheFork (P10).
+- **Livrés utiles** : `lightspeed_restaurant`, `innovorder`, `hubrise`, `thefork` et le socle.
 - **Déjà dans les accès à demander** : Zelty, Zenchef, L'Addition (12 000 clients selon un comparatif tiers [S]), Cashpad.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
@@ -471,7 +472,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Données publiques** : Alim'confiance (contrôles d'hygiène) par le connecteur `opendatasoft`, livré [V].
 - **Logiciels libres** : TastyIgniter (commande et réservation).
-- **Ordre** : P10 → Koust → Deliverect (un seul connecteur, plusieurs plateformes) → Deliveroo → demandes Zelty, L'Addition, Zenchef.
+- **Ordre** : Koust → Deliverect (un seul connecteur, plusieurs plateformes) → Deliveroo → demandes Zelty, L'Addition, Zenchef.
 
 ## 14. J — Édition, médias, production de contenu
 
@@ -711,14 +712,13 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 **Métiers** : organismes de formation, CFA, écoles privées, collèges et lycées, écoles supérieures, formateurs indépendants, soutien scolaire.
 
-- **Livrés** : la_bonne_alternance, livestorm, zoom, google (Classroom compris), jours_feries, yousign, helloasso.
-- **Planifiés** : Digiforma, Dendreo, Edusign, 360Learning, Moodle (P7). Digiforma : plus de 5 500 organismes [S, sites tiers].
+- **Livrés** : la_bonne_alternance, livestorm, zoom, google (Classroom compris), jours_feries, yousign, helloasso, learning360, edusign, wedof, dendreo, moodle.
+- **Planifiés** : Digiforma (reste du P7, compte nécessaire). Digiforma : plus de 5 500 organismes [S, sites tiers].
 
 **Organismes de formation et CFA**
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
-| **Wedof** | AP | **Dossiers CPF (Mon Compte Formation), certifications, passage vers France Compétences** ; aucun chiffre trouvé | [V] `www.wedof.fr/api/doc.json` (OpenAPI 3.0) | clé `X-API-KEY` | 243 op. | Compte pour essayer | I |
 | **TalentLMS** | PD NG, Z474 | Cours en ligne ; aucun chiffre trouvé pour la France | [V] document PDF de l'API | [S] clé en Basic | à compter | Description à écrire | U |
 | **Rise Up** | 0/5 | Formation en entreprise, éditeur français ; aucun chiffre trouvé | [V] `docs.api.riseup.ai` (Postman) | [S] connexion d'application | à compter | Conversion Postman (A9) | U |
 | **Klaxoon** | PD | Ateliers et animation, éditeur français ; aucun chiffre trouvé | [V] `developers.klaxoon.com/klaxoon/llms.txt` | [S] OAuth 2.0 | ~40 pages | Description à réunir | U |
@@ -733,7 +733,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 | Accès à demander | Métier, usage | Constat |
 |---|---|---|
 | **OPCO — « API Convergence »** | Envoyer contrats d'apprentissage, pièces et factures aux **11 OPCO** avec une seule norme | [V] article détaillé : la documentation est hébergée par le portail commun <https://www.cfadock.fr> ; page `api.cfadock.fr` avec connexion. [S] clé par OPCO et par CFA. **Indispensable aux CFA** |
-| **EDOF / Mon Compte Formation** (Caisse des Dépôts) | Dossiers CPF | **Aucune API publique officielle trouvée.** Site injoignable d'ici. Wedof est la voie documentée |
+| **EDOF / Mon Compte Formation** (Caisse des Dépôts) | Dossiers CPF | **Aucune API publique officielle trouvée.** Site injoignable d'ici. Wedof (`wedof`, livré) est la voie documentée |
 | **Ypareo** (Ymag, Septeo) | Gestion des CFA ; plus de 2 500 clients [S, page d'un partenaire] | Une clé se crée dans le logiciel [S] ; pas de documentation publique |
 | **Pronote, Pronote Campus** (Index Éducation, Docaposte) | Vie scolaire ; 90 % des collèges et lycées publics (éditeur) [V] | API web de Pronote Campus citée dans la plaquette de l'éditeur [S] ; pas de référence publique. Ne pas utiliser les bibliothèques non officielles de Pronote |
 | **École Directe, Charlemagne** (Aplim) | Établissements privés ; aucun chiffre trouvé | [V] pas de documentation publique |
@@ -742,9 +742,9 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 - **Qualiopi** : il n'existe pas d'API de certification trouvée. La **liste publique des organismes de formation**, avec leur certification, est un fichier ouvert [V, data.gouv.fr] ; de même pour les répertoires RNCP et RS [V].
 - **Données publiques** : annuaire des écoles et calendrier scolaire (data.education.gouv.fr [V]), par le générique.
-- **Logiciels libres** : Moodle (P7), Chamilo, Canvas LMS.
+- **Logiciels libres** : Moodle (livré), Chamilo, Canvas LMS.
 - **Écarté** : la description de Pix (497 op.) est ouverte, mais ce sont surtout des routes internes de son site.
-- **Ordre** : P7 → **Wedof** → demande CFADock → génériques → Ypareo et Index Éducation.
+- **Ordre** : compte Digiforma → demande CFADock → génériques → Ypareo et Index Éducation.
 
 ## 23. R — Santé
 
@@ -904,15 +904,15 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | Rang | Secteur | Pourquoi | Premier travail |
 |---|---|---|---|
 | 1 | **Socle, connecteurs génériques** (§2) | Déjà presque écrits ; servent une dizaine de secteurs | Opendatasoft et Data Fair livrés ; reste VIES |
-| 2 | **Commerce** (§9) | PrestaShop (19,3 % des boutiques) livré ; beaucoup de sources ouvertes | P3, P10, puis BeezUP, Octopia, Loyverse |
-| 3 | **Formation** (§22) | Demandé par le CTO ; Wedof ouvre les dossiers CPF | P7, Wedof ; demande CFADock |
+| 2 | **Commerce** (§9) | PrestaShop (19,3 % des boutiques) livré ; beaucoup de sources ouvertes | BeezUP, Octopia, Loyverse |
+| 3 | **Formation** (§22) | Demandé par le CTO ; P7 et Wedof (dossiers CPF) livrés | Compte Digiforma, demande CFADock |
 | 4 | **Immobilier** (§18) | Apimo est faisable tout de suite, contrairement à ce qu'on pensait | Apimo, DossierFacile |
-| 5 | **Restauration** (§13) | Rien de livré ; Koust et Deliverect documentés | P10, Koust, Deliverect |
+| 5 | **Restauration** (§13) | P10 livré ; Koust et Deliverect documentés | Koust, Deliverect |
 | 6 | **Culture et événements** (§25) | Trois services français, petits et ouverts | Billetweb, Pass Culture, OpenAgenda |
 | 7 | **Déchets et eau** (§7) | Usage obligatoire [S], API d'État documentée | Trackdéchets |
 | 8 | **Collectivités et associations** (§21, §27) | API d'État ouvertes ; Aides-territoires sert les deux | Démarche Numérique, Aides-territoires, Paheko |
 | 9 | **Agriculture** (§3) | Cinq services lisibles sans accord ; Isagri, le plus important, demande un partenariat | Weenat, Sencrop, Baqio, Agence Bio, Hub'Eau ; demande Isagri |
-| 10 | **Hôtellerie et tourisme** (§12) | P9 d'abord ; les hôtels français restent fermés | P9, Apaleo, DATAtourisme |
+| 10 | **Hôtellerie et tourisme** (§12) | P9 livré ; les hôtels français restent fermés | Apaleo, DATAtourisme |
 | 11 | **Transport** (§11) | P6 (livré) et P11 couvrent l'essentiel | Demande Mobilic, Stuart |
 | 12 | **Automobile** (§10) | Location et données publiques faisables ; garages et cote fermés | Fleetee, transport.data.gouv.fr ; demandes Leboncoin Auto, DARVA, logiciels de garage |
 | 13 | **BTP** (§8) | Procore et données publiques livrés ; le reste dépend d'accords | Accès éditeurs |

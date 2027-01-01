@@ -1,0 +1,811 @@
+{
+  "operations": [
+    {
+      "id": "delivery_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la livraison d'une commande",
+        "en": "Get the delivery of an order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery"
+        ]
+      },
+      "output": {
+        "redact": [
+          "driver_phone_access_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "delivery_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer la livraison d'une commande",
+        "en": "Create the delivery of an order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "estimated_pickup_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "estimated_dropoff_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "tracking_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "driver_latitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "driver_longitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "assigned_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "pickup_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "delivered_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "cancelled_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "driver_position_updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery"
+        ],
+        "body": {
+          "json": {
+            "carrier": "input.carrier",
+            "carrier_ref": "input.carrier_ref",
+            "ref": "input.ref",
+            "status": "input.status",
+            "fee": "input.fee",
+            "estimated_pickup_at": "input.estimated_pickup_at",
+            "estimated_dropoff_at": "input.estimated_dropoff_at",
+            "tracking_url": "input.tracking_url",
+            "driver_name": "input.driver_name",
+            "driver_phone": "input.driver_phone",
+            "driver_latitude": "input.driver_latitude",
+            "driver_longitude": "input.driver_longitude",
+            "assigned_at": "input.assigned_at",
+            "pickup_at": "input.pickup_at",
+            "delivered_at": "input.delivered_at",
+            "cancelled_at": "input.cancelled_at",
+            "driver_position_updated_at": "input.driver_position_updated_at"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "driver_phone_access_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "delivery_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la livraison d'une commande",
+        "en": "Update the delivery of an order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "carrier_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "estimated_pickup_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "estimated_dropoff_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "tracking_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "driver_latitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "driver_longitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "assigned_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "pickup_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "delivered_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "cancelled_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "driver_position_updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery"
+        ],
+        "body": {
+          "json": {
+            "carrier": "input.carrier",
+            "carrier_ref": "input.carrier_ref",
+            "ref": "input.ref",
+            "status": "input.status",
+            "fee": "input.fee",
+            "estimated_pickup_at": "input.estimated_pickup_at",
+            "estimated_dropoff_at": "input.estimated_dropoff_at",
+            "tracking_url": "input.tracking_url",
+            "driver_name": "input.driver_name",
+            "driver_phone": "input.driver_phone",
+            "driver_latitude": "input.driver_latitude",
+            "driver_longitude": "input.driver_longitude",
+            "assigned_at": "input.assigned_at",
+            "pickup_at": "input.pickup_at",
+            "delivered_at": "input.delivered_at",
+            "cancelled_at": "input.cancelled_at",
+            "driver_position_updated_at": "input.driver_position_updated_at"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "driver_phone_access_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "delivery_quote_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devis de livraison",
+        "en": "List delivery quotes"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery_quotes"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "delivery_quote_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Proposer un devis de livraison",
+        "en": "Create a delivery quote"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "estimated_pickup_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "estimated_dropoff_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery_quotes"
+        ],
+        "body": {
+          "json": {
+            "carrier": "input.carrier",
+            "carrier_ref": "input.carrier_ref",
+            "ref": "input.ref",
+            "fee": "input.fee",
+            "estimated_pickup_at": "input.estimated_pickup_at",
+            "estimated_dropoff_at": "input.estimated_dropoff_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "delivery_quote_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un devis de livraison",
+        "en": "Get a delivery quote"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "delivery_quote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery_quotes",
+          "input.delivery_quote_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "delivery_quote_accept",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter un devis de livraison",
+        "en": "Accept a delivery quote"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "delivery_quote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "location",
+          "orders",
+          "input.order_id",
+          "delivery_quotes",
+          "input.delivery_quote_id",
+          "accept"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    }
+  ]
+}

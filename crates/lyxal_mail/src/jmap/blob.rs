@@ -8,85 +8,58 @@ use std::collections::{BTreeSet, HashMap};
 use bytes::Bytes;
 use futures::stream::{self, BoxStream};
 use futures::StreamExt;
-use lyxal_mail_proto::jmap::core::error::MethodError;
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::MethodError;
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource, PartPath};
 use lyxal_mail_proto::jmap::mail::body::{blob_part, part_content};
 use lyxal_mail_proto::jmap::mail::decode::PartDecoder;
 use lyxal_mail_proto::mime::{self, BodyPart, MimeLimits};
 use lyxal_storage::ByteRange;
-use lyxal_surreal::{SurrealPool, ToSql};
+use lyxal_surreal::ToSql;
 
 use super::email::BATCH;
 use super::read::Pieces;
-use super::service::Meter;
-use super::{id, method_error, unreadable, Inner, MailJmap, MailScope};
+use super::{id, method_error, unreadable, Inner, MailScope};
 use crate::error::{MailError, MailResult};
 use crate::imap::structure;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{ContentLocation, EmailPart, EmailRow, UploadOpenParams};
-use crate::net::MemoryReservation;
+use lyxal_jmap::service::{Download, Meter};
 
 /// Fichiers téléversés lus ensemble : borne de `fn::mail_upload_open`.
 const MAX_UPLOADS: usize = 500;
 
-/// Contenu prêt à envoyer.
-pub struct Download {
-    /// Taille exacte, en octets.
-    pub size: u64,
-    /// Octets ; une erreur met fin au flux, jamais une fin normale.
-    pub content: BoxStream<'static, MailResult<Bytes>>,
-}
-
-impl MailJmap {
-    /// Contenu `blob` du compte `account`, au nom de la personne (`user` : sa session). `None` si
-    /// le compte n'est pas le sien ou si le contenu n'existe pas, sans distinction.
-    ///
-    /// # Errors
-    ///
-    /// Erreur de méthode : borne de mémoire, service indisponible, échec.
-    pub async fn download(
+impl MailScope {
+    /// Contenu `blob` du compte ; `None` s'il n'existe pas.
+    pub(super) async fn open_download(
         &self,
-        user: SurrealPool,
-        account: &str,
-        blob: &str,
-        mut meter: Meter,
+        blob: &Id,
+        meter: &mut Meter,
     ) -> Result<Option<Download>, MethodError> {
-        let Some((id, grant)) = self.grant(user.clone()).await? else {
+        let Some(blob) = BlobRef::parse(blob) else {
             return Ok(None);
         };
-        let blob = Id::new(blob).and_then(|blob| BlobRef::parse(&blob));
-        let Some(blob) = blob.filter(|_| id.as_str() == account) else {
-            return Ok(None);
-        };
-        let scope = self.scope(user, id, grant);
-        let stored = scope.stored(std::iter::once(&blob)).await?;
+        if let BlobSource::Sieve { script, version } = &blob.source {
+            let text = self.sieve_text(script, *version, meter).await?;
+            return Ok(text.map(|text| {
+                let size = text.len() as u64;
+                let chunk = std::future::ready(Ok(Bytes::from(text)));
+                Download {
+                    size,
+                    content: stream::once(chunk).boxed(),
+                }
+            }));
+        }
+        let stored = self.stored(std::iter::once(&blob)).await?;
         let Some(file) = stored.get(&blob.source) else {
             return Ok(None);
         };
-        self.0
-            .open_blob(file, &blob.part, &mut meter)
-            .await
-            .map(|opened| {
-                opened.map(|(size, content)| Download {
-                    size,
-                    content: hold(content, meter.into_reservation()),
-                })
-            })
+        let opened = self.mail.open_blob(file, &blob.part, meter).await?;
+        Ok(opened.map(|(size, content)| Download {
+            size,
+            content: content.map(|chunk| chunk.map_err(method_error)).boxed(),
+        }))
     }
-}
-
-/// Flux qui garde la mémoire réservée jusqu'à sa fin.
-fn hold(
-    content: BoxStream<'static, MailResult<Bytes>>,
-    reservation: MemoryReservation,
-) -> BoxStream<'static, MailResult<Bytes>> {
-    content
-        .map(move |chunk| {
-            let _held = &reservation;
-            chunk
-        })
-        .boxed()
 }
 
 /// Contenu rangé d'un compte : message, ou fichier téléversé.
@@ -99,7 +72,8 @@ pub(super) struct Stored {
 }
 
 impl MailScope {
-    /// Contenus du compte désignés par `blobs`. Inconnu, échu ou d'un autre compte : absent.
+    /// Contenus du compte désignés par `blobs`. Inconnu, échu ou d'un autre compte : absent ; un
+    /// script aussi, qui ne se joint pas à un message.
     pub(super) async fn stored(
         &self,
         blobs: impl Iterator<Item = &BlobRef>,
@@ -109,6 +83,8 @@ impl MailScope {
             match &blob.source {
                 BlobSource::Email(id) => emails.insert(id.as_str().to_owned()),
                 BlobSource::Upload(id) => uploads.insert(id.as_str().to_owned()),
+                // Texte en base, pas un fichier : `MailScope::sieve_text`
+                BlobSource::Sieve { .. } => false,
             };
         }
         let mut stored = HashMap::with_capacity(emails.len() + uploads.len());
@@ -162,7 +138,8 @@ impl Stored {
         })
     }
 
-    fn size(&self) -> u64 {
+    /// Taille du contenant entier, en octets.
+    pub(super) fn size(&self) -> u64 {
         u64::try_from(self.file.size).unwrap_or_default()
     }
 }

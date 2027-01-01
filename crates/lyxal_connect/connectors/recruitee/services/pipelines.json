@@ -1,0 +1,2570 @@
+{
+  "operations": [
+    {
+      "id": "disqualify_reason_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs de refus",
+        "en": "List disqualification reasons"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "disqualify_reasons"
+        ]
+      },
+      "output": {
+        "pointer": "/disqualify_reasons",
+        "key": "disqualify_reasons"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "disqualify_reason_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un motif de refus",
+        "en": "Create a disqualification reason"
+      },
+      "input": {
+        "fields": {
+          "disqualify_reason": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "action_templates": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "data": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "tags": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "array_of_strings",
+                                                          "options": {
+                                                            "allow_empty": true
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "array_length",
+                                                          "options": {
+                                                            "max_length": 1000
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "kind": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "disqualify_reasons"
+        ],
+        "body": {
+          "json": {
+            "disqualify_reason": "input.disqualify_reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "disqualify_reason_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un motif de refus",
+        "en": "Update a disqualification reason"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "disqualify_reason": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "action_templates": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "_destroy": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        "data": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "tags": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "array_of_strings",
+                                                          "options": {
+                                                            "allow_empty": true
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "array_length",
+                                                          "options": {
+                                                            "max_length": 1000
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "offer_ids": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "array_integers"
+                                                        },
+                                                        {
+                                                          "rule": "array_length",
+                                                          "options": {
+                                                            "max_length": 1000
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        },
+                                        "kind": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "disqualify_reasons",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "disqualify_reason": "input.disqualify_reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "disqualify_reason_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un motif de refus",
+        "en": "Delete a disqualification reason"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "fallback_disqualify_reason_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "disqualify_reasons",
+          "input.id"
+        ],
+        "query": {
+          "fallback_disqualify_reason_id": "input.fallback_disqualify_reason_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "candidate_placement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la candidature d'un candidat à une offre",
+        "en": "Get a candidate's placement on a job"
+      },
+      "input": {
+        "fields": {
+          "candidate_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "offer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with_evaluations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_upcoming_events": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_overdue_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_created_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_notes_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_tasks_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_social_links": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_last_activity_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_locations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_skill_evaluation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_pending_result_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_my_pending_result_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "offers",
+          "input.offer_id",
+          "candidates",
+          "input.candidate_id",
+          "placement"
+        ],
+        "query": {
+          "with_evaluations": "input.with_evaluations",
+          "with_upcoming_events": "input.with_upcoming_events",
+          "with_overdue_at": "input.with_overdue_at",
+          "with_created_at": "input.with_created_at",
+          "with_notes_count": "input.with_notes_count",
+          "with_tasks_count": "input.with_tasks_count",
+          "with_tags": "input.with_tags",
+          "with_social_links": "input.with_social_links",
+          "with_last_activity_at": "input.with_last_activity_at",
+          "with_locations": "input.with_locations",
+          "with_skill_evaluation": "input.with_skill_evaluation",
+          "with_pending_result_requests": "input.with_pending_result_requests",
+          "with_my_pending_result_requests": "input.with_my_pending_result_requests"
+        }
+      },
+      "output": {
+        "redact": [
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "offer_placement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les candidatures d'une offre",
+        "en": "List a job's placements"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "disqualified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "qualified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_evaluations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_upcoming_events": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_overdue_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_created_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_notes_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_tasks_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_social_links": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_last_activity_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_locations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_skill_evaluation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_pending_result_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_my_pending_result_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "offers",
+          "input.offer_id",
+          "placements"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "stage_id": "input.stage_id",
+          "disqualified": "input.disqualified",
+          "sort_order": "input.sort_order",
+          "qualified": "input.qualified",
+          "with_evaluations": "input.with_evaluations",
+          "with_upcoming_events": "input.with_upcoming_events",
+          "with_overdue_at": "input.with_overdue_at",
+          "with_created_at": "input.with_created_at",
+          "with_notes_count": "input.with_notes_count",
+          "with_tasks_count": "input.with_tasks_count",
+          "with_tags": "input.with_tags",
+          "with_social_links": "input.with_social_links",
+          "with_last_activity_at": "input.with_last_activity_at",
+          "with_locations": "input.with_locations",
+          "with_skill_evaluation": "input.with_skill_evaluation",
+          "with_pending_result_requests": "input.with_pending_result_requests",
+          "with_my_pending_result_requests": "input.with_my_pending_result_requests"
+        }
+      },
+      "output": {
+        "pointer": "/stages",
+        "key": "placements",
+        "redact": [
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "offer_stage_placement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les candidatures d'une étape",
+        "en": "List a stage's placements"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "disqualified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "qualified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "with_evaluations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_upcoming_events": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_overdue_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_created_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_notes_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_tasks_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_social_links": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_last_activity_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_locations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_job_fit_score": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_skill_evaluation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_ai_screening": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_pending_result_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_my_pending_result_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "offers",
+          "input.offer_id",
+          "stages",
+          "input.stage_id",
+          "placements"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort_by": "input.sort_by",
+          "disqualified": "input.disqualified",
+          "sort_order": "input.sort_order",
+          "qualified": "input.qualified",
+          "page": "input.page",
+          "with_evaluations": "input.with_evaluations",
+          "with_upcoming_events": "input.with_upcoming_events",
+          "with_overdue_at": "input.with_overdue_at",
+          "with_created_at": "input.with_created_at",
+          "with_notes_count": "input.with_notes_count",
+          "with_tasks_count": "input.with_tasks_count",
+          "with_tags": "input.with_tags",
+          "with_social_links": "input.with_social_links",
+          "with_last_activity_at": "input.with_last_activity_at",
+          "with_locations": "input.with_locations",
+          "with_job_fit_score": "input.with_job_fit_score",
+          "with_skill_evaluation": "input.with_skill_evaluation",
+          "with_ai_screening": "input.with_ai_screening",
+          "with_pending_result_requests": "input.with_pending_result_requests",
+          "with_my_pending_result_requests": "input.with_my_pending_result_requests"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "items": "/placements",
+        "total": "/meta/total_count"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/placements",
+        "key": "placements",
+        "redact": [
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles d'étapes",
+        "en": "List pipeline templates"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pipeline_templates"
+        ],
+        "query": {
+          "title": "input.title"
+        }
+      },
+      "output": {
+        "pointer": "/pipeline_templates",
+        "key": "pipeline_templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle d'étapes",
+        "en": "Create a pipeline template"
+      },
+      "input": {
+        "fields": {
+          "pipeline_template": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pipeline_templates"
+        ],
+        "body": {
+          "json": {
+            "pipeline_template": "input.pipeline_template"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_set_default",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir le modèle d'étapes par défaut",
+        "en": "Set the default pipeline template"
+      },
+      "input": {
+        "fields": {
+          "default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "pipeline_templates",
+          "set_default"
+        ],
+        "body": {
+          "json": {
+            "default": "input.default"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle d'étapes",
+        "en": "Get a pipeline template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pipeline_templates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle d'étapes",
+        "en": "Delete a pipeline template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "pipeline_templates",
+          "input.id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_assigned_offer_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles d'offre d'un modèle d'étapes",
+        "en": "List a pipeline template's job templates"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pipeline_templates",
+          "input.id",
+          "assigned_offer_templates"
+        ],
+        "query": {
+          "q": "input.q",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "items": "/assigned_offer_templates",
+        "total": "/meta/total_count"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/assigned_offer_templates",
+        "key": "assigned_offer_templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_assigned_offer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres d'un modèle d'étapes",
+        "en": "List a pipeline template's jobs"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pipeline_templates",
+          "input.id",
+          "assigned_offers"
+        ],
+        "query": {
+          "q": "input.q",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "items": "/assigned_offers",
+        "total": "/meta/total_count"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/assigned_offers",
+        "key": "assigned_offers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "pipeline_template_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer un modèle d'étapes",
+        "en": "Duplicate a pipeline template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pipeline_templates",
+          "input.id",
+          "duplicate"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "stage_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étape",
+        "en": "Create a stage"
+      },
+      "input": {
+        "fields": {
+          "pipeline_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "action_templates": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "data": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "body_json": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "visibility": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "kind": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "group": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pipeline_templates",
+          "input.pipeline_template_id",
+          "stages"
+        ],
+        "body": {
+          "json": {
+            "stage": "input.stage"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "stage_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étape et déplacer ses candidatures",
+        "en": "Delete a stage and move its placements"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "pipeline_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "destination_stage_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "pipeline_templates",
+          "input.pipeline_template_id",
+          "stages",
+          "delete_and_move_placements",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "destination_stage_id": "input.destination_stage_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "stage_reorder",
+      "effect": "write",
+      "labels": {
+        "fr": "Réordonner les étapes",
+        "en": "Reorder stages"
+      },
+      "input": {
+        "fields": {
+          "pipeline_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stages_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "pipeline_templates",
+          "input.pipeline_template_id",
+          "stages",
+          "update_positions"
+        ],
+        "body": {
+          "json": {
+            "stages_ids": "input.stages_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "stage_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étape",
+        "en": "Update a stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "pipeline_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "action_templates": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "data": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "body_json": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "visibility": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "body_html": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "from_kind": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "send_after_at_hour": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "send_after_at_minute": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "send_after_days": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "send_at_timezone": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "subject": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "kind": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "pipeline_templates",
+          "input.pipeline_template_id",
+          "stages",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "stage": "input.stage"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une candidature à une offre",
+        "en": "Create a placement"
+      },
+      "input": {
+        "fields": {
+          "candidate_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "offer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "talent_pool_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "placements"
+        ],
+        "body": {
+          "json": {
+            "candidate_id": "input.candidate_id",
+            "offer_id": "input.offer_id",
+            "talent_pool_id": "input.talent_pool_id",
+            "location_ids": "input.location_ids"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une candidature à une offre",
+        "en": "Delete a placement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "placements",
+          "input.id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_change_position",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer une candidature dans son étape",
+        "en": "Move a placement within its stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "proceed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "placements",
+          "input.id",
+          "change_position"
+        ],
+        "body": {
+          "json": {
+            "position": "input.position",
+            "proceed": "input.proceed"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_change_stage",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer l'étape d'une candidature",
+        "en": "Change the stage of a placement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "proceed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hired_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "work_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "opening_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "job_starts_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "disqualify_reason_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "run_actions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disqualify_run_actions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "remove_from_sharing_containers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "placements",
+          "input.id",
+          "change_stage"
+        ],
+        "body": {
+          "json": {
+            "position": "input.position",
+            "proceed": "input.proceed",
+            "hired_at": "input.hired_at",
+            "work_location_id": "input.work_location_id",
+            "opening_id": "input.opening_id",
+            "stage_id": "input.stage_id",
+            "job_starts_at": "input.job_starts_at",
+            "disqualify_reason_id": "input.disqualify_reason_id",
+            "run_actions": "input.run_actions",
+            "disqualify_run_actions": "input.disqualify_run_actions",
+            "remove_from_sharing_containers": "input.remove_from_sharing_containers"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_disqualify",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser une candidature",
+        "en": "Disqualify a placement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "disqualify_reason_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "placements",
+          "input.id",
+          "disqualify"
+        ],
+        "body": {
+          "json": {
+            "disqualify_reason_id": "input.disqualify_reason_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_hiring_details_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les détails d'une embauche",
+        "en": "Get hiring details"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "placements",
+          "input.id",
+          "hiring_details"
+        ]
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_hiring_details_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les détails d'une embauche",
+        "en": "Update hiring details"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "placement": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "hired_at": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "job_starts_at": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "placements",
+          "input.id",
+          "hiring_details"
+        ],
+        "body": {
+          "json": {
+            "placement": "input.placement"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_hiring_options_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les choix des détails d'une embauche",
+        "en": "Get hiring detail options"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "placements",
+          "input.id",
+          "hiring_details",
+          "options"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "placement_requalify",
+      "effect": "write",
+      "labels": {
+        "fr": "Reprendre une candidature refusée",
+        "en": "Requalify a placement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "placements",
+          "input.id",
+          "requalify"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "redact": [
+          "mailbox_email",
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

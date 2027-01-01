@@ -1,0 +1,4651 @@
+{
+  "operations": [
+    {
+      "id": "package_name_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les noms des forfaits",
+        "en": "List package names"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getPackageNames"
+        ],
+        "query": {
+          "propertyID": "input.property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "package_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les forfaits",
+        "en": "List packages"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getPackages"
+        ],
+        "query": {
+          "propertyID": "input.property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tarif",
+        "en": "Get a rate"
+      },
+      "input": {
+        "fields": {
+          "room_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "adults": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "children": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ages": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "detailed_rates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "promo_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getRate"
+        ],
+        "query": {
+          "roomTypeID": "input.room_type_id",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "adults": "input.adults",
+          "children": "input.children",
+          "ages": "input.ages",
+          "detailedRates": "input.detailed_rates",
+          "promoCode": "input.promo_code"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les traitements de tarifs",
+        "en": "List rate jobs"
+      },
+      "input": {
+        "fields": {
+          "job_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getRateJobs"
+        ],
+        "query": {
+          "jobReferenceID": "input.job_reference_id",
+          "status": "input.status"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "jobs"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tarifs",
+        "en": "List rates"
+      },
+      "input": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rate_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "room_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "promo_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_promo_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "adults": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "children": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ages": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "detailed_rates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_shared_rooms": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getRatePlans"
+        ],
+        "query": {
+          "propertyIDs": "input.property_ids",
+          "rateIDs": "input.rate_ids",
+          "roomTypeID": "input.room_type_id",
+          "promoCode": "input.promo_code",
+          "includePromoCode": "input.include_promo_code",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "adults": "input.adults",
+          "children": "input.children",
+          "ages": "input.ages",
+          "detailedRates": "input.detailed_rates",
+          "includeSharedRooms": "input.include_shared_rooms"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_patch",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une partie des tarifs",
+        "en": "Update part of the rates"
+      },
+      "input": {
+        "fields": {
+          "rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "rateID": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "interval": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "startDate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "date_string"
+                                            }
+                                          ]
+                                        },
+                                        "endDate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "date_string"
+                                            }
+                                          ]
+                                        },
+                                        "rate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "maxLos": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "minLos": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "closedToArrival": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "closedToDeparture": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "cutOff": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "lastMinuteBooking": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "blocked": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "guestPricing": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "adult1": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "adult2": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "adult3": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "child1": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "child2": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "child3": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "patchRate"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "rates": "input.rates"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un tarif",
+        "en": "Update a rate"
+      },
+      "input": {
+        "fields": {
+          "rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "rateID": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "interval": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "startDate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "date_string"
+                                                  }
+                                                ]
+                                              },
+                                              "endDate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "date_string"
+                                                  }
+                                                ]
+                                              },
+                                              "rate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "blocked": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "putRate"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "rates": "input.rates"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "availability_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les disponibilités à la vente",
+        "en": "Get the amounts for sale"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "room_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability",
+          "v1",
+          "amounts-for-sale"
+        ],
+        "query": {
+          "roomTypeId": "input.room_type_id",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "amounts_for_sale"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "availability_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les disponibilités à la vente",
+        "en": "Replace the amounts for sale"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "availability": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 30,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "intervals": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "startDate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "endDate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "amountAllottedForSale": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true,
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "test_request": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "availability",
+          "v1",
+          "amounts-for-sale"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "availability": "input.availability",
+            "testRequest": "input.test_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "availability_adjust",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajuster les disponibilités à la vente",
+        "en": "Adjust the amounts for sale"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "availability": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 30,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "intervals": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "startDate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "endDate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "amountAllottedForSaleDelta": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true,
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "test_request": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "availability",
+          "v1",
+          "amounts-for-sale"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "availability": "input.availability",
+            "testRequest": "input.test_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "rate_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plans tarifaires",
+        "en": "List rate plans"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_total": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rates",
+          "v1",
+          "rate-plans"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "filters": "input.filters",
+          "search": "input.search",
+          "sort": "input.sort",
+          "includeTotal": "input.include_total"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "rate_plans"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan tarifaire",
+        "en": "Create a rate plan"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "room_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "name_private": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "internal_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "allotment_block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "promo_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z0-9]{0,5}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RACK",
+                    "BAR",
+                    "CORP",
+                    "GOV",
+                    "NEG",
+                    "PROMO",
+                    "PACKAGE",
+                    "COMP",
+                    "HOUSE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sources": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "derived_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "derived_rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "derived_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed",
+                    "percentage"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "derivation_rules": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "fixed",
+                                      "percentage"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "daysOfWeek": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 6
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "terms": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "minLos": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 32767
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "maxLos": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 32767
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "eventCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "days": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "adultDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "childDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "cutOff": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "lastMinuteBooking": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToArrival": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToDeparture": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "limitToNumberOfRooms": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "chargeGuestsType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "custom",
+                                      "base",
+                                      "derived"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "derivationRules": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "fixed",
+                                                        "percentage"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "required": true,
+                                                "nullable": true
+                                              },
+                                              "daysOfWeek": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_integers"
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer",
+                                                          "options": {
+                                                            "min_value": 0,
+                                                            "max_value": 6
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToArrivalDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 6
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToDepartureDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 6
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "addons": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "addonId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "settings": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "package_inclusive",
+                                      "show_as_combined",
+                                      "show_as_separate"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "photo": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "min_los_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "max_los_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cut_off_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "last_minute_booking_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "closed_to_arrival_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "closed_to_departure_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "inherit_from": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "base",
+                    "parent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rates",
+          "v1",
+          "rate-plans"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "isActive": "input.is_active",
+            "roomTypeId": "input.room_type_id",
+            "name": "input.name",
+            "description": "input.description",
+            "namePrivate": "input.name_private",
+            "internalNotes": "input.internal_notes",
+            "allotmentBlockId": "input.allotment_block_id",
+            "promoCode": "input.promo_code",
+            "code": "input.code",
+            "category": "input.category",
+            "sources": "input.sources",
+            "derivedValue": "input.derived_value",
+            "derivedRatePlanId": "input.derived_rate_plan_id",
+            "derivedType": "input.derived_type",
+            "derivationRules": "input.derivation_rules",
+            "terms": "input.terms",
+            "intervals": "input.intervals",
+            "addons": "input.addons",
+            "segmentId": "input.segment_id",
+            "policyId": "input.policy_id",
+            "photo": "input.photo",
+            "minLosMode": "input.min_los_mode",
+            "maxLosMode": "input.max_los_mode",
+            "cutOffMode": "input.cut_off_mode",
+            "lastMinuteBookingMode": "input.last_minute_booking_mode",
+            "closedToArrivalMode": "input.closed_to_arrival_mode",
+            "closedToDepartureMode": "input.closed_to_departure_mode",
+            "inheritFrom": "input.inherit_from"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_plan_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer ou désactiver des plans tarifaires",
+        "en": "Activate or deactivate rate plans"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rates",
+          "v1",
+          "rate-plans",
+          "bulk-status"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids",
+            "isActive": "input.is_active"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un plan tarifaire",
+        "en": "Get a rate plan"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rates",
+          "v1",
+          "rate-plans",
+          "input.id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_plan_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un plan tarifaire",
+        "en": "Update a rate plan"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allotment_block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "promo_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z0-9]{0,5}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RACK",
+                    "BAR",
+                    "CORP",
+                    "GOV",
+                    "NEG",
+                    "PROMO",
+                    "PACKAGE",
+                    "COMP",
+                    "HOUSE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sources": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "derived_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "derived_rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "derived_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed",
+                    "percentage"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "derivation_rules": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "fixed",
+                                      "percentage"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "daysOfWeek": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 6
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name_private": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "internal_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "terms": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "minLos": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 32767
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "maxLos": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 32767
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "eventCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "days": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "adultDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "childDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "cutOff": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "lastMinuteBooking": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToArrival": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToDeparture": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "limitToNumberOfRooms": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "chargeGuestsType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "custom",
+                                      "base",
+                                      "derived"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "derivationRules": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "fixed",
+                                                        "percentage"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "required": true,
+                                                "nullable": true
+                                              },
+                                              "daysOfWeek": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_integers"
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer",
+                                                          "options": {
+                                                            "min_value": 0,
+                                                            "max_value": 6
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToArrivalDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 6
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "closedToDepartureDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 6
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "addons": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "addonId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "settings": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "package_inclusive",
+                                      "show_as_combined",
+                                      "show_as_separate"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "photo": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "min_los_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "max_los_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cut_off_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "last_minute_booking_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "closed_to_arrival_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "closed_to_departure_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "inherit_from": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "base",
+                    "parent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "rates",
+          "v1",
+          "rate-plans",
+          "input.id"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "isActive": "input.is_active",
+            "allotmentBlockId": "input.allotment_block_id",
+            "promoCode": "input.promo_code",
+            "code": "input.code",
+            "category": "input.category",
+            "sources": "input.sources",
+            "derivedValue": "input.derived_value",
+            "derivedRatePlanId": "input.derived_rate_plan_id",
+            "derivedType": "input.derived_type",
+            "derivationRules": "input.derivation_rules",
+            "name": "input.name",
+            "description": "input.description",
+            "namePrivate": "input.name_private",
+            "internalNotes": "input.internal_notes",
+            "terms": "input.terms",
+            "intervals": "input.intervals",
+            "addons": "input.addons",
+            "segmentId": "input.segment_id",
+            "policyId": "input.policy_id",
+            "photo": "input.photo",
+            "minLosMode": "input.min_los_mode",
+            "maxLosMode": "input.max_los_mode",
+            "cutOffMode": "input.cut_off_mode",
+            "lastMinuteBookingMode": "input.last_minute_booking_mode",
+            "closedToArrivalMode": "input.closed_to_arrival_mode",
+            "closedToDepartureMode": "input.closed_to_departure_mode",
+            "inheritFrom": "input.inherit_from"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "rate_plan_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un plan tarifaire",
+        "en": "Delete a rate plan"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rates",
+          "v1",
+          "rate-plans",
+          "input.id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_exception_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les exceptions aux conditions",
+        "en": "List policy exceptions"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions"
+        ],
+        "query": {
+          "filters": "input.filters",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "exceptions"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_exception_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une exception aux conditions",
+        "en": "Create a policy exception"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_root_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "day0": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day1": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day2": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day3": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day4": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day5": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day6": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "packageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "policyRootId": "input.policy_root_id",
+            "intervals": "input.intervals",
+            "rates": "input.rates",
+            "name": "input.name",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_eligible_rate_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les tarifs éligibles à une exception",
+        "en": "Search rates eligible for an exception"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "day0": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day1": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day2": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day3": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day4": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day5": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day6": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions",
+          "eligible-rates",
+          "search"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "limit": "input.limit",
+            "offset": "input.offset",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "intervals": "input.intervals",
+            "exceptionId": "input.exception_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "rates"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_exception_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une exception aux conditions",
+        "en": "Get a policy exception"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions",
+          "input.exception_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_exception_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer une exception aux conditions",
+        "en": "Replace a policy exception"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_root_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "day0": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day1": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day2": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day3": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day4": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day5": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day6": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "packageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions",
+          "input.exception_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "exceptionId": "input.body_exception_id",
+            "policyRootId": "input.policy_root_id",
+            "intervals": "input.intervals",
+            "rates": "input.rates",
+            "name": "input.name",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_exception_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une exception aux conditions",
+        "en": "Update a policy exception"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_root_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "day0": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day1": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day2": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day3": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day4": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day5": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "day6": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "packageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "roomTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions",
+          "input.exception_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "exceptionId": "input.body_exception_id",
+            "policyRootId": "input.policy_root_id",
+            "intervals": "input.intervals",
+            "rates": "input.rates",
+            "name": "input.name",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "policy_exception_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une exception aux conditions",
+        "en": "Delete a policy exception"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "smart-policies",
+          "v1",
+          "exceptions",
+          "input.exception_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reservation_policy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les conditions d'une réservation",
+        "en": "Get the policies of a reservation"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "smart-policies",
+          "v1",
+          "reservations",
+          "input.reservation_id",
+          "policy-information"
+        ],
+        "query": {
+          "languageCode": "input.language_code"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

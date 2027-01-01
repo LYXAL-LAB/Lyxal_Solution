@@ -241,7 +241,7 @@ entier, nombre décimal sans suffixe, liste de textes.
 | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
 | `base_url` | adresse HTTPS littérale propre à l'opération (API servie par un autre hôte déclaré du connecteur : `https://sheets.googleapis.com/v4`), à la place de l'adresse de base de l'en-tête ; quand celle-ci prend un choix fermé d'hôtes, un texte du même choix (`https://{environment.userinfo}`, §3.1), et aucune autre étiquette ; sans paramètre, fragment ni identifiants ; hôte dans `hosts` (contrôlé à la publication par `ConnectorPackage`, puis à chaque appel par `lyxal_outbound`) |
-| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google, ou `{ "double_encode": liaison }` : valeur encodée une fois de plus si elle commence par `/` ou contient `//`, UUID de Zoom), 32 au plus, jamais vides ni `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
+| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google, ou `{ "double_encode": liaison }` : valeur encodée une fois de plus si elle commence par `/` ou contient `//`, UUID de Zoom), 32 au plus, jamais vides ni `.` ni `..`, sans accolade dans un texte (étiquette de la description envoyée telle quelle au service) ; encodés par Rust, joints à l'adresse de base |
 | `trailing_slash` | `true` : barre oblique finale après le dernier segment (chemin non vide), posée par Rust au transport ; fournisseur qui l'exige et redirige sans elle (Django REST Framework : RNB), les redirections n'étant jamais suivies ; sans effet sur une page suivante à adresse complète |
 | `redirect` | `{ "suffixes": [1 à 8 hôtes] }` (lot F6) : fichier que le fournisseur sert par une redirection vers une adresse signée (OneDrive). `GET` d'un connecteur à hôtes déclarés, `output.format: "binary"`, sans pagination. Suivie **une seule fois**, en HTTPS, vers un de ces hôtes ou de leurs sous-noms, **sans le jeton** ni autre en-tête ; seconde redirection, autre hôte ou adresse absente : échec. Sans cette clé, aucune redirection n'est suivie |
 | `query` | nom → liaison ou littéral |
@@ -259,11 +259,11 @@ remise telle quelle à la requête suivante (`page`) :
 | Style | Déclaration | Requête de la page suivante | Page suivante rendue |
 | :--- | :--- | :--- | :--- |
 | `none` | — | — | — |
-| `cursor_param` | `param`, `next` (pointeur), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
+| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
-| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
+| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `step_by_size`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
 | `page_number` | `param`, `size` (facultatif), `start` (1), `items`, `has_more`, `total`, `max_rank` | paramètre `param` = numéro | numéro suivant, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
 | `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
 | `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
@@ -283,6 +283,10 @@ Options de la pagination (lot F1) :
   pour `page_number`, dont la taille doit donc être connue à chaque appel (`size` en nombre, ou
   liée à une entrée obligatoire ou à valeur par défaut ; refusé par `ConnectorPackage` sinon).
   Total absent ou qui n'est pas un nombre, ou page sans élément : aucune suite.
+* **`step_by_size`** (`offset_limit` avec `total`, lot P10) : le décalage avance de la taille demandée,
+  jamais du nombre d'éléments rendus, et seul le total finit la liste. Pour un service qui compte rang
+  et total avant de réunir des lignes (versions d'une commande d'Innovorder) : une page courte, ou même
+  vide, n'y est pas la dernière. Taille connue à chaque appel exigée, comme pour `page_number`.
 * **`size` absent** (`page_number`, `offset_limit`, lot F5) : seule une page vide finit la liste. À
   choisir dès que le maximum du service n'est pas connu, ou s'il rend moins que demandé (BDNB : 10
   lignes) : une page plus courte que demandé ne prouve pas la fin. Avec `size`, l'entrée de taille
@@ -290,6 +294,14 @@ Options de la pagination (lot F1) :
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.
+* **`next_header`** (`cursor_param`, lot P10) : en-tête de la réponse qui porte le curseur suivant
+  (`x-cursor-next` de HubRise), à la place de `next`. Nom en minuscules, jamais un en-tête du transport,
+  `set-cookie`, ni un nom qui contient `token`. Absent ou vide : fin de la liste. Plus de 2 048 caractères,
+  caractère non imprimable, ou curseur égal à celui de la page lue : `CONNECT_RESPONSE_INVALID`.
+* **Curseur qui n'avance pas** (`next` de `cursor_param` et de `page_token`, lot P11) : un curseur égal à
+  celui de la page lue rend `CONNECT_RESPONSE_INVALID`, comme pour `next_header`, au lieu de faire
+  tourner l'appelant en rond. Deux fins normales restent : `has_more` faux, et page vide (service qui
+  rend encore le curseur du dernier élément, forme possible chez Sellsy).
 * **`stop_on_empty: true`** (`cursor_param`, `page_token`, `next_url`) : pour les services qui rendent
   encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
   `paging.next`). Aucune suite après une page
@@ -557,13 +569,17 @@ publication à chaud.
 
 | Famille | Valeurs |
 | :--- | :--- |
-| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4`, `session` |
-| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
+| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `body_key`, `aws_sigv4`, `session` |
+| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `body_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
 | Vérification d'un webhook | `hmac` (paramétré par `signature`, §14), `ed25519`, `rsa_sha256` (clé publique saisie), `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token`, `webhook_id_ping` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` ; `HEAD` : `head_ok` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `form_brackets` : `value: { <nom>: valeur }` → corps `application/x-www-form-urlencoded` à crochets (Stripe : objets en `nom[clé]`, listes en `nom[0]`, valeurs absentes ou nulles omises, booléens `true` / `false` ; 8 niveaux et 4 096 champs au plus ; noms sans crochet ni caractère de contrôle) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
 | Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`), `qonto_webhook_subscription` (forme corrigée en B3 sur la spécification de Qonto : `POST v2/webhook_subscriptions` `{ callback_url, types }` → `{ id, secret }`, `DELETE v2/webhook_subscriptions/<id>`), `pennylane_webhook_subscription` (forme confirmée en B3 : `POST webhook_subscriptions` `{ callback_url, events }` → `201 { id, secret }`), `shopify_webhook_subscription` (forme corrigée en B3 sur le schéma `2026-10` : mutation `webhookSubscriptionCreate` avec `topic` et `webhookSubscription { uri }`, `callbackUrl` étant déprécié) (§14) |
+
+Clé dans l'adresse (`api_key_query`) : seulement quand le service ne la lit nulle part ailleurs, car une
+adresse reste dans les journaux d'accès. Un service qui lit ses identifiants dans le corps prend `body_key`
+(§8.4).
 
 ### 8.1. Jeton de session (`session`, lot M1)
 
@@ -592,7 +608,8 @@ seul chez le fournisseur.
 | Clé | Règle |
 | :--- | :--- |
 | `parts` | 1 à 4 noms `snake_case` distincts : valeurs saisies (`credentials.parts` de la route de création), **toutes** rangées dans `lyxal_secrets`, aucune en base ; chacune sert au moins une fois (corps ou en-têtes de `login`, ou en-tête joint au jeton, §8.2) |
-| `login.url` | adresse HTTPS d'un hôte déclaré (`CONNECT_HOST_NOT_DECLARED`) ; étiquettes d'adresse de source `config` permises (préproduction), jamais de source `app` ni `token` ; méthode `POST` |
+| `login.url` | adresse HTTPS d'un hôte déclaré (`CONNECT_HOST_NOT_DECLARED`) ; étiquettes d'adresse de source `config` permises (préproduction), jamais de source `app` ni `token` |
+| `login.method` | facultatif : `POST` par défaut, ou `GET`, à écrire (Beds24). En `GET` : aucun `body`, au moins un en-tête, aucune étiquette d'adresse du nom d'une partie ; les secrets ne passent que par `login.headers`, jamais par l'adresse |
 | `login.body` | un seul genre : `{ "json": objet }` (6 niveaux au plus) ou `{ "form": { nom: valeur } }` ; 32 feuilles au plus ; feuille : littéral, `"secret.<partie>"`, `"config.<champ>"` (réglage non secret de la connexion, ou valeur d'une étiquette d'adresse de source `config`), ou `{ "$value": littéral }` pour un texte littéral qui commence par `secret.` ou `config.` ; pas de liste dans un formulaire |
 | `login.headers` | facultatif, 1 à 4 `{ name, template, encoding }` aux règles d'une clé composée (`authorization` permis ; `content-type` et `accept` fixés par Rust ; `encoding: "base64"` : §8.2) |
 | `headers` | facultatif : en-têtes secrets joints au jeton à chaque appel (§8.2) |
@@ -722,7 +739,7 @@ déclare :
 | `token_params` | 1 à 4 `{ name, source }` ou `{ name, value }`, noms distincts ; aucune autre clé, jamais les deux à la fois |
 | `name` | nom du champ de formulaire : 1 à 64 minuscules, chiffres ou `_`, commençant par une lettre ; jamais un champ de la demande (`grant_type`, `scope`, `client_id`, `client_secret`, `assertion`, `client_assertion`, `client_assertion_type`, `code`, `code_verifier`, `redirect_uri`, `refresh_token`, `token`, `token_type_hint`) |
 | `source` | liste fermée : `client_id` (identifiant du client de l'application de la connexion). **Jamais le secret, jamais une entrée ni la configuration** |
-| `value` | texte fixe du connecteur (`"1"`) : 1 à 64 lettres, chiffres, `_`, `.` ou `-` ; jamais saisi |
+| `value` | texte fixe du connecteur (`"1"`) : 1 à 64 lettres, chiffres, `_`, `.` ou `-` ; ou, lot P10, une adresse HTTPS fixe (`audience` de TheFork, `"https://api.thefork.io"`) : 256 caractères au plus, hôte DNS en minuscules, ni adresse IP, ni port, ni identifiant, ni paramètre, ni fragment, ni étiquette. Jamais saisi ; simple champ du formulaire, jamais une destination |
 
 Pour `oauth2_code`, les champs partent avec l'échange du code seulement, pas avec un renouvellement.
 
@@ -733,6 +750,41 @@ choisie (`CONNECT_AUTH_MODE_UNSUPPORTED` à la publication, règle `declaration`
 paquet ; paquet refusé d'essai : `tests/fixtures/packages_refused/jeton_champ_secret`). Contrôle
 en Rust : `src/token_params.rs` ; envoi : `lyxal_outbound::auth::oauth2::client_credentials`
 (paramètre `extra`, recontrôlé avant tout envoi).
+
+### 8.5. Champs secrets du corps (`body_key`)
+
+Pour un service qui lit ses identifiants dans le corps de chaque requête, jamais dans un en-tête (Mews,
+corps JSON ; Moodle, formulaire). Rust lit les valeurs saisies dans `lyxal_secrets` et les ajoute au
+corps à l'envoi : ni l'adresse, ni les fonctions du connecteur ne les voient.
+
+```json
+{
+  "kind": "body_key",
+  "apply": "body_key",
+  "parts": ["client_token", "access_token"],
+  "body_key": {
+    "format": "json",
+    "fields": { "ClientToken": "client_token", "AccessToken": "access_token" }
+  }
+}
+```
+
+| Clé | Règle |
+| :--- | :--- |
+| `parts` | 1 à 4 noms `snake_case` distincts, valeurs saisies (`credentials.parts`), toutes rangées dans `lyxal_secrets` |
+| `body_key.format` | `form` (`application/x-www-form-urlencoded`) ou `json` (objet) |
+| `body_key.fields` | nom du champ → partie ; champs de premier niveau seulement, chaque partie une fois ; nom de 1 à 64 lettres, chiffres, `_`, `-` ou `.` |
+
+* **Noms réservés** : ces champs sont refusés au contrôle du paquet dans les entrées, les paramètres, le
+  corps et la pagination ; à l'exécution, une requête (fonctions propres comprises) qui les pose n'est pas
+  envoyée (`CONNECT_REQUEST_INVALID`).
+* **Forme du corps** : une opération appelée avec ce moyen a un corps de la forme déclarée ; en `form`, un
+  corps `form` ou l'encodeur `form_brackets` ; un corps vide s'écrit `{}`. Sinon le paquet est refusé.
+* **Opérations concernées** : celles dont `http.auth` nomme le moyen, ou qui ne nomment rien quand il est
+  le seul du connecteur. Dans un connecteur à plusieurs moyens, les autres ne partent pas avec une
+  connexion `body_key`.
+* **Réponse** : une valeur que le service répéterait est remplacée par `[REDACTED]` avant toute lecture.
+  Le corps envoyé n'est jamais journalisé ni rendu dans une erreur.
 
 ## 9. Ce que fait l'exécution
 
@@ -1091,7 +1143,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   Chargebee), donnés et envoyés comme un texte ; `single_items` (lot C10 b, Zoho CRM) : propriété liste
   du corps dont l'entrée n'est qu'**un** élément, exigé, le corps portant une liste d'un élément — pour
   un service qui rend un résultat par élément dans un `2xx` : le code de cet élément se lit alors par
-  `success_code` ; un nom inconnu est refusé dans les deux cas), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
+  `success_code` ; un nom inconnu est refusé dans les deux cas ; `single_root` (`true`, lot P9, Beds24) :
+  même règle quand le corps **est** une liste d'objets : les entrées sont les propriétés de l'élément), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
   Rust, objets et listes gardés : Stripe), `[body] multipart_as_form` (`true`, lot C10 b, Mailgun :
   corps décrit en `multipart/form-data` envoyé en formulaire simple quand il n'exige aucun fichier ;
   fichier facultatif non repris, fichier exigé : opération exclue ; à n'employer que si le service
@@ -1188,7 +1241,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   un réglage sans chemin concerné l'arrête aussi), et en dernier la
   table `[names]`, tenue par le générateur.
 * **Extension collée à un paramètre** : `{annee}.json` se déclare comme `{name}:batchUpdate` de
-  Google, segment composé `{ "join": ["input.annee", ".json"] }`.
+  Google, segment composé `{ "join": ["input.annee", ".json"] }` ; de même un paramètre au milieu
+  d'un segment (`{contentType}-ids` de 360Learning, `by-{kind}`). Un segment à plusieurs
+  paramètres arrête la génération.
+* **Paramètre de chemin absent du chemin** : retiré et noté dans le rapport (`id` à côté de
+  `/proposals/{code}`, Wedof) ; écrit autrement que l'étiquette (« Workorder ID » pour
+  `{workorder_id}`, Yuman), il en prend le nom. Toute entrée que ni la requête ni la pagination
+  n'emploient arrête la génération.
 * **Listes de Swagger 2.0** : paramètre de requête `type: array` en `collectionFormat` `csv` (par
   défaut) ou `multi` converti en `style: form` sans ou avec `explode` ; avec `[inputs]
   comma_lists`, la liste `csv` est lue comme un texte à virgules (API Géo).
@@ -1313,7 +1372,7 @@ l'éditeur) est écrite en commentaire. Un réglage jamais rencontré arrête la
 | :--- | :--- |
 | `[inputs.required]`, `[inputs.not_required]` | champs exigés, ou non, malgré la description |
 | `[inputs.values]` | valeurs admises d'un champ (sans « UNSPECIFIED » de Google) |
-| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI) — nommée aussi par `[inputs.body_omitted]`, elle remplace celle de la description, exigence comprise —, ou fixée et jamais demandée à l'appelant |
+| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI) — nommée aussi par `[inputs.body_omitted]`, elle remplace celle de la description, exigence comprise —, ou fixée et jamais demandée à l'appelant ; `[inputs.fixed."*"]` : fixée dans chaque opération qui décrit la propriété (`Client` de Mews) |
 | `[inputs.body_types]` | corps d'un type dérivé (`fileAttachment` d'une pièce jointe) : un seul, `@odata.type` fixé ; plusieurs, exigé parmi eux |
 | `[inputs.requires]` | champ → champs exigés avec lui (`input.requires`) |
 | `[inputs] free_bodies`, `[inputs.object_sizes]` | corps à clés libres ; taille permise d'un objet |
@@ -1448,7 +1507,8 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 ## 12. Catalogue publié, installation, publication à chaud
 
 * **Release** : chaque paquet est embarqué compressé dans le binaire (`build.rs`, décision L46)
-  et **enregistré** au catalogue par le hook `install` (`PackageRegistry`,
+  et **annoncé** par le hook `install`, puis **enregistré** au catalogue par la tâche
+  `connect.catalog_install`, un paquet à la fois et sans retarder l'hôte (`PackageRegistry`,
   `fn::connect_package_register`) : une ligne `connect_package`, les opérations cherchables
   (`fn::connect_operation_search`), **rien d'installé** (décision L36). Rejouable (même version,
   même empreinte : rien ne change) ; un paquet plus récent publié à chaud est gardé ; même
@@ -1465,8 +1525,8 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
   plus récent n'est pas en service. Sans installation, les fonctions SurrealQL d'un connecteur
   au catalogue rendent `CONNECT_DEFINITION_INSTALL_REQUIRED`.
 * **Nouvelle release** : un paquet installé dont un paquet plus récent d'une autre empreinte est
-  enregistré est réinstallé par la tâche `connect.catalog_install` (chaque nuit à 03:17 UTC, et
-  lancée une fois après l'enregistrement d'une release qui en change un).
+  enregistré est réinstallé par la tâche `connect.catalog_install` (après
+  l'enregistrement de la release, et chaque nuit à 03:17 UTC) ; l'ancienne version sert jusque-là.
 * **Publication à chaud** : route `POST /api/v1/connect/definitions` de `lyxal-server` (corps JSON
   `{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus ; `DefinitionInstaller::publish`)
   avec la permission `connect.definition.publish` (attribuée nommément, à aucun rôle d'office)
@@ -1637,6 +1697,27 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`dashdoc`](connectors/dashdoc/) | 8 services (généré ; non recopiée) | Jeton sous le gabarit `Token {token}` ; environnement `production` ou `sandbox` | 169 ; 7 exclues | Module payant ; déclencheur `events` |
 | [`mapotempo`](connectors/mapotempo/) | 7 services (généré depuis Swagger 2.0 ; non recopiée) | Clé personnelle posée telle quelle dans `Authorization` | 182 ; 29 exclues | Corps JSON à la place des formulaires décrits ; `ref:<référence>` à la place d'un identifiant ; aucun déclencheur |
 | [`samsara`](connectors/samsara/) | 9 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE ; région `eu`, `ca` ou `us` | 268 : 265 générées et 3 écrites à la main ; 184 exclues | Versions stables seulement ; déclencheurs `routes_polled` et `form_submissions_polled` |
+| [`learning360`](connectors/learning360/) | 9 services (généré ; non recopiée) | Identifiant et secret d'API échangés contre un jeton (`session`) ; région `eu` ou `us` | 148 : 145 générées et 3 écrites à la main ; 12 exclues | Déclencheur `events` (Standard Webhooks) |
+| [`edusign`](connectors/edusign/) | 13 services (généré ; non recopiée) | Clé en `Bearer` | 240 : 239 générées et 1 écrite à la main ; 13 exclues | Anciennes routes à refus rendu dans un `200` ; déclencheur `events` |
+| [`wedof`](connectors/wedof/) | 10 services (généré ; non recopiée) | Clé dans `x-api-key` | 228 : 223 générées et 5 écrites à la main ; 20 exclues | Dossiers CPF ; déclencheurs `registration_folders_polled` et `certification_folders_polled` |
+| [`dendreo`](connectors/dendreo/) | 7 services (généré ; non recopiée) | Clé et identifiant du compte (`composite_key`) | 85 : 83 générées et 2 écrites à la main | API V2 ; déclencheurs `actions_de_formation_polled` et `participants_polled` |
+| [`moodle`](connectors/moodle/) | 7 services (écrit à la main) | Jeton de service web (`body_key`) ; adresse saisie | 55 | Une seule adresse, fonction dans `wsfunction`, paramètres en formulaire à crochets ; refus rendus dans un `200` (`errorcode`) ; déclencheur `submissions_polled` |
+| [`welcome_to_the_jungle`](connectors/welcome_to_the_jungle/) | 3 services (généré ; non recopiée) | Jeton en `Bearer` | 33 : 32 générées et 1 écrite à la main ; 3 exclues | Déclencheur `candidates_polled` (une offre) |
+| [`teamtailor`](connectors/teamtailor/) | 9 services (généré ; non recopiée) | Clé sous le gabarit `Token token={token}` ; région `eu` ou `na` | 197 : 195 générées et 2 écrites à la main ; 2 exclues | JSON:API, en-tête `x-api-version` fixé ; déclencheur `job_applications_polled` |
+| [`personio`](connectors/personio/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 69 ; 6 exclues | API v2 ; déclencheur `events` |
+| [`hibob`](connectors/hibob/) | 9 services (généré ; non recopiée) | Utilisateur de service en `Basic` | 202 : 201 générées et 1 écrite à la main ; 32 exclues | Déclencheur `time_off_requests_polled` |
+| [`recruitee`](connectors/recruitee/) | 7 services (généré ; non recopiée) | Jeton personnel en `Bearer` ; étiquette `company` | 227 ; 48 exclues | Déclencheur `events` |
+| [`workable`](connectors/workable/) | 8 services (généré ; non recopiée) | Jeton en `Bearer` ; étiquette `subdomain` | 101 : 100 générées et 1 écrite à la main ; 6 exclues | Une requête par seconde ; déclencheur `candidates_polled` |
+| [`mews`](connectors/mews/) | 12 services (généré ; non recopiée) | `body_key` : deux jetons dans le corps JSON ; étiquette `environment` | 204 : 202 générées et 2 écrites à la main ; 23 exclues | Toutes les opérations en `POST` ; déclencheur `reservations_polled` |
+| [`cloudbeds`](connectors/cloudbeds/) | 11 services (généré ; non recopiée) | Clé en `x-api-key` | 277 : 275 générées et 2 écrites à la main ; 38 exclues | Refus lus dans `success` ; déclencheurs `events`, `reservations_polled` |
+| [`guesty`](connectors/guesty/) | 13 services (généré ; non recopiée) | `oauth2_client_credentials` | 335 : 333 générées et 2 écrites à la main ; 52 exclues | Cinq jetons par 24 heures ; déclencheurs `events`, `reservations_polled` |
+| [`hostaway`](connectors/hostaway/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 108 : 106 générées et 2 écrites à la main ; 27 exclues | Refus lus dans `status` ; déclencheur `reservations_polled` |
+| [`beds24`](connectors/beds24/) | 6 services (généré ; non recopiée) | `session` en `GET`, ou jeton de lecture en en-tête `token` | 26 : 24 générées et 2 écrites à la main ; 14 exclues | Écritures par un seul élément (`single_root`) ; déclencheur `bookings_polled` |
+| [`lightspeed_retail`](connectors/lightspeed_retail/) | 10 services (généré ; non recopiée) | `oauth2_code`, ou jeton personnel (`bearer`) ; étiquette `domain_prefix` | 196 : 194 générées et 2 écrites à la main ; 22 exclues | Suite des listes par `version` ; déclencheur `sales_polled` |
+| [`lightspeed_restaurant`](connectors/lightspeed_restaurant/) | 5 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 72 : 70 générées et 2 écrites à la main ; 18 exclues | Quatre paginations selon la famille ; déclencheur `sales_polled` |
+| [`thefork`](connectors/thefork/) | 4 services (généré ; non recopiée) | `oauth2_client_credentials`, `token_params` `audience` | 17 : 15 générées et 2 écrites à la main ; 6 exclues | Essai par une réservation inconnue (404 attendu) ; déclencheur `reservations_polled` |
+| [`innovorder`](connectors/innovorder/) | 6 services (généré ; non recopiée) | `session` en formulaire ; étiquette `environment` | 120 : 118 générées et 2 écrites à la main ; 267 exclues | Déclencheur `orders_polled` |
+| [`hubrise`](connectors/hubrise/) | 6 services (généré ; non recopiée) | `oauth2_code`, jeton en `x-access-token`, révocation | 62 : 60 générées et 2 écrites à la main ; 2 exclues | Suite des listes par `next_header` ; déclencheur `orders_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1726,7 +1807,18 @@ grand `updated_at`) ; `miro` → `boards_polled` (tableaux d'une équipe, lus ju
 `form_data_polled` (saisies d'un formulaire triées par date de modification, relues depuis la veille du curseur) ;
 `yuman` → `workorders_polled` et `synchroteam` → `jobs_polled` (interventions, filtre au jour, relues depuis la veille du
 curseur jusqu'à lui) ; `samsara` → `routes_polled` et `form_submissions_polled` (curseur du fournisseur ou date de
-début).
+début) ; `learning360` → `events` (Standard Webhooks) ; `edusign` → `events` (`x-edusign-hmac`) ;
+`wedof` → `registration_folders_polled` et `certification_folders_polled`, `dendreo` → `actions_de_formation_polled` et
+`participants_polled` (tri par date de modification, repère de la première page) ; `moodle` → `submissions_polled` (devoirs choisis
+dans la configuration, `since` = plus grand `timemodified`) ; `personio` → `events` (`x-personio-webhook-signature`, contenu
+`timestamp.body`) ; `recruitee` → `events` (`x-recruitee-signature`) ; `welcome_to_the_jungle` → `candidates_polled` (une
+offre, relecture depuis la veille du curseur) ; `teamtailor` → `job_applications_polled` et `workable` →
+`candidates_polled` (relecture depuis dix minutes avant le curseur) ; `hibob` → `time_off_requests_polled` (relecture depuis la
+veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token` dans `x-webhook-secret`, tiré par Lyxal) et
+`reservations_polled` ; `guesty` → `events` (Svix) et `reservations_polled` ; `hostaway` → `reservations_polled` ; `mews` →
+`reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur) ; `lightspeed_retail` et
+`lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
+`orders_polled` (commandes nouvelles seulement).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
@@ -1838,7 +1930,9 @@ Aucune clé de webhook (`verification`, `signature`, `handshake`, `subscription`
 `CONNECT_POLL_CONFIG_NOT_INPUT`.
 
 **Contrat de l'opération de liste.** La requête reçoit `input = config + { cursor }` (`cursor`
-absent au **premier passage**) et `page` comme toute opération. Au premier passage, elle demande
+absent au **premier passage**) et `page` comme toute opération. Un premier passage qui rend un
+`cursor` est aussitôt suivi d'une seconde lecture avec ce curseur, elle aussi silencieuse : ce que le
+service rend encore à la borne est noté comme déjà vu, quel qu'en soit le nombre. Au premier passage, elle demande
 seulement le curseur courant quand le service le permet (Gmail : `users.getProfile` rend
 l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jusqu'au
 `nextSyncToken`) : rien de ce qu'elle rend n'est signalé. La sortie est `{ items, cursor }` :
@@ -1848,6 +1942,12 @@ l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jus
   bornée et stable, `fn::utils_cache_key("<préfixe>", [id, version])`), `at` (horodatage ISO 8601,
   obligatoire en `timestamp`), `type` (128 caractères au plus), `data` (objet de 64 Kio au plus,
   rangé tel quel dans la boîte d'arrivée) ; 500 au plus par page ;
+* un type « créé » se décide sur le **curseur lui-même**, jamais sur le début d'une lecture à
+  recouvrement (deux heures, un jour… avant lui) ni par `>=` : date de création strictement
+  postérieure au curseur, ou égale à la date de modification (fiche jamais modifiée, que sa clé ne
+  laisse signaler qu'une fois). Sinon une fiche déjà vue serait dite « créée » une seconde fois à sa
+  première modification. Cas restant, jamais une perte : une création antérieure au curseur et
+  déjà modifiée quand elle est lue est dite « modifiée » ;
 * `cursor` (4 096 caractères au plus) : curseur à garder ; retenu seulement sur la **dernière
   page** d'une passe (sans page suivante) ; absent : le curseur précédent est gardé.
 
@@ -1898,7 +1998,7 @@ abonnement neuf ; README, « Déclencheurs par interrogation ») : réservation 
 bail à génération, juste avant sa passe ; opération appelée au nom de l'auteur de
 l'abonnement, **une page à la fois** (10 pages au plus par passe, la suite à la passe suivante),
 avec le budget d'essais, les reprises et le renouvellement du jeton de toute exécution ; chaque
-page enregistrée par `fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés,
+page enregistrée par `fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés (`connect_poll_seen`, toutes les clés de la borne),
 nouveautés rangées dans la boîte d'arrivée et signalées en un lot par `connect.trigger.items`
 (identifiants seulement). Passe en échec : comptée, prochaine passe repoussée (intervalle doublé
 à chaque échec, 6 heures au plus).

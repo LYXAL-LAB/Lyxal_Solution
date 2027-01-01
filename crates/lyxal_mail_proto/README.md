@@ -463,7 +463,8 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   `summary()` lit dans le code ce que le script peut faire (`requires`, `redirect` et cible
   calculée, `vacation`, `reject`, `editheader`, `include`), `compiled_bytes()` sa taille.
 * **Profil** (`Profile::lyxal`, plan §5.1) : comparateurs `i;octet`, `i;ascii-casemap`,
-  `i;ascii-numeric`, `fileinto`, `envelope`, `encoded-character`, `relational`, `subaddress`,
+  `i;ascii-numeric`, `fileinto`, `envelope`, `encoded-character` (`${hex:…}`, `${unicode:…}`, comme `${nom}` de `variables`, laissés tels
+  quels sans leur `require`), `relational`, `subaddress`,
   `copy`, `body`, `imap4flags`, `variables`, `vacation`, `vacation-seconds`, `date`, `index`,
   `mailbox`, `special-use`, `mailboxid`, `duplicate`, `include`, `reject`, `ereject`,
   `editheader`, `mime`, `foreverypart`, `extracttext`, `replace`, `enclose`, `environment`,
@@ -508,7 +509,10 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   aucune réponse à `<>`, à `MAILER-DAEMON`, `owner-*`, `*-request`, à un message
   `Auto-Submitted` autre que `no`, `Precedence: bulk`, `list` ou `junk`, `List-*`, ni à un
   message dont aucune adresse du compte n'est destinataire ; sujet `Auto: <sujet>` par défaut ;
-  une réponse par expéditeur et par période (demande `Seen` de sorte `Vacation`).
+  une réponse par expéditeur et par période (demande `Seen` de sorte `Vacation`). En-têtes en
+  ASCII (RFC 2047), sans caractère de contrôle ni champ mal formé du message reçu.
+  `sieve::absence` (sous-lot 12g) engendre et compile le script d'une seule action d'une absence
+  réglée hors des filtres : textes échappés, texte et HTML en une entité de 512 Kio au plus.
 * **En-têtes protégés** : `editheader`, `replace` et `enclose` ne retirent ni n'ajoutent
   `Received`, `Authentication-Results`, `DKIM-Signature`, `Return-Path`, `Auto-Submitted` ni
   aucun `ARC-*` (sans égard à la casse).
@@ -792,24 +796,18 @@ appris sur une moitié et éprouvé sur l'autre. Résultats et limites : README 
 
 ## Syntaxe JMAP (`lyxal_mail_proto::jmap`, sous-lot 12b)
 
-Lecture et écriture de JMAP, **sans base, réseau ni horloge**, écrites d'après les RFC. L'exécution
-des méthodes appartient à `lyxal_mail`. Deux sous-modules :
+Objets du courrier en JMAP, **sans base, réseau ni horloge**, écrits d'après les RFC. L'exécution
+des méthodes appartient à `lyxal_mail`, et le cœur du protocole (requêtes, références, arguments
+communs, trames) à [`lyxal_jmap`](../lyxal_jmap/README.md), pris ici sans son registre ni sa base.
 
-* **`jmap::core`** (RFC 8620, 8887, 9749) ne sait rien du courrier, pour servir aussi les agendas et
-  les contacts : JSON sous bornes (`json`), requête et réponse (`request`), références `#x` et
-  pointeurs (`pointer`), erreurs de requête, de méthode et d'objet (`error`), arguments communs des
-  méthodes (`method`), `PatchObject` (`patch`), filtre postfixe (`filter`), objet session
-  (`session`), notifications (`push`), trames WebSocket (`websocket`) ;
-* **`jmap::mail`** (RFC 8621, 9425, 9661) : noms et capacités des 34 méthodes (`method`), objets
-  (`mailbox`, `thread`, `identity`, `submission`, `vacation`, `sieve`, `quota`, `snippet`),
-  propriétés d'un message (`email`), formes des champs d'en-tête (`header`, `address`), découpage du
-  corps (`body`), filtre et tri d'`Email/query` (`search`), message à créer (`draft`, `build`),
-  identifiants de blob (`blob`).
+Dans `jmap::mail` (RFC 8621, 9425, 9661) : noms et capacités des 34 méthodes (`method`), objets
+(`mailbox`, `thread`, `identity`, `submission`, `vacation`, `sieve`, `quota`, `snippet`), propriétés
+d'un message (`email`), formes des champs d'en-tête (`header`, `address`), découpage du corps
+(`body`), filtre et tri d'`Email/query` (`search`), message à créer (`draft`, `build`), identifiants
+de blob (`blob`).
 
 Règles à connaître pour s'en servir :
 
-* `Fields` lit un objet membre par membre et réunit les noms faux. Un argument ou une propriété
-  inconnus sont refusés, jamais ignorés ;
 * un message est dans **un seul dossier** (décision J1) : deux `mailboxIds` donnent
   `tooManyMailboxes` ;
 * un `blobId` porte sa source : `M<message>`, `U<téléversement>`, `P<1-2>_M<message>` pour une partie ;
@@ -830,10 +828,6 @@ Règles à connaître pour s'en servir :
 
 | Borne | Valeur |
 | :--- | :--- |
-| Requête (`CoreLimits`) | 10 000 000 octets, 16 appels, 500 objets par appel |
-| JSON | 32 niveaux, 200 000 valeurs, membre répété refusé |
-| Référence de résultat | 5 000 éléments, 20 000 valeurs parcourues, 512 Kio ; 8 par appel |
-| Pointeur | 32 segments |
 | Filtre d'`Email/query` | 1 000 nœuds, 32 niveaux, 32 critères de texte, texte de 1 024 octets, 32 mots |
 | Tri | 16 critères |
 | Propriétés demandées | 256 |
@@ -944,13 +938,13 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   que soit le découpage, littéraux gardés ou refusés, réponse SASL, réponses d'erreur d'une
   seule ligne), `spam_analyze` (sous-lot 11a : message, entrée et réponses aux questions tirés
   des octets, analyse toujours terminée, questions bornées) et `spam_expr` (expressions
-  quelconques compilées et évaluées sans arrêt), `jmap_request` (requête lue, réécrite et relue à
-  l'identique, trames WebSocket, identifiants de blob), `jmap_reference` (résultat dans les bornes),
-  `jmap_patch` (seules les propriétés nommées changent, une seconde application ne change rien),
+  quelconques compilées et évaluées sans arrêt), `jmap_arguments` (arguments du courrier,
+  identifiants de blob réécrits à l'identique),
   `jmap_filter` (programme borné, même réponse que le filtre d'origine) et `jmap_message` (message
   créé puis relu, sujet et texte gardés ; message quelconque lu avec toutes ses propriétés)
   (sous-lot 12b, dictionnaire `fuzz/jmap.dict`), `jmap_snippet` (sous-lot 12d : extrait borné, marques
-  fermées, aucun autre HTML), paquet hors du workspace ;
+  fermées, aucun autre HTML), `sieve_absence` (sous-lot 12g : textes et message reçu quelconques,
+  script toujours compilé, une réponse au plus, relue, chaque en-tête une fois), paquet hors du workspace ;
   lancées par la CI (`scripts/ci/groupware_fuzz.sh lyxal_mail_proto`) : 30 s par cible sur une
   demande qui touche le crate, 600 s chaque semaine ; une heure par cible au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
@@ -965,11 +959,10 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   elle-même, qui relisait le récepteur fermé après une erreur fatale ; cible corrigée).
   Sous-lot 11a (60 s par cible) : `spam_analyze` 144 452 exécutions, `spam_expr` 2 642 825
   exécutions, aucun arrêt. Sous-lot 12b (60 s par cible,
-  300 s pour `jmap_message`, graines tirées des exemples des RFC) : `jmap_request` 1 402 167
-  exécutions, `jmap_reference` 3 392 580, `jmap_patch` 2 503 026, `jmap_filter` 2 937 280,
-  `jmap_message` 518 539, aucun arrêt (l'assertion de `jmap_patch` était fausse au premier
-  passage : cible corrigée). Sous-lot 12d : `jmap_snippet` 163 660 exécutions en 120 s,
-  `jmap_message` 179 729 en 60 s, aucun arrêt.
+  300 s pour `jmap_message`, graines tirées des exemples des RFC) : `jmap_filter` 2 937 280 exécutions,
+  `jmap_message` 518 539, aucun arrêt. Sous-lot 12d : `jmap_snippet` 163 660 exécutions en 120 s,
+  `jmap_message` 179 729 en 60 s, aucun arrêt. Sous-lot 12g : `sieve_absence` 489 057
+  exécutions en 300 s, aucun arrêt.
 * `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
   5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
   position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,
@@ -979,8 +972,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   refusée ; sous-adressage coupé ; demandes `Include`, `MailboxExists`, `Seen` ; octets
   quelconques compilés sans arrêt ; paramètres DSN et `deliverby` refusés, `extracttext` hors
   de `foreverypart` ou sans `variables` refusé (sous-lot 10e) ;
-* JMAP (sous-lot 12b, essais dans `src/jmap/`) : exemples des RFC 8620, 8621, 8887, 9425, 9661 et
-  6901 rejoués ; découpage du corps comparé, sur des arbres tirés au hasard, à l'algorithme récursif
+* JMAP (sous-lot 12b, essais dans `src/jmap/`) : exemples des RFC 8621, 9425 et 9661
+  rejoués ; découpage du corps comparé, sur des arbres tirés au hasard, à l'algorithme récursif
   de la RFC 8621 §4.1.4 transposé ligne à ligne ; brouillons de la RFC construits puis relus par
   `mime::parse` ; chaque refus et chaque borne ;
 * suite Pigeonhole (fonctionnalité `sieve-testsuite`) et mesures de l'interprète : section

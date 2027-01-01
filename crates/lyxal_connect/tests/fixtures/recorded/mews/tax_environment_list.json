@@ -1,0 +1,127 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/taxEnvironments/getAll",
+    "query": {},
+    "body_json": {
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TaxEnvironments": [
+        {
+          "Code": "AT-2020",
+          "CountryCode": "AUT",
+          "ValidityStartUtc": "2020-06-30T22:00:00Z",
+          "ValidityEndUtc": null,
+          "TaxationCodes": [
+            "AT-2020"
+          ]
+        },
+        {
+          "Code": "AW-2023",
+          "CountryCode": "ABW",
+          "ValidityStartUtc": "2023-01-01T04:00:00Z",
+          "ValidityEndUtc": null,
+          "TaxationCodes": [
+            "AW-2023",
+            "AW-TOURIST-2023",
+            "AW-RESIDENCE"
+          ]
+        },
+        {
+          "Code": "CA-QC-TR-2023",
+          "CountryCode": "CAN",
+          "ValidityStartUtc": "2023-10-19T19:00:00Z",
+          "ValidityEndUtc": null,
+          "TaxationCodes": [
+            "CA-TR-2023",
+            "CA-QC-2023",
+            "CA-QC-LODGING-2023",
+            "CA-QC-LO-FLAT"
+          ]
+        },
+        {
+          "Code": "PH-MA-CUSTOM",
+          "CountryCode": "PHL",
+          "ValidityStartUtc": null,
+          "ValidityEndUtc": null,
+          "TaxationCodes": [
+            "PH",
+            "PH-MA-CUSTOM",
+            "PH-MA-SERVICE"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "tax_environments": [
+      {
+        "Code": "AT-2020",
+        "CountryCode": "AUT",
+        "ValidityStartUtc": "2020-06-30T22:00:00Z",
+        "ValidityEndUtc": null,
+        "TaxationCodes": [
+          "AT-2020"
+        ]
+      },
+      {
+        "Code": "AW-2023",
+        "CountryCode": "ABW",
+        "ValidityStartUtc": "2023-01-01T04:00:00Z",
+        "ValidityEndUtc": null,
+        "TaxationCodes": [
+          "AW-2023",
+          "AW-TOURIST-2023",
+          "AW-RESIDENCE"
+        ]
+      },
+      {
+        "Code": "CA-QC-TR-2023",
+        "CountryCode": "CAN",
+        "ValidityStartUtc": "2023-10-19T19:00:00Z",
+        "ValidityEndUtc": null,
+        "TaxationCodes": [
+          "CA-TR-2023",
+          "CA-QC-2023",
+          "CA-QC-LODGING-2023",
+          "CA-QC-LO-FLAT"
+        ]
+      },
+      {
+        "Code": "PH-MA-CUSTOM",
+        "CountryCode": "PHL",
+        "ValidityStartUtc": null,
+        "ValidityEndUtc": null,
+        "TaxationCodes": [
+          "PH",
+          "PH-MA-CUSTOM",
+          "PH-MA-SERVICE"
+        ]
+      }
+    ]
+  }
+}

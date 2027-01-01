@@ -1,0 +1,532 @@
+{
+  "operations": [
+    {
+      "id": "employee_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs du dossier d'un collaborateur",
+        "en": "List employee fields"
+      },
+      "input": {
+        "fields": {
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_fields"
+        ],
+        "query": {
+          "member_id": "input.member_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "employee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collaborateurs",
+        "en": "List employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "division",
+                    "department"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employees"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "query": "input.query",
+          "order_by": "input.order_by",
+          "member_id": "input.member_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "total": "/totalCount"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/employees",
+        "key": "employees",
+        "redact": [
+          "avatar"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "employee_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un collaborateur",
+        "en": "Create an employee"
+      },
+      "input": {
+        "fields": {
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "employees"
+        ],
+        "body": {
+          "json": {
+            "member_id": "input.member_id",
+            "state": "input.state",
+            "employee": "input.employee"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "avatar"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "employee_orgchart_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organigramme",
+        "en": "Get the org chart"
+      },
+      "input": {
+        "fields": {
+          "legal_entity_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "department_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_manager": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employees",
+          "orgchart"
+        ],
+        "query": {
+          "legal_entity_ids": "input.legal_entity_ids",
+          "department_ids": "input.department_ids",
+          "employee_id": "input.employee_id",
+          "include_manager": "input.include_manager"
+        }
+      },
+      "output": {
+        "redact": [
+          "avatar",
+          "avatar_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "employee_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un collaborateur",
+        "en": "Get an employee"
+      },
+      "input": {
+        "fields": {
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employees",
+          "input.id"
+        ],
+        "query": {
+          "member_id": "input.member_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "employee_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un collaborateur",
+        "en": "Update an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "employees",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "member_id": "input.member_id",
+            "employee": "input.employee"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "avatar"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "employee_document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents d'un collaborateur",
+        "en": "List an employee's documents"
+      },
+      "input": {
+        "fields": {
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "simple_employee_document",
+                    "signature_request_employee_document",
+                    "timeoff_attachment",
+                    "i_9_form_document"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employees",
+          "input.id",
+          "documents"
+        ],
+        "query": {
+          "member_id": "input.member_id",
+          "type": "input.type",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "total": "/total_count"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/employee_documents",
+        "key": "documents",
+        "redact": [
+          "filepath"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "work_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les horaires de travail",
+        "en": "List work schedules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "work_schedules"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

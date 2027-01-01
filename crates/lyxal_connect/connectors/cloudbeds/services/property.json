@@ -1,0 +1,1067 @@
+{
+  "operations": [
+    {
+      "id": "currency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les devises d'un établissement",
+        "en": "Get the currencies of a property"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getCurrencySettings"
+        ],
+        "query": {
+          "propertyID": "input.property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés",
+        "en": "List custom fields"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shortcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getCustomFields"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "customFieldID": "input.custom_field_id",
+          "shortcode": "input.shortcode"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "dashboard_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le tableau de bord d'un établissement",
+        "en": "Get the dashboard of a property"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getDashboard"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers d'un établissement",
+        "en": "List property files"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "type",
+                    "source",
+                    "date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desc",
+                    "asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getFiles"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "eventCode": "input.event_code",
+          "sortBy": "input.sort_by",
+          "orderBy": "input.order_by",
+          "name": "input.name",
+          "pageNumber": "input.page_number",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageNumber",
+        "size": "input.page_size",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "files"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "property_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un établissement",
+        "en": "Get a property"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getHotelDetails"
+        ],
+        "query": {
+          "propertyID": "input.property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "property_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les établissements",
+        "en": "List properties"
+      },
+      "input": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 20
+                }
+              }
+            ],
+            "default": 20
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getHotels"
+        ],
+        "query": {
+          "propertyIDs": "input.property_ids",
+          "propertyName": "input.property_name",
+          "propertyCity": "input.property_city",
+          "pageNumber": "input.page_number",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageNumber",
+        "size": "input.page_size",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "properties"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taxes et frais",
+        "en": "List taxes and fees"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_expired": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_custom_item_taxes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "available_for": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "product",
+                    "rate",
+                    "fee",
+                    "tax",
+                    "custom_item",
+                    "payment"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_root_source": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_hotel_collect_booking": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "addon_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getTaxesAndFees"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "includeDeleted": "input.include_deleted",
+          "includeExpired": "input.include_expired",
+          "includeCustomItemTaxes": "input.include_custom_item_taxes",
+          "availableFor": "input.available_for",
+          "sourceId": "input.source_id",
+          "isRootSource": "input.is_root_source",
+          "isHotelCollectBooking": "input.is_hotel_collect_booking",
+          "productId": "input.product_id",
+          "addonId": "input.addon_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes de l'équipe",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getUsers"
+        ],
+        "query": {
+          "property_ids": "input.property_ids"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "custom_field_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un champ personnalisé",
+        "en": "Create a custom field"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shortcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "apply_to": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "reservation",
+                    "guest"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "max_characters": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "input",
+                    "text"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "displayed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "reservation",
+                          "booking",
+                          "card",
+                          "printed_confirmation"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_personal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postCustomField"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "name": "input.name",
+            "shortcode": "input.shortcode",
+            "applyTo": "input.apply_to",
+            "required": "input.required",
+            "maxCharacters": "input.max_characters",
+            "type": "input.type",
+            "displayed": "input.displayed",
+            "isPersonal": "input.is_personal"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "government_receipt_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un reçu officiel",
+        "en": "Create a government receipt"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "house_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postGovernmentReceipt"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "houseAccountID": "input.house_account_id",
+            "name": "input.name",
+            "url": "input.url",
+            "amount": "input.amount",
+            "identifier": "input.identifier",
+            "issueDate": "input.issue_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "current_user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne qui a créé la clé",
+        "en": "Get the user who created the key"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "userinfo"
+        ],
+        "query": {
+          "property_id": "input.property_id",
+          "organization_id": "input.organization_id",
+          "role_details": "input.role_details"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "connected_application_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les applications reliées",
+        "en": "List connected applications"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "scopes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integration",
+          "v1",
+          "connected-applications"
+        ],
+        "query": {
+          "scopes": "input.scopes"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "connected_applications"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "property_system_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les versions des composants d'un établissement",
+        "en": "Get the component versions of a property"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "property",
+          "v1",
+          "system"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "features"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'établissement ou le groupe connecté (qui suis-je)",
+        "en": "Read the connected property or group (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

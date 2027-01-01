@@ -1,0 +1,108 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "from": "2023-01-01T14:00:00Z",
+    "to": "2023-01-01T13:00:00Z",
+    "offset": 0,
+    "sort_direction": "ASC",
+    "date_type": "CREATED",
+    "status": [
+      "CAPTURED",
+      "REFUNDED"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/f/v2/business-location/45454565682155/lightspeed-payments",
+    "query": {
+      "from": "2023-01-01T14:00:00Z",
+      "to": "2023-01-01T13:00:00Z",
+      "offset": "0",
+      "sortDirection": "ASC",
+      "dateType": "CREATED",
+      "status": [
+        "CAPTURED",
+        "REFUNDED"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payments": [
+        {
+          "accountFiscId": "A72691.8",
+          "lightspeedPaymentId": "ad-GJ33PFSCGVG4NFH4",
+          "uuid": "bc7i2X_CTkeg8qlec66wmg==",
+          "reference": "RFOOVMIMPSDY",
+          "status": "CAPTURED",
+          "createdDate": "2022-09-21T10:11:56Z",
+          "captureDate": "2022-09-21T10:11:56Z",
+          "modificationDate": "2022-09-21T10:11:56Z",
+          "fees": {
+            "value": "0.00",
+            "currency": "CAD"
+          },
+          "interchangeFees": {
+            "value": "0.00",
+            "currency": "CAD"
+          },
+          "schemeFees": {
+            "value": "0.00",
+            "currency": "CAD"
+          },
+          "surcharge": {
+            "value": "0.00",
+            "currency": "CAD"
+          }
+        }
+      ],
+      "pageSize": 100,
+      "offset": 0,
+      "nextOffset": 100
+    }
+  },
+  "output": {
+    "lightspeed_payments": [
+      {
+        "accountFiscId": "A72691.8",
+        "lightspeedPaymentId": "ad-GJ33PFSCGVG4NFH4",
+        "uuid": "bc7i2X_CTkeg8qlec66wmg==",
+        "reference": "RFOOVMIMPSDY",
+        "status": "CAPTURED",
+        "createdDate": "2022-09-21T10:11:56Z",
+        "captureDate": "2022-09-21T10:11:56Z",
+        "modificationDate": "2022-09-21T10:11:56Z",
+        "fees": {
+          "value": "0.00",
+          "currency": "CAD"
+        },
+        "interchangeFees": {
+          "value": "0.00",
+          "currency": "CAD"
+        },
+        "schemeFees": {
+          "value": "0.00",
+          "currency": "CAD"
+        },
+        "surcharge": {
+          "value": "0.00",
+          "currency": "CAD"
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "100"
+  }
+}

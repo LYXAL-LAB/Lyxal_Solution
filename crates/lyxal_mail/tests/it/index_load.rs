@@ -19,7 +19,8 @@
 //! Rien du corpus n'est écrit : seuls des nombres sont affichés.
 
 use bytes::Bytes;
-use lyxal_mail::imap::{ChangeHub, ImapConfig};
+use lyxal_mail::changes::ChangeHub;
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::{Delivery, DeliveryFlags, MailIngest, SearchIndex, SearchSettings};
 use std::path::Path;

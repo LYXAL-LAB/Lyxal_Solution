@@ -29,7 +29,7 @@
         RELATE (type::record("auth_identity", $n))->auth_member_of->auth_organization:alpha;
         CREATE type::record("auth_session", $n) CONTENT { identity: type::record("auth_identity", $n), organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
     };
-    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] };
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "body_key", "aws_sigv4", "session"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "body_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] };
     LET $pkg = fn::test_connector_test_auth();
     LET $package = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse", origin: "release" });
     LET $begin = fn::connect_definition_publish_begin({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, origin: "release" });
@@ -71,6 +71,32 @@
         AND fn::connect_address_needed($data, $ses) == []
         AND fn::connect_address_needed($data, object::extend($ses, { login: object::extend($ses.login, { url: "https://api.auth.lyxal.test/{installation_id}/login" }) })) == ["installation_id"]
         AND fn::connect_address_needed($data, object::extend($ses, { logout: { method: "POST", url: "https://{region}.auth.lyxal.test/out" } })) == ["region"];
+};
+
+-- test: publication : champs du corps (body_key) à parties et champs déclarés, point OAuth, en-têtes, format inconnu ou déclaration absente refusés, body_key refusé aux autres moyens ; connexion d'un jeton de session en GET acceptée, autre méthode refusée
+{
+    LET $pkg = fn::test_connector_test_auth();
+    LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
+    LET $with = |$entry: object| fn::connect_definition_check({ data: object::extend($pkg.header, { auth: [$entry] }), connector: "test_auth", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $key = array::find($pkg.header.auth, |$a| $a.kind = "body_key");
+    LET $ses = array::find($pkg.header.auth, |$a| $a.kind = "session");
+    LET $changed = |$change: object| $with(object::extend($key, $change));
+    LET $absent = $with(object::remove($key, "body_key"));
+    LET $format = $changed({ body_key: { format: "xml", fields: { wstoken: "token" } } });
+    LET $token_url = $changed({ token_url: "https://api.auth.lyxal.test/t" });
+    LET $headers = $changed({ headers: [{ name: "x-auth-key", template: "{token}" }] });
+    LET $other = $with({ kind: "bearer", apply: "bearer", body_key: $key.body_key });
+    LET $get = $with(object::extend($ses, { login: object::extend(object::remove($ses.login, "body"), { method: "GET" }) }));
+    LET $put = $with(object::extend($ses, { login: object::extend($ses.login, { method: "PUT" }) }));
+    LET $form = $with($key);
+    LET $json = $changed({ body_key: { format: "json", fields: { Jeton: "token" } } });
+    RETURN $form.valid AND $json.valid
+        AND $absent.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND !$format.valid
+        AND $token_url.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
+        AND $headers.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND $other.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND $get.valid AND !$put.valid;
 };
 
 -- test: publication : jeton de session sans appel de connexion, avec un point OAuth ou des portées, à adresse choisie, à hôte non déclaré, à durée ou méthode hors bornes refusé ; login et logout refusés aux autres moyens ; étiquette d'adresse acceptée
@@ -177,6 +203,12 @@
     LET $wild = $params([{ name: "expiring", value: "a b" }]);
     LET $long = $params([{ name: "expiring", value: string::repeat("a", 65) }]);
     LET $none = $params([{ name: "expiring" }]);
+    -- Adresse HTTPS fixe (audience) : hôte DNS, ni IP, ni port, ni identifiant, ni paramètre, ni fragment, 256 au plus
+    LET $audience = |$url: string| ($params([{ name: "audience", value: $url }])).valid;
+    LET $urls = [$audience("https://api.exemple.test"), $audience("https://api.exemple.test/v1/")];
+    LET $bad_a = [$audience("http://api.exemple.test"), $audience("https://192.0.2.1/v1"), $audience("https://api.exemple.test:8443"), $audience("https://moi@api.exemple.test")];
+    LET $bad_b = [$audience("https://api.exemple.test/?a=1"), $audience("https://api.exemple.test/#a"), $audience("https://{region}.exemple.test"), $audience("https://API.exemple.test"), $audience("https://localhost")];
+    LET $bad_c = [$audience("https://api.exemple.test//v1"), $audience("https://api.exemple.test/" + string::repeat("a", 240))];
     LET $r0 = $params([$field("grant_type")]);
     LET $r1 = $params([$field("scope")]);
     LET $r2 = $params([$field("client_id")]);
@@ -199,6 +231,7 @@
     RETURN $declared.valid AND $four.valid
         AND !$secret.valid AND !$free.valid AND !$config.valid
         AND $fixed.valid AND !$wild.valid AND !$long.valid AND !$none.valid
+        AND array::all($urls) AND !array::any($bad_a) AND !array::any($bad_b) AND !array::any($bad_c)
         AND !array::any($reserved) AND !array::any($shape)
         AND !$empty.valid AND !$many.valid
         AND $twice.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]

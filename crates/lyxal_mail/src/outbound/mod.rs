@@ -22,6 +22,43 @@ mod mx;
 mod pool;
 mod prepare;
 
+use lyxal_surreal::ToSql as _;
+
+use crate::models::MailRecordId;
+
+/// Écritures de la file rejouées sur conflit une vingtaine de secondes, sous le bail le plus
+/// court. Plusieurs envois JMAP d'un compte avancent le même état en même temps, et un résultat
+/// perdu ferait partir le message une seconde fois.
+const WRITE_REPLAY: lyxal_surreal::ConflictReplay = lyxal_surreal::ConflictReplay::new(120);
+
+/// Écritures d'un même compte faites une à une par le nœud : ses envois simultanés n'entrent
+/// pas en conflit entre eux. Deux comptes peuvent partager un tour, sans autre effet qu'une
+/// attente.
+struct AccountTurns {
+    hasher: std::hash::RandomState,
+    turns: [tokio::sync::Mutex<()>; 64],
+}
+
+impl AccountTurns {
+    fn new() -> Self {
+        Self {
+            hasher: std::hash::RandomState::new(),
+            turns: std::array::from_fn(|_| tokio::sync::Mutex::const_new(())),
+        }
+    }
+
+    /// Tour du compte, rendu à la fin de l'écriture ; sans compte (module, transfert) : aucun.
+    async fn take(
+        &self,
+        account: Option<&MailRecordId>,
+    ) -> Option<tokio::sync::MutexGuard<'_, ()>> {
+        use std::hash::BuildHasher as _;
+        let hash = self.hasher.hash_one(account?.to_sql());
+        let turn = self.turns.get(usize::try_from(hash % 64).ok()?)?;
+        Some(turn.lock().await)
+    }
+}
+
 pub use client::{
     ConnectTarget, Envelope, OpenFailure, RcptPlan, RecipientOutcome, RelayCredentials,
     SmtpConnection, TargetTls, TlsConnectorProvider, TransactionResult,

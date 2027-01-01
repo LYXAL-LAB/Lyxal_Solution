@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/channels/airbnb/users",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "airbnbUser",
+      "count": 1,
+      "pages": {
+        "nextPageExists": false,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "airbnbUser": {
+            "airbnbUserId": "exemple",
+            "firstName": "exemple",
+            "picture": "exemple"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "type": "airbnbUser",
+    "count": 1,
+    "pages": {
+      "nextPageExists": false,
+      "nextPageLink": "example.com/api/example?page=2"
+    },
+    "data": [
+      {
+        "airbnbUser": {
+          "airbnbUserId": "exemple",
+          "firstName": "exemple",
+          "picture": "exemple"
+        }
+      }
+    ]
+  }
+}

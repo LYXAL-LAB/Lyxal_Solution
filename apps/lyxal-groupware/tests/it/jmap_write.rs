@@ -36,7 +36,7 @@ async fn settled(what: &str, host: &Host, expected: (i64, i64)) {
     }
 }
 
-async fn upload(client: &Client<'_>, account: &str, media: &str, body: &str) -> Value {
+pub(crate) async fn upload(client: &Client<'_>, account: &str, media: &str, body: &str) -> Value {
     let headers = format!("Content-Type: {media}\r\n");
     let path = format!("/jmap/upload/{account}/");
     let reply = client.send("POST", &path, &headers, body).await;

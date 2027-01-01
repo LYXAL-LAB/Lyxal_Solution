@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1,
+    "delivery_date": "2026-07-01",
+    "supplier": "Metro",
+    "reference": "BL-2026-0701",
+    "lines": [
+      {
+        "productId": 501,
+        "quantity": 24,
+        "reEnableAvailability": true
+      },
+      {
+        "productId": 502,
+        "quantity": 48
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/restaurants/1/stock/deliveries",
+    "query": {},
+    "body_json": {
+      "deliveryDate": "2026-07-01",
+      "supplier": "Metro",
+      "reference": "BL-2026-0701",
+      "lines": [
+        {
+          "productId": 501,
+          "quantity": 24,
+          "reEnableAvailability": true
+        },
+        {
+          "productId": 502,
+          "quantity": 48
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "stock_delivery_create_succeed",
+      "message": "Stock delivery created successfully.",
+      "data": {
+        "deliveryId": 78,
+        "itemsCount": 2,
+        "movements": [
+          {
+            "productId": 501,
+            "quantityBefore": 20,
+            "quantityAfter": 44,
+            "movementId": 9000
+          },
+          {
+            "productId": 502,
+            "quantityBefore": 0,
+            "quantityAfter": 48,
+            "movementId": 9002
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "stock_delivery_create_succeed",
+    "message": "Stock delivery created successfully.",
+    "data": {
+      "deliveryId": 78,
+      "itemsCount": 2,
+      "movements": [
+        {
+          "productId": 501,
+          "quantityBefore": 20,
+          "quantityAfter": 44,
+          "movementId": 9000
+        },
+        {
+          "productId": 502,
+          "quantityBefore": 0,
+          "quantityAfter": 48,
+          "movementId": 9002
+        }
+      ]
+    }
+  }
+}

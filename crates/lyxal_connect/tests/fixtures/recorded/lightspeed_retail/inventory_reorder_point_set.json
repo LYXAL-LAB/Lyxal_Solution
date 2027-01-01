@@ -1,0 +1,94 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "inventory:write"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "body": [
+      {
+        "method": "FIXED",
+        "outlet_id": "b8ca3a65-0183-11e4-fbb5-2816d2677218",
+        "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+        "reorder_amount": 20,
+        "reorder_point": 5
+      },
+      {
+        "method": "FIXED",
+        "outlet_id": "b1e04bd8-f019-11e3-a0f5-b8ca3a64f8f4",
+        "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+        "reorder_amount": 30,
+        "reorder_point": 10
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/inventory/reorder_points",
+    "query": {},
+    "body_json": [
+      {
+        "method": "FIXED",
+        "outlet_id": "b8ca3a65-0183-11e4-fbb5-2816d2677218",
+        "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+        "reorder_amount": 20,
+        "reorder_point": 5
+      },
+      {
+        "method": "FIXED",
+        "outlet_id": "b1e04bd8-f019-11e3-a0f5-b8ca3a64f8f4",
+        "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+        "reorder_amount": 30,
+        "reorder_point": 10
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "method": "FIXED",
+          "outlet_id": "b8ca3a65-0183-11e4-fbb5-2816d2677218",
+          "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+          "reorder_amount": 20,
+          "reorder_point": 5
+        },
+        {
+          "method": "FIXED",
+          "outlet_id": "b1e04bd8-f019-11e3-a0f5-b8ca3a64f8f4",
+          "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+          "reorder_amount": 30,
+          "reorder_point": 10
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "method": "FIXED",
+        "outlet_id": "b8ca3a65-0183-11e4-fbb5-2816d2677218",
+        "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+        "reorder_amount": 20,
+        "reorder_point": 5
+      },
+      {
+        "method": "FIXED",
+        "outlet_id": "b1e04bd8-f019-11e3-a0f5-b8ca3a64f8f4",
+        "product_id": "a0369f1f-9083-11e4-f68e-d26298afef03",
+        "reorder_amount": 30,
+        "reorder_point": 10
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/brands/1/channels",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "channel_succeed",
+      "message": "Vous avez accès à ces canaux.",
+      "data": {
+        "1": {
+          "channelId": 1,
+          "name": "kiosk",
+          "is_enabled": true
+        },
+        "2": {
+          "channelId": 2,
+          "name": "web",
+          "is_enabled": true
+        },
+        "5": {
+          "channelId": 5,
+          "name": "pos",
+          "is_enabled": true
+        }
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "channel_succeed",
+    "message": "Vous avez accès à ces canaux.",
+    "data": {
+      "1": {
+        "channelId": 1,
+        "name": "kiosk",
+        "is_enabled": true
+      },
+      "2": {
+        "channelId": 2,
+        "name": "web",
+        "is_enabled": true
+      },
+      "5": {
+        "channelId": 5,
+        "name": "pos",
+        "is_enabled": true
+      }
+    }
+  }
+}

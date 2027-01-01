@@ -79,7 +79,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_response($p: object, 
     LET $items = array::map($rows, |$r| {
         key: <string> $r.row.id + "|" + $r.updated,
         at: $r.updated,
-        type: $kind + IF $r.created IS NOT NONE AND $r.created >= $since { ".created" } ELSE { ".updated" },
+        type: $kind + IF $r.created IS NOT NONE AND ($r.created > $since OR $r.created = $r.updated) { ".created" } ELSE { ".updated" },
         data: {
             id: $r.row.id, iid: $r.row.iid, project_id: $r.row.project_id, title: $r.row.title, state: $r.row.state,
             author: $r.row.author.username, web_url: $r.row.web_url, created_at: $r.created, updated_at: $r.updated

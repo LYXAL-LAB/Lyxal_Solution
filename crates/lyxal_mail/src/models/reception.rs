@@ -38,6 +38,8 @@ pub struct RecipientAccount {
     pub quota_full: bool,
     /// Script Sieve actif du compte, sauf s'il ne compile plus ; absent : aucun filtre.
     pub sieve: Option<ActiveSieve>,
+    /// Réponse d'absence en service et dans ses dates.
+    pub vacation: bool,
 }
 
 /// Sorte d'un destinataire résolu.
@@ -202,6 +204,8 @@ pub struct DeliveryBeginParams {
     pub size: i64,
     /// Empreinte d'idempotence de la remise (BLAKE3 en hexadécimal, 64 caractères).
     pub delivery_key: String,
+    /// Avis de non-remise : admis dans un compte suspendu.
+    pub notice: bool,
 }
 
 /// Résultat de `fn::mail_delivery_begin` : contenu réservé, ou message déjà remis à ce compte.
@@ -385,6 +389,8 @@ pub struct DeliveryCommitParams {
     pub account: String,
     /// Messages du lot, dans l'ordre d'inscription.
     pub items: Vec<DeliveryItem>,
+    /// Lot d'avis de non-remise seulement : admis dans un compte suspendu.
+    pub notice: bool,
 }
 
 /// Erreur d'un élément d'un lot (définition `MAIL_*` résolue).

@@ -1,0 +1,3799 @@
+{
+  "operations": [
+    {
+      "id": "evaluation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les évaluations des actions de formation",
+        "en": "List the evaluations of training actions"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "for": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "organism",
+                    "trainingActions",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "training_action_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "evaluations"
+        ],
+        "query": {
+          "order": "input.order",
+          "for": "input.for",
+          "siret": "input.siret",
+          "since": "input.since",
+          "trainingActionId": "input.training_action_id",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les propositions",
+        "en": "List proposals"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_individual": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "csv_columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "stateLastUpdate",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "proposals"
+        ],
+        "query": {
+          "query": "input.query",
+          "isIndividual": "input.is_individual",
+          "state": "input.state",
+          "metadata": "input.metadata",
+          "format": "input.format",
+          "limit": "input.limit",
+          "page": "input.page",
+          "csvColumns": "input.csv_columns",
+          "columnId": "input.column_id",
+          "sort": "input.sort",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une proposition",
+        "en": "Create a proposal"
+      },
+      "input": {
+        "fields": {
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit_usage": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "logo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "discount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "percent",
+                    "fixed",
+                    "amount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "session_start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "session_end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "expire": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "indicative_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "training_actions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "externalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skill_sets": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fullCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "auto_validate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "email": "input.email",
+            "phoneNumber": "input.phone_number",
+            "limitUsage": "input.limit_usage",
+            "code": "input.code",
+            "notes": "input.notes",
+            "description": "input.description",
+            "logo": "input.logo",
+            "color": "input.color",
+            "amount": "input.amount",
+            "discountType": "input.discount_type",
+            "sessionStartDate": "input.session_start_date",
+            "sessionEndDate": "input.session_end_date",
+            "expire": "input.expire",
+            "indicativeDuration": "input.indicative_duration",
+            "trainingActions": "input.training_actions",
+            "skillSets": "input.skill_sets",
+            "autoValidate": "input.auto_validate",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une proposition",
+        "en": "Get a proposal"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "proposals",
+          "input.code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une proposition",
+        "en": "Update a proposal"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit_usage": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "body_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "logo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "discount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "percent",
+                    "fixed",
+                    "amount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "session_start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "session_end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "expire": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "indicative_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "training_actions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "externalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skill_sets": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fullCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "auto_validate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "proposals",
+          "input.code"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "email": "input.email",
+            "phoneNumber": "input.phone_number",
+            "limitUsage": "input.limit_usage",
+            "code": "input.body_code",
+            "notes": "input.notes",
+            "description": "input.description",
+            "logo": "input.logo",
+            "color": "input.color",
+            "amount": "input.amount",
+            "discountType": "input.discount_type",
+            "sessionStartDate": "input.session_start_date",
+            "sessionEndDate": "input.session_end_date",
+            "expire": "input.expire",
+            "indicativeDuration": "input.indicative_duration",
+            "trainingActions": "input.training_actions",
+            "skillSets": "input.skill_sets",
+            "autoValidate": "input.auto_validate",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une proposition",
+        "en": "Delete a proposal"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "proposals",
+          "input.code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une proposition",
+        "en": "Activate a proposal"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "input.code",
+          "active"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_revert_draft",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre une proposition en brouillon",
+        "en": "Set a proposal back to draft"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "input.code",
+          "draft"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_refuse",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une proposition refusée",
+        "en": "Mark a proposal as refused"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "input.code",
+          "refused"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_mark_viewed",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une proposition lue",
+        "en": "Mark a proposal as viewed"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "input.code",
+          "viewed"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de formation",
+        "en": "List registration folders"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "proposal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ]
+          },
+          "organism_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "self",
+                    "partners"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "billing_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "control_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pdp_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pdp_file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancellation_risk": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certification_folder_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certif_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+\\/.+\\/.+"
+                }
+              }
+            ]
+          },
+          "training_action_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+\\/.+"
+                }
+              }
+            ]
+          },
+          "training_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ]
+          },
+          "access_modality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_template": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "completion_rate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "25<",
+                    "25<>80",
+                    ">80",
+                    "100"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "days_since_last_updated_completion_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "csv_columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_on_state_date": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lastUpdate",
+                    "updatedOn",
+                    "createdOn",
+                    "notProcessedDate",
+                    "validatedDate",
+                    "acceptedDate",
+                    "inTrainingDate",
+                    "terminatedDate",
+                    "serviceDoneDeclaredDate",
+                    "serviceDoneValidatedDate",
+                    "billedDate",
+                    "refusedByAttendeeDate",
+                    "refusedByOrganismDate",
+                    "canceledByAttendeeDate",
+                    "canceledByOrganismDate",
+                    "canceledByAttendeeNotRealizedDate",
+                    "rejectedWithoutTitulaireSuiteDate",
+                    "sessionStartDate",
+                    "sessionEndDate",
+                    "paymentScheduledDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "nextYear",
+                    "previousYear",
+                    "currentYear",
+                    "rollingYear",
+                    "rollingYearFuture",
+                    "nextMonth",
+                    "previousMonth",
+                    "currentMonth",
+                    "rollingMonth",
+                    "rollingMonthFuture",
+                    "nextWeek",
+                    "previousWeek",
+                    "currentWeek",
+                    "rollingWeek",
+                    "rollingWeekFuture",
+                    "tomorrow",
+                    "today",
+                    "yesterday",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags_excluded": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metadata_excluded": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "firstName",
+                    "lastName",
+                    "lastUpdate",
+                    "id",
+                    "sessionStartDate",
+                    "sessionEndDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "find_other_folders_of_attendee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "find_other_folders_of_attendee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFolders"
+        ],
+        "query": {
+          "order": "input.order",
+          "proposalCode": "input.proposal_code",
+          "siret": "input.siret",
+          "organismType": "input.organism_type",
+          "type": "input.type",
+          "state": "input.state",
+          "billingState": "input.billing_state",
+          "controlState": "input.control_state",
+          "pdpState": "input.pdp_state",
+          "pdpFile": "input.pdp_file",
+          "cancellationRisk": "input.cancellation_risk",
+          "certificationFolderState": "input.certification_folder_state",
+          "certifInfo": "input.certif_info",
+          "sessionId": "input.session_id",
+          "trainingActionId": "input.training_action_id",
+          "trainingId": "input.training_id",
+          "accessModality": "input.access_modality",
+          "messageState": "input.message_state",
+          "messageTemplate": "input.message_template",
+          "completionRate": "input.completion_rate",
+          "daysSinceLastUpdatedCompletionRate": "input.days_since_last_updated_completion_rate",
+          "format": "input.format",
+          "csvColumns": "input.csv_columns",
+          "filterOnStateDate": "input.filter_on_state_date",
+          "period": "input.period",
+          "since": "input.since",
+          "until": "input.until",
+          "tags": "input.tags",
+          "tagsExcluded": "input.tags_excluded",
+          "metadata": "input.metadata",
+          "metadataExcluded": "input.metadata_excluded",
+          "query": "input.query",
+          "sort": "input.sort",
+          "columnId": "input.column_id",
+          "findOtherFoldersOfAttendee": "input.find_other_folders_of_attendee",
+          "findOtherFoldersOfAttendeeId": "input.find_other_folders_of_attendee_id",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de formation",
+        "en": "Create a registration folder"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attendee_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "total_ttc": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "individual",
+                    "opco",
+                    "opcoCfa",
+                    "poleEmploi",
+                    "company"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_modality": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "formationContinue",
+                    "formationInitiale",
+                    "professionnalisation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pole_emploi_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pole_emploi_region_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "024",
+                    "034",
+                    "017",
+                    "001",
+                    "044",
+                    "040",
+                    "050",
+                    "027",
+                    "035",
+                    "051",
+                    "065",
+                    "032",
+                    "061",
+                    "020",
+                    "066",
+                    "069",
+                    "041",
+                    "068",
+                    "046",
+                    "012",
+                    "063",
+                    "067",
+                    "071",
+                    "048",
+                    "057",
+                    "056",
+                    "026",
+                    "013",
+                    "049",
+                    "025",
+                    "039",
+                    "070",
+                    "016",
+                    "031"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pole_emploi_devis": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_partnership_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders"
+        ],
+        "body": {
+          "json": {
+            "sessionId": "input.session_id",
+            "attendeeId": "input.attendee_id",
+            "totalTTC": "input.total_ttc",
+            "type": "input.type",
+            "accessModality": "input.access_modality",
+            "poleEmploiId": "input.pole_emploi_id",
+            "poleEmploiRegionCode": "input.pole_emploi_region_code",
+            "poleEmploiDevis": "input.pole_emploi_devis",
+            "inPartnershipWith": "input.in_partnership_with"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_refresh",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander l'actualisation d'un dossier de formation",
+        "en": "Request the refresh of a registration folder"
+      },
+      "input": {
+        "fields": {
+          "registration_folders": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "externalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "refreshAsync"
+        ],
+        "body": {
+          "json": {
+            "registrationFolders": "input.registration_folders"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_session_min_date_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les dates minimales de début de session",
+        "en": "Get the earliest session start dates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFolders",
+          "utils",
+          "sessionMinDates"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de formation",
+        "en": "Get a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFolders",
+          "input.external_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un dossier de formation",
+        "en": "Update a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "price_change": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "percent": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "price": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "access_modality": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "formationContinue",
+                    "formationInitiale",
+                    "apprentissage",
+                    "professionnalisation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "in_partnership_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "control_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inControl",
+                    "notInControl",
+                    "released"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "completion_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "training_action_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "skillSets": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "fullCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "sessionStartDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "sessionEndDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "indicativeDuration": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "weeklyDuration": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "hoursInCenter": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "hoursInCompany": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "additionalFees": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "additionalFeesDetails": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "certificationFeesType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "INCLUDED",
+                                "NOT_INCLUDED",
+                                "NONE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "includedCertificationFees": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "expectedResult": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "trainingGoal": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "trainingPaces": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      1,
+                                      2,
+                                      3,
+                                      4,
+                                      5,
+                                      6,
+                                      7
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "teachingModalities": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                0,
+                                1,
+                                2
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "typeOfTrainingCourse": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3,
+                                4
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "repetitionIndex": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "B",
+                                            "C",
+                                            "Q",
+                                            "T"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "residence": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "postBox": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "roadType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "roadName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "additionalAddress": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "zipCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "registrationFolders",
+          "input.external_id"
+        ],
+        "body": {
+          "json": {
+            "priceChange": "input.price_change",
+            "email": "input.email",
+            "phoneNumber": "input.phone_number",
+            "notes": "input.notes",
+            "description": "input.description",
+            "accessModality": "input.access_modality",
+            "tags": "input.tags",
+            "inPartnershipWith": "input.in_partnership_with",
+            "controlState": "input.control_state",
+            "completionRate": "input.completion_rate",
+            "metadata": "input.metadata",
+            "trainingActionInfo": "input.training_action_info"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier de formation",
+        "en": "Delete a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "registrationFolders",
+          "input.external_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_accept",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter un dossier de formation",
+        "en": "Accept a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "accept"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_attendee_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer un dossier annulé par l'apprenant",
+        "en": "Declare a folder canceled by the attendee"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "attendeeCancel"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_attendee_refuse",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer un dossier refusé par l'apprenant",
+        "en": "Declare a folder refused by the attendee"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "attendeeRefuse"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_bill",
+      "effect": "write",
+      "labels": {
+        "fr": "Facturer un dossier de formation",
+        "en": "Bill a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bill_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vat_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "billing"
+        ],
+        "body": {
+          "json": {
+            "billNumber": "input.bill_number",
+            "vatRate": "input.vat_rate"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un dossier de formation",
+        "en": "Cancel a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "code": "input.code",
+            "description": "input.description"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents d'un dossier de formation",
+        "en": "List the files of a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "files"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_file_download_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger tous les documents d'un dossier de formation",
+        "en": "Download all files of a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "files",
+          "download"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_file_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document d'un dossier de formation",
+        "en": "Get a file of a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "registration_folder_file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "files",
+          "input.registration_folder_file_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_start_training",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer l'entrée en formation",
+        "en": "Declare the start of the training"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "inTraining"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_mark_paid",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer un dossier hors CPF payé",
+        "en": "Mark a non-CPF folder as paid"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "paid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_refuse",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser un dossier de formation",
+        "en": "Refuse a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "refuse"
+        ],
+        "body": {
+          "json": {
+            "code": "input.code",
+            "description": "input.description"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_reject",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un dossier de formation sans suite",
+        "en": "Reject a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "reject"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_declare_service_done",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer le service fait",
+        "en": "Declare the service done"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "force_majeure_absence": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "training_duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "absence_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "serviceDone"
+        ],
+        "body": {
+          "json": {
+            "forceMajeureAbsence": "input.force_majeure_absence",
+            "trainingDuration": "input.training_duration",
+            "absenceDuration": "input.absence_duration",
+            "code": "input.code",
+            "date": "input.date"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_terminate",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer la sortie de formation",
+        "en": "Declare the end of the training"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "absence_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "terminate"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "code": "input.code",
+            "absenceDuration": "input.absence_duration"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider un dossier de formation",
+        "en": "Validate a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "indicative_duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "weekly_duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "indicativeDuration": "input.indicative_duration",
+            "weeklyDuration": "input.weekly_duration"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_wait",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre un dossier en cours d'instruction France Travail",
+        "en": "Set a folder as under review by France Travail"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "wait"
+        ]
+      },
+      "output": {
+        "redact": [
+          "addToPassportLink",
+          "attendeeLink",
+          "surveyLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_reason_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs d'annulation, de refus et de sortie",
+        "en": "List the reasons to cancel, refuse and terminate"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "terminated",
+                    "refused",
+                    "canceled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "with_obsoletes": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registrationFoldersReasons"
+        ],
+        "query": {
+          "type": "input.type",
+          "withObsoletes": "input.with_obsoletes"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registration_folder_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les dossiers de formation modifiés",
+        "en": "List updated registration folders"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "registration_folder_file_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un document à un dossier de formation",
+        "en": "Add a file to a registration folder"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registrationFolders",
+          "input.external_id",
+          "files"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "title": "input.title",
+              "typeId": "input.type_id"
+            },
+            "file": {
+              "field": "file",
+              "filename": "input.filename",
+              "content_type": "input.content_type",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

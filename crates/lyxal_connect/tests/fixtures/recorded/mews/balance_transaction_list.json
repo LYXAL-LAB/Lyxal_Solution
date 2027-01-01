@@ -1,0 +1,174 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "created_utc": {
+      "StartUtc": "2023-08-01T00:00:00Z",
+      "EndUtc": "2023-08-31T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/balanceTransactions/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "CreatedUtc": {
+        "StartUtc": "2023-08-01T00:00:00Z",
+        "EndUtc": "2023-08-31T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "BalanceTransactions": [
+        {
+          "Id": "b2c3d4e5-0000-4a00-8a00-000000000001",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Type": "Charge",
+          "State": "Settled",
+          "Amount": {
+            "Currency": "EUR",
+            "Value": 320.0
+          },
+          "Provider": "Stripe",
+          "PaymentId": "f6313945-94c1-4e27-b402-031c2a8c989f",
+          "GatewayIdentifier": null,
+          "Description": null,
+          "PayoutId": "a1b2c3d4-0000-4a00-8a00-000000000001",
+          "CreatedUtc": "2023-08-14T09:12:33Z",
+          "SettledUtc": "2023-08-15T00:00:00Z",
+          "UpdatedUtc": "2023-08-15T00:00:00Z"
+        },
+        {
+          "Id": "a1b2c3d4-0000-4a00-8a00-000000000001",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Type": "Payout",
+          "State": "Settled",
+          "Amount": {
+            "Currency": "EUR",
+            "Value": -1250.0
+          },
+          "Provider": "Stripe",
+          "PaymentId": null,
+          "GatewayIdentifier": "po_1NqYcELkdIwHu7ixblOOWTVK",
+          "Description": null,
+          "PayoutId": null,
+          "CreatedUtc": "2023-08-15T00:00:00Z",
+          "SettledUtc": "2023-08-15T00:00:00Z",
+          "UpdatedUtc": "2023-08-15T00:00:00Z"
+        },
+        {
+          "Id": "b2c3d4e5-0000-4a00-8a00-000000000003",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Type": "Charge",
+          "State": "Unsettled",
+          "Amount": {
+            "Currency": "EUR",
+            "Value": 185.0
+          },
+          "Provider": "Stripe",
+          "PaymentId": "c3d4e5f6-0000-4a00-8a00-000000000001",
+          "GatewayIdentifier": null,
+          "Description": null,
+          "PayoutId": null,
+          "CreatedUtc": "2023-08-16T14:27:05Z",
+          "SettledUtc": null,
+          "UpdatedUtc": "2023-08-16T14:27:05Z"
+        }
+      ],
+      "Cursor": "b2c3d4e5-0000-4a00-8a00-000000000003"
+    }
+  },
+  "output": {
+    "BalanceTransactions": [
+      {
+        "Id": "b2c3d4e5-0000-4a00-8a00-000000000001",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Type": "Charge",
+        "State": "Settled",
+        "Amount": {
+          "Currency": "EUR",
+          "Value": 320.0
+        },
+        "Provider": "Stripe",
+        "PaymentId": "f6313945-94c1-4e27-b402-031c2a8c989f",
+        "GatewayIdentifier": null,
+        "Description": null,
+        "PayoutId": "a1b2c3d4-0000-4a00-8a00-000000000001",
+        "CreatedUtc": "2023-08-14T09:12:33Z",
+        "SettledUtc": "2023-08-15T00:00:00Z",
+        "UpdatedUtc": "2023-08-15T00:00:00Z"
+      },
+      {
+        "Id": "a1b2c3d4-0000-4a00-8a00-000000000001",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Type": "Payout",
+        "State": "Settled",
+        "Amount": {
+          "Currency": "EUR",
+          "Value": -1250.0
+        },
+        "Provider": "Stripe",
+        "PaymentId": null,
+        "GatewayIdentifier": "po_1NqYcELkdIwHu7ixblOOWTVK",
+        "Description": null,
+        "PayoutId": null,
+        "CreatedUtc": "2023-08-15T00:00:00Z",
+        "SettledUtc": "2023-08-15T00:00:00Z",
+        "UpdatedUtc": "2023-08-15T00:00:00Z"
+      },
+      {
+        "Id": "b2c3d4e5-0000-4a00-8a00-000000000003",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Type": "Charge",
+        "State": "Unsettled",
+        "Amount": {
+          "Currency": "EUR",
+          "Value": 185.0
+        },
+        "Provider": "Stripe",
+        "PaymentId": "c3d4e5f6-0000-4a00-8a00-000000000001",
+        "GatewayIdentifier": null,
+        "Description": null,
+        "PayoutId": null,
+        "CreatedUtc": "2023-08-16T14:27:05Z",
+        "SettledUtc": null,
+        "UpdatedUtc": "2023-08-16T14:27:05Z"
+      }
+    ],
+    "Cursor": "b2c3d4e5-0000-4a00-8a00-000000000003"
+  }
+}

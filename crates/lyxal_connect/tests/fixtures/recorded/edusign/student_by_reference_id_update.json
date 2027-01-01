@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "external_reference_id": "exemple",
+    "email": "jeanne.martin@ecole.fr",
+    "phone": "+33612345678",
+    "file_number": "OPCO-2026-1187"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/students/by-reference-id/exemple",
+    "query": {},
+    "body_json": {
+      "email": "jeanne.martin@ecole.fr",
+      "phone": "+33612345678",
+      "fileNumber": "OPCO-2026-1187"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "k3j9x2m8q1w7",
+        "externalReferenceId": "SIS-2026-0042"
+      },
+      "meta": {
+        "type": "updated",
+        "updatedAt": "2026-10-02T09:41:07.000Z",
+        "updatedFields": [
+          "email",
+          "phone",
+          "fileNumber"
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "k3j9x2m8q1w7",
+      "externalReferenceId": "SIS-2026-0042"
+    },
+    "meta": {
+      "type": "updated",
+      "updatedAt": "2026-10-02T09:41:07.000Z",
+      "updatedFields": [
+        "email",
+        "phone",
+        "fileNumber"
+      ]
+    }
+  }
+}

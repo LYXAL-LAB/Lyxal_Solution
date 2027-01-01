@@ -73,6 +73,9 @@ environment = "test"
 instance_id = "test"
 version = "0.1.0"
 
+[connect]
+packages = ["http"]
+
 [server]
 host = "127.0.0.1"
 port = 0
@@ -229,7 +232,8 @@ async fn mail_installed_at(client: &Surreal<Any>) -> Value {
 async fn two_hosts(server_database: &Database, groupware_database: &Database, base: (&str, &str)) {
     // Requêtes de contrôle des essais : connexion fixe de la session système de lyxal-server
     let server_client = server_database.fixed();
-    let server = lyxal_server::runtime::start(&server_config(base.0, base.1, ""), server_database)
+    let server_config = server_config(base.0, base.1, "");
+    let server = lyxal_server::runtime::start(&server_config, server_database)
         .await
         .expect("démarrage de lyxal-server");
     let config = groupware_config();
@@ -302,7 +306,8 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
     }
 
     // Réconciliation stricte de lyxal-server : lyxal_mail est le module d'un autre hôte
-    let available = lyxal_server::modules::packages(server_client).expect("packages");
+    let available =
+        lyxal_server::modules::packages(server_client, &server_config.connect).expect("packages");
     let desired = available
         .iter()
         .fold(DesiredRuntimeState::new(), |desired, package| {
@@ -530,6 +535,8 @@ pub(crate) async fn remote(namespace: &str, database: &str) -> Database {
         password: Some(SecretPassword::new(password).expect("mot de passe")),
         connect_timeout_seconds: 15,
         connections: std::num::NonZeroUsize::new(3).expect("connexions"),
+        person_connections: lyxal_host::config::default_person_connections(),
+        person_sessions: lyxal_host::config::default_person_sessions(),
     })
     .await
     .expect("connexions ws://")

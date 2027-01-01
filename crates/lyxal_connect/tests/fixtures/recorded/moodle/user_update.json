@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "id": 7,
+    "suspended": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_user_update_users",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "users[0][id]": "7",
+      "users[0][suspended]": "1",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "warnings": []
+    }
+  },
+  "output": {
+    "warnings": []
+  }
+}

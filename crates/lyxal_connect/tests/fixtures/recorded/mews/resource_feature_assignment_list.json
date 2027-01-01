@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "resource_feature_assignment_ids": [
+      "ca2b5bf9-24f5-4faa-95ef-b65d38598b08"
+    ],
+    "resource_feature_ids": [
+      "a693dd8c-21fe-4dae-b450-ea3bd9ab3bb0"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-11-01T00:00:00Z",
+      "EndUtc": "2023-11-30T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/resourceFeatureAssignments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ResourceFeatureAssignmentIds": [
+        "ca2b5bf9-24f5-4faa-95ef-b65d38598b08"
+      ],
+      "ResourceFeatureIds": [
+        "a693dd8c-21fe-4dae-b450-ea3bd9ab3bb0"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-11-01T00:00:00Z",
+        "EndUtc": "2023-11-30T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ResourceFeatureAssignments": [
+        {
+          "Id": "ca2b5bf9-24f5-4faa-95ef-b65d38598b08",
+          "IsActive": true,
+          "ResourceId": "18019693-c66f-4be8-a893-c3d89fd291cc",
+          "FeatureId": "a693dd8c-21fe-4dae-b450-ea3bd9ab3bb0",
+          "CreatedUtc": "2023-11-03T00:00:00Z",
+          "UpdatedUtc": "2023-11-21T00:00:00Z"
+        }
+      ],
+      "Cursor": "3d5201ad-4a7b-4cbe-9c22-03dd79c28443"
+    }
+  },
+  "output": {
+    "ResourceFeatureAssignments": [
+      {
+        "Id": "ca2b5bf9-24f5-4faa-95ef-b65d38598b08",
+        "IsActive": true,
+        "ResourceId": "18019693-c66f-4be8-a893-c3d89fd291cc",
+        "FeatureId": "a693dd8c-21fe-4dae-b450-ea3bd9ab3bb0",
+        "CreatedUtc": "2023-11-03T00:00:00Z",
+        "UpdatedUtc": "2023-11-21T00:00:00Z"
+      }
+    ],
+    "Cursor": "3d5201ad-4a7b-4cbe-9c22-03dd79c28443"
+  }
+}

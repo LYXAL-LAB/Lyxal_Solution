@@ -1,0 +1,125 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/brands/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "brand_succeed",
+      "message": "Vous pouvez accéder à cette enseigne.",
+      "data": {
+        "brandId": 100,
+        "brandHash": "bb10813b502b",
+        "name": "Innovorder Burgers",
+        "locale": "fr",
+        "currency": "EUR",
+        "contactPhone": "0102030405",
+        "contactEmail": "contact@innovorder.com",
+        "websiteUrl": null,
+        "websiteCustomCssUrl": "https://static.innovorder.fr/webcss/brand-100-custom.css",
+        "legalId": null,
+        "moduleStripeId": null,
+        "externalId": null,
+        "created_at": "2025-09-08T07:43:27.000Z",
+        "brandType": "COMMERCIAL_CATERING",
+        "note": null,
+        "status": null,
+        "options": {
+          "ENABLE_ORDER_DETAIL_V2": {
+            "optionId": 11664,
+            "nameValue": "ENABLE_ORDER_DETAIL_V2",
+            "isActivated": true,
+            "restaurantId": null,
+            "brandId": 100,
+            "created_at": "2025-09-08T07:43:27.000Z",
+            "updated_at": "2025-09-08T07:43:27.000Z",
+            "deleted_at": null
+          }
+        },
+        "hasArchivedCustomers": true,
+        "lowestPosVersion": "10.3.6"
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "brand_succeed",
+    "message": "Vous pouvez accéder à cette enseigne.",
+    "data": {
+      "brandId": 100,
+      "brandHash": "bb10813b502b",
+      "name": "Innovorder Burgers",
+      "locale": "fr",
+      "currency": "EUR",
+      "contactPhone": "0102030405",
+      "contactEmail": "contact@innovorder.com",
+      "websiteUrl": null,
+      "websiteCustomCssUrl": "https://static.innovorder.fr/webcss/brand-100-custom.css",
+      "legalId": null,
+      "moduleStripeId": null,
+      "externalId": null,
+      "created_at": "2025-09-08T07:43:27.000Z",
+      "brandType": "COMMERCIAL_CATERING",
+      "note": null,
+      "status": null,
+      "options": {
+        "ENABLE_ORDER_DETAIL_V2": {
+          "optionId": 11664,
+          "nameValue": "ENABLE_ORDER_DETAIL_V2",
+          "isActivated": true,
+          "restaurantId": null,
+          "brandId": 100,
+          "created_at": "2025-09-08T07:43:27.000Z",
+          "updated_at": "2025-09-08T07:43:27.000Z",
+          "deleted_at": null
+        }
+      },
+      "hasArchivedCustomers": true,
+      "lowestPosVersion": "10.3.6"
+    }
+  }
+}

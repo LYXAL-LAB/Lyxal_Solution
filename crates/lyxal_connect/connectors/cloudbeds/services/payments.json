@@ -1,0 +1,1632 @@
+{
+  "operations": [
+    {
+      "id": "adjustment_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un ajustement",
+        "en": "Void an adjustment"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "adjustment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "deleteAdjustment"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "adjustmentID": "input.adjustment_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "house_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes internes",
+        "en": "List house accounts"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getHouseAccountList"
+        ],
+        "query": {
+          "propertyID": "input.property_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "house_accounts"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement",
+        "en": "List payment methods"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "pt-br",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getPaymentMethods"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "lang": "input.lang"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "payment_capability_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les possibilités de paiement",
+        "en": "List payment capabilities"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getPaymentsCapabilities"
+        ],
+        "query": {
+          "propertyID": "input.property_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "capabilities"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "adjustment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un ajustement",
+        "en": "Create an adjustment"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "rate",
+                    "product",
+                    "fee",
+                    "tax"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "service_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postAdjustment"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "type": "input.type",
+            "amount": "input.amount",
+            "notes": "input.notes",
+            "itemID": "input.item_id",
+            "serviceDate": "input.service_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "charge_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Débiter un moyen de paiement enregistré",
+        "en": "Charge a stored payment method"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "house_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "accounts_receivable_ledger_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_deposit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "redirect_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postCharge"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "houseAccountID": "input.house_account_id",
+            "eventID": "input.event_id",
+            "accountsReceivableLedgerID": "input.accounts_receivable_ledger_id",
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "description": "input.description",
+            "paymentMethodId": "input.payment_method_id",
+            "isDeposit": "input.is_deposit",
+            "redirectUrl": "input.redirect_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "payment_method_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un moyen de paiement",
+        "en": "Create a payment method"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "method_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postCustomPaymentMethod"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "method": "input.method",
+            "methodName": "input.method_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "house_account_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compte interne",
+        "en": "Create a house account"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "account_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postNewHouseAccount"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "accountName": "input.account_name",
+            "isPrivate": "input.is_private"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "payment_record",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer un paiement reçu",
+        "en": "Record a received payment"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "house_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sub_reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "card_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_deposit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postPayment"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "houseAccountID": "input.house_account_id",
+            "eventCode": "input.event_code",
+            "subReservationID": "input.sub_reservation_id",
+            "type": "input.type",
+            "amount": "input.amount",
+            "cardType": "input.card_type",
+            "description": "input.description",
+            "isDeposit": "input.is_deposit"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "payment_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un paiement",
+        "en": "Void a payment"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "house_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postVoidPayment"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "houseAccountID": "input.house_account_id",
+            "paymentID": "input.payment_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "house_account_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir ou fermer un compte interne",
+        "en": "Open or close a house account"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "house_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "closed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1.3",
+          "putHouseAccountStatus"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "houseAccountID": "input.house_account_id",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "check_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note de restaurant ou de bar",
+        "en": "Create a check"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folio",
+          "v1",
+          "checks"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "check_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une note de restaurant ou de bar",
+        "en": "Void a check"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "check_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "folio",
+          "v1",
+          "checks",
+          "input.check_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "check_gratuity_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un pourboire sur une note",
+        "en": "Create a gratuity on a check"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "check_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "gratuities": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^\\d+(\\.\\d{1,4})?$"
+                                  }
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "taxes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "note": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "customTransactionCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "generalLedgerCustomCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "subReservationId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "recipient": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "userId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "gratuityId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9._~-]+$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folio",
+          "v1",
+          "checks",
+          "input.check_id",
+          "gratuities"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "gratuities": "input.gratuities"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "gratuity_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un pourboire",
+        "en": "Create a gratuity"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folio",
+          "v1",
+          "gratuities"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "gratuity_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un pourboire",
+        "en": "Void a gratuity"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "gratuity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "folio",
+          "v1",
+          "gratuities",
+          "input.gratuity_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un paiement",
+        "en": "Create a payment"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "capture_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "auto",
+                    "manual"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "total": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "redirect_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inventory_object": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "reservation",
+                                "house_account",
+                                "group_profile",
+                                "accounts_receivable_ledger"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_method": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "sdk_token",
+                                "payment_method_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "paymentMethodId": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payments",
+          "v1",
+          "payments"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "captureMode": "input.capture_mode",
+            "total": "input.total",
+            "redirectUrl": "input.redirect_url",
+            "inventoryObject": "input.inventory_object",
+            "paymentMethod": "input.payment_method",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

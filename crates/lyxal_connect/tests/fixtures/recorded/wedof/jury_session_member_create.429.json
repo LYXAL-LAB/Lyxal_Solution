@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "jury_session_external_id": "exemple",
+    "first_name": "exemple",
+    "last_name": "exemple",
+    "phone_number": "exemple",
+    "email": "exemple",
+    "role": "president",
+    "is_internal": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/jurySessionMembers",
+    "query": {},
+    "body_json": {
+      "jurySessionExternalId": "exemple",
+      "firstName": "exemple",
+      "lastName": "exemple",
+      "phoneNumber": "exemple",
+      "email": "exemple",
+      "role": "president",
+      "isInternal": false
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

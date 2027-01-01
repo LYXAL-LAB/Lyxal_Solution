@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "email": "personne@exemple.test",
+    "member_id": "3dae63e5",
+    "roles": [
+      "ats.simple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/spi/v3/members/invite",
+    "query": {},
+    "body_json": {
+      "email": "personne@exemple.test",
+      "roles": [
+        "ats.simple"
+      ],
+      "member_id": "3dae63e5"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "196b",
+      "email": "personne@exemple.test",
+      "role": "admin",
+      "hris_role": "hris_no_access",
+      "collaboration_rules": []
+    }
+  },
+  "output": {
+    "id": "196b",
+    "email": "personne@exemple.test",
+    "role": "admin",
+    "hris_role": "hris_no_access",
+    "collaboration_rules": []
+  }
+}

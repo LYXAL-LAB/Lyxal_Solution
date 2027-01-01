@@ -1,0 +1,798 @@
+{
+  "operations": [
+    {
+      "id": "application_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les candidatures",
+        "en": "List applications"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "candidate_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "applications"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "updated_at.lt": "input.updated_at_lt",
+          "updated_at.gt": "input.updated_at_gt",
+          "candidate.email": "input.candidate_email"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "applications"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "application_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une candidature",
+        "en": "Create an application"
+      },
+      "input": {
+        "fields": {
+          "dry_run": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "job_position_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "recruiting_channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "external_posting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "uuid": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "original_filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "category": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "application_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "phase": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "recruiting",
+          "applications"
+        ],
+        "query": {
+          "dryRun": "input.dry_run"
+        },
+        "body": {
+          "json": {
+            "job_position_id": "input.job_position_id",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "email": "input.email",
+            "recruiting_channel_id": "input.recruiting_channel_id",
+            "external_posting_id": "input.external_posting_id",
+            "attributes": "input.attributes",
+            "files": "input.files",
+            "message": "input.message",
+            "tags": "input.tags",
+            "application_date": "input.application_date",
+            "phase": "input.phase"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "application_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une candidature",
+        "en": "Get an application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "applications",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "application_stage_transition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements d'étape d'une candidature",
+        "en": "List the stage transitions of an application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "applications",
+          "input.id",
+          "stage-transitions"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "stage_transitions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "candidate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les candidats",
+        "en": "List candidates"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "candidates"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "updated_at.lt": "input.updated_at_lt",
+          "updated_at.gt": "input.updated_at_gt",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "candidates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "candidate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un candidat",
+        "en": "Get a candidate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "candidates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "recruiting_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'offre",
+        "en": "List job categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "categories"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "recruiting_category_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une catégorie d'offre",
+        "en": "Get a job category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "categories",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "recruiting_job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres d'emploi",
+        "en": "List recruiting jobs"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "jobs"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "updated_at.lt": "input.updated_at_lt",
+          "updated_at.gt": "input.updated_at_gt"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "jobs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "recruiting_job_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une offre d'emploi",
+        "en": "Get a recruiting job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "recruiting",
+          "jobs",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    }
+  ]
+}

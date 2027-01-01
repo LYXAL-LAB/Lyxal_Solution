@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "ids": [
+      12
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_course_get_courses",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "options[ids][0]": "12",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 12,
+        "shortname": "SEC-01",
+        "fullname": "Sécurité au travail",
+        "categoryid": 3,
+        "visible": 1
+      }
+    ]
+  },
+  "output": {
+    "courses": [
+      {
+        "id": 12,
+        "shortname": "SEC-01",
+        "fullname": "Sécurité au travail",
+        "categoryid": 3,
+        "visible": 1
+      }
+    ]
+  }
+}

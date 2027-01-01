@@ -538,7 +538,7 @@ Le chiffrement des notifications push JMAP (Web Push) relève du 12i, déjà cou
 | **20a** | adresse `.ics` : table, fonctions, rendu, route, jeton de session sur l'hôte | rien du lot 12 | M |
 | **20b** | import `.ics` et `.vcf` : lots, doublons, suivi, routes | rien du lot 12 | M |
 | **20c** | rappels : échéances, worker, `calendar.alarm.due`, consommateur et parcours dans `lyxal_notification` | rien du lot 12 | L |
-| **20d** | crate `lyxal_jmap` : déplacement, plusieurs comptes par service, porte par permission | une pause du lot 12 | S |
+| **20d** | **fait** : crate `lyxal_jmap` : déplacement, plusieurs comptes par service, porte par permission | une pause du lot 12 | S |
 | **20e** | conversions JSContact dans `lyxal_dav` | rien | M |
 | **20f** | conversions JSCalendar 2.0 dans `lyxal_dav`, corpus, fuzz | rien (brouillons figés -25, -33) | L |
 | **20g** | socle de synchronisation (tombales, `create_seq`, état) et contacts JMAP | 20d, 20e ; photos : 12e | L |
@@ -1294,11 +1294,11 @@ CardDAV : mêmes numéros, mêmes quotas, mêmes droits.
 | :--- | :--- | :--- | :--- |
 | **20g-1** | socle en base des deux modules : suppressions par identifiant, numéro d'arrivée, états de compte, changements, lectures par identifiant | rien | M |
 | **20g-2a** | ce que les deux étapes suivantes ont sans `lyxal_jmap` : fonctions du §16.4, `public_edits`, photos, recherche | 20g-1 | M |
-| **20d** | crate `lyxal_jmap` (§2.2), déjà validé | une pause du lot 12, qui en est au 12h | S |
+| **20d** | **fait** : crate `lyxal_jmap` (§2.2) | une pause du lot 12 | S |
 | **20g-2** | contacts en lecture : `AddressBook/get`, `/changes`, `ContactCard/get`, `/changes`, `/query`, `/queryChanges`, photos à télécharger | 20g-1, 20d | M |
 | **20g-3** | contacts en écriture : `AddressBook/set`, `ContactCard/set`, `/copy`, photos téléversées | 20g-2 | M |
 
-**20g-1 et 20g-2a sont faits** ; les suivants attendent le 20d. Une étiquette et un rapport par étape.
+**20g-1, 20g-2a et 20d sont faits.** Une étiquette et un rapport par étape.
 
 ### 16.2 Le défaut à corriger d'abord : suppressions perdues
 
@@ -1551,11 +1551,11 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 
 * **Validé le 2026-12-31 (délégation), à faire au 20g-3** : en JMAP, écrire par identifiant dans un carnet partagé masqué ou
   jamais ouvert est permis si le niveau le permet ; `fn::contacts_book_open` crée la vue. CardDAV ne change pas.
-* Reportées au 20d, avec leur premier appelant : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
+* Reportées à leur premier appelant (20g-2 et suivants ; aucun au 20d) : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
 * Un carnet neuf dont la première page s'arrête sous `floor` fait tout relire une fois (`_SYNC_TOKEN_EXPIRED`) ; un identifiant
   arrivé puis parti pendant une suite de pages peut être dit supprimé sans avoir été dit créé (RFC 8620 §5.2 : permis).
 
-Points incertains : la date du 20d dépend du lot 12 ; aucun logiciel tiers de contacts JMAP n'est encore choisi
+Points incertains : aucun logiciel tiers de contacts JMAP n'est encore choisi
 pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré
 depuis CardDAV (D12).
 

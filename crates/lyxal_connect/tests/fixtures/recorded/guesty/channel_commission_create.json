@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "unit_type_id": "623892d57f4f56afcb25587c",
+    "commission": {
+      "value": 5,
+      "of": [
+        "ACCOMMODATION_FARE",
+        "CLEANING_FEE"
+      ]
+    },
+    "tax": 10,
+    "channel": "bookingCom",
+    "source": "bookingCom",
+    "is_pre_deduct": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/channel-commissions-v2",
+    "query": {},
+    "body_json": {
+      "unitTypeId": "623892d57f4f56afcb25587c",
+      "commission": {
+        "value": 5,
+        "of": [
+          "ACCOMMODATION_FARE",
+          "CLEANING_FEE"
+        ]
+      },
+      "tax": 10,
+      "channel": "bookingCom",
+      "source": "bookingCom",
+      "isPreDeduct": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_id": "5f3f7b2f5d7b9b001f6f6c9d",
+      "commission": {
+        "value": 10,
+        "of": [
+          "PAYOUT"
+        ]
+      },
+      "tax": 10,
+      "source": "homeaway2",
+      "channel": "homeaway2",
+      "isPreDeduct": false
+    }
+  },
+  "output": {
+    "_id": "5f3f7b2f5d7b9b001f6f6c9d",
+    "commission": {
+      "value": 10,
+      "of": [
+        "PAYOUT"
+      ]
+    },
+    "tax": 10,
+    "source": "homeaway2",
+    "channel": "homeaway2",
+    "isPreDeduct": false
+  }
+}

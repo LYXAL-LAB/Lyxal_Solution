@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "filters": "[{\"field\":\"status\", \"operator\":\"$eq\", \"value\": \"OPEN\"}]",
+    "fields": "guest reservation status assignee priority createdAt",
+    "sort": "-modifiedAt",
+    "cursor_after": "MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==",
+    "cursor_before": "MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==",
+    "type": "owner"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/communication/conversations",
+    "query": {
+      "filters": "[{\"field\":\"status\", \"operator\":\"$eq\", \"value\": \"OPEN\"}]",
+      "fields": "guest reservation status assignee priority createdAt",
+      "sort": "-modifiedAt",
+      "cursorAfter": "MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==",
+      "cursorBefore": "MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==",
+      "type": "owner"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "code": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

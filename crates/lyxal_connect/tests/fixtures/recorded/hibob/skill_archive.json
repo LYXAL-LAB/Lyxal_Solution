@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "items": [
+      {
+        "/skill/source": "sharepoint",
+        "/skill/externalId": "SP-SKILL-002"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/skills/archive",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "/skill/source": "sharepoint",
+          "/skill/externalId": "SP-SKILL-002"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "index": 0,
+          "status": "succeeded",
+          "httpStatus": 204,
+          "resource": {
+            "/skill/id": 12345,
+            "/skill/status": "archived"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "index": 0,
+        "status": "succeeded",
+        "httpStatus": 204,
+        "resource": {
+          "/skill/id": 12345,
+          "/skill/status": "archived"
+        }
+      }
+    ]
+  }
+}

@@ -5,6 +5,7 @@
 
 mod app;
 mod audit;
+mod catalog;
 mod cleanup;
 mod connection;
 mod definition;
@@ -25,6 +26,10 @@ pub use app::{
 };
 pub use audit::{
     AuditItem, AuditListParams, AuditListResult, AuditVerifyParams, AuditVerifyResult,
+};
+pub use catalog::{
+    CatalogAnnounceParams, CatalogHealth, CatalogPackage, CatalogProgress, CatalogRefusal,
+    CatalogRefuseParams, CatalogRefused, CatalogState, CatalogStatus, CatalogStatusParams,
 };
 pub use cleanup::{
     RemoteCleanupClaimParams, RemoteCleanupClaimed, RemoteCleanupDue, RemoteCleanupDueParams,

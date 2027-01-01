@@ -65,7 +65,7 @@ DEFINE FIELD OVERWRITE name ON TABLE mail_sieve_script
     ASSERT string::len($value) >= 1 AND string::len($value) <= 128
     PERMISSIONS
         FOR select WHERE (owner IS NOT NONE AND $auth.identity = owner) OR $token.permissions CONTAINS "mail.worker"
-    COMMENT "Nom (1 à 128 caractères, forme NFC posée en Rust, sans caractère de contrôle ; vacation réservé, quelle que soit la casse, au lot 12)";
+    COMMENT "Nom (1 à 128 caractères, forme NFC posée en Rust, sans caractère de contrôle)";
 
 DEFINE FIELD OVERWRITE name_key ON TABLE mail_sieve_script
     TYPE string

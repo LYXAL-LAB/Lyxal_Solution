@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "room_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/channels/airbnb/reviews",
+    "query": {
+      "roomId": "1"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "airbnbReview",
+      "count": 1,
+      "pages": {
+        "nextPageExists": false,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "id": "exemple",
+          "category_ratings": [
+            {}
+          ],
+          "expires_at": 1,
+          "first_completed_at": "2026-01-15T10:00:00Z",
+          "hidden": false,
+          "overall_rating": 1,
+          "private_feedback": "exemple",
+          "public_review": "exemple",
+          "responded_at": "exemple",
+          "reviewee_id": "exemple",
+          "reviewee_response": "exemple",
+          "reviewee_role": "exemple",
+          "reviewer_id": "exemple",
+          "reviewer_role": "exemple",
+          "submitted": false,
+          "submitted_at": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "type": "airbnbReview",
+    "count": 1,
+    "pages": {
+      "nextPageExists": false,
+      "nextPageLink": "example.com/api/example?page=2"
+    },
+    "data": [
+      {
+        "id": "exemple",
+        "category_ratings": [
+          {}
+        ],
+        "expires_at": 1,
+        "first_completed_at": "2026-01-15T10:00:00Z",
+        "hidden": false,
+        "overall_rating": 1,
+        "private_feedback": "exemple",
+        "public_review": "exemple",
+        "responded_at": "exemple",
+        "reviewee_id": "exemple",
+        "reviewee_response": "exemple",
+        "reviewee_role": "exemple",
+        "reviewer_id": "exemple",
+        "reviewer_role": "exemple",
+        "submitted": false,
+        "submitted_at": "exemple"
+      }
+    ]
+  }
+}

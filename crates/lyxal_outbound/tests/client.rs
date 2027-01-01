@@ -13,7 +13,8 @@ use base64::Engine;
 use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
 use lyxal_outbound::auth::oauth2::{
     client_credentials, exchange_code, jwt_bearer, jwt_bearer_assertion, refresh_token, revoke,
-    token_param_name, ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError, JWT_BEARER_GRANT,
+    token_param_name, token_param_url, ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError,
+    JWT_BEARER_GRANT,
 };
 use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderName, HeaderValue};
@@ -285,6 +286,93 @@ async fn fixed_calls_carry_the_user_agent_the_auth_and_the_body() {
         format!("Basic {}", STANDARD.encode("api:cle-secrete"))
     );
     assert_eq!(seen[3].headers["authorization"], "Bearer cle-secrete");
+}
+
+#[tokio::test]
+async fn secret_body_fields_travel_in_the_body_only() {
+    let fake = Fake::start(vec![
+        Reply::status(503),
+        Reply::json(200, "{}"),
+        Reply::json(200, "{}"),
+        Reply::json(200, "{}"),
+        Reply::json(200, "{}"),
+    ])
+    .await;
+    let http = client(fast(3));
+    let url = fake.url("/webservice?fonction=lire");
+    let client_key = secret("clé & \"secrète\"");
+    let access_key = secret("accès/secret");
+    let auth = || {
+        Auth::BodyFields(vec![
+            ("ClientToken", &client_key),
+            ("AccessToken", &access_key),
+        ])
+    };
+    let read = |body: Body| {
+        OutboundRequest::new("lecture", Method::POST, Destination::Fixed(&url))
+            .effect(Effect::Read)
+            .auth(auth())
+            .body(body)
+    };
+    // Formulaire (repris après un 503), formulaire vide, objet JSON, objet JSON vide
+    let bodies = [
+        Body::form(&[("cours", "a b")]),
+        Body::form(&[]),
+        Body::json(&serde_json::json!({ "Client": "essai", "Page": { "Count": 2 } }))
+            .expect("corps"),
+        Body::json_bytes(b" { }".to_vec()),
+    ];
+    for body in bodies {
+        http.send(read(body)).await.expect("réponse");
+    }
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 5);
+    for request in &seen {
+        assert_eq!(request.target, "/webservice?fonction=lire");
+    }
+    for request in &seen[..3] {
+        assert_eq!(request.form()["ClientToken"], "clé & \"secrète\"");
+        assert_eq!(request.form()["AccessToken"], "accès/secret");
+    }
+    assert_eq!(seen[1].form()["cours"], "a b");
+    assert_eq!(seen[1].form().len(), 3);
+    assert_eq!(seen[2].form().len(), 2);
+    let json = |index: usize| -> serde_json::Value {
+        serde_json::from_slice(&seen[index].body).expect("JSON")
+    };
+    assert_eq!(
+        json(3),
+        serde_json::json!({
+            "ClientToken": "clé & \"secrète\"", "AccessToken": "accès/secret",
+            "Client": "essai", "Page": { "Count": 2 }
+        })
+    );
+    assert_eq!(
+        json(4),
+        serde_json::json!({ "ClientToken": "clé & \"secrète\"", "AccessToken": "accès/secret" })
+    );
+    // Autre corps, aucun corps, ou nom déjà pris : refusé avant l'envoi, sans secret dans l'erreur
+    let taken = fake.url("/webservice?AccessToken=autre");
+    let refused = [
+        read(Body::json_bytes(b"[1]".to_vec())),
+        read(Body::bytes(
+            "text/plain".parse().expect("type"),
+            b"{}".to_vec(),
+        )),
+        read(Body::json(&serde_json::json!({ "ClientToken": "autre" })).expect("corps")),
+        read(Body::form(&[("AccessToken", "autre")])),
+        OutboundRequest::new("lecture", Method::GET, Destination::Fixed(&url)).auth(auth()),
+        OutboundRequest::new("lecture", Method::POST, Destination::Fixed(&taken))
+            .effect(Effect::Read)
+            .auth(auth())
+            .body(Body::form(&[])),
+    ];
+    for request in refused {
+        let error = http.send(request).await.expect_err("refusée");
+        let shown = format!("{error:?} {error}");
+        assert!(!shown.contains("secrète") && !shown.contains("accès/"));
+    }
+    assert_eq!(fake.seen().len(), 5);
 }
 
 #[tokio::test]
@@ -867,6 +955,12 @@ async fn client_credentials_carry_the_extra_form_fields_a_provider_requires() {
         &[("", "x")][..],
         &[("9a", "x")][..],
         &[("app_id", "1"), ("app_id", "2")][..],
+        &[("audience", "http://api.exemple.test")][..],
+        &[("audience", "https://192.0.2.1/v1")][..],
+        &[("audience", "https://api.exemple.test:8443")][..],
+        &[("audience", "https://moi@api.exemple.test")][..],
+        &[("audience", "https://api.exemple.test/?a=1")][..],
+        &[("audience", "a\nb")][..],
         &five[..],
     ] {
         let error = client_credentials(&http, Destination::Fixed(&token_url), &basic, &[], extra)
@@ -879,6 +973,23 @@ async fn client_credentials_carry_the_extra_form_fields_a_provider_requires() {
     }
     assert_eq!(fake.seen().len(), 2);
     assert!(token_param_name("app_id") && !token_param_name("token"));
+    // Adresse HTTPS fixe permise comme valeur (audience), jamais comme destination
+    for url in ["https://api.exemple.test", "https://api.exemple.test/v1/"] {
+        assert!(token_param_url(url), "{url}");
+    }
+    let long = format!("https://api.exemple.test/{}", "a".repeat(240));
+    for url in [
+        "https://API.exemple.test",
+        "https://localhost",
+        "https://{region}.exemple.test",
+        "https://api.exemple.test/#a",
+        "https://api.exemple.test//v1",
+        "https://-a.exemple.test",
+        "https://",
+        long.as_str(),
+    ] {
+        assert!(!token_param_url(url), "{url}");
+    }
 }
 
 #[tokio::test]
@@ -1019,6 +1130,41 @@ async fn a_final_rate_limit_still_pauses_the_shared_limiter() {
         "le second appel n'a pas attendu le Retry-After : {:?}",
         started.elapsed()
     );
+}
+
+#[tokio::test]
+async fn a_get_login_carries_its_secret_in_a_header_only() {
+    let fake = Fake::start(vec![
+        Reply::json(200, r#"{"token":"jeton-exemple","expiresIn":86400}"#),
+        Reply::status(503),
+    ])
+    .await;
+    let http = client(fast(3));
+    let url = fake.url("/authentication/token");
+    let headers = [(
+        HeaderName::from_static("refreshtoken"),
+        secret("renouvellement-exemple"),
+    )];
+    let read = SessionLogin {
+        body: SessionBody::Get,
+        headers: &headers,
+        token: "/token",
+        expires_in: Some("/expiresIn"),
+        expires_at: None,
+    };
+    let token = login(&http, Destination::Fixed(&url), &read)
+        .await
+        .expect("jeton");
+    assert_eq!(token.access_token.expose_secret(), "jeton-exemple");
+    assert_eq!(token.expires_in, Some(86400));
+    // Demande de jeton : jamais reprise sur une panne, même en GET
+    assert!(login(&http, Destination::Fixed(&url), &read).await.is_err());
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[0].method, "GET");
+    assert_eq!(seen[0].target, "/authentication/token");
+    assert!(seen[0].body.is_empty());
+    assert_eq!(seen[0].headers["refreshtoken"], "renouvellement-exemple");
 }
 
 #[tokio::test]

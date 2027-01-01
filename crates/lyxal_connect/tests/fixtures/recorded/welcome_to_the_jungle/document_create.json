@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "candidate_reference": "wttj-d655345409a6097309156b05",
+    "remote_file_urls": [
+      {
+        "filename": "resume",
+        "url": "http://example.com/resume.pdf"
+      },
+      {
+        "filename": "portfolio",
+        "url": "http://example.com/portfolio.pdf"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/external/documents",
+    "query": {},
+    "body_json": {
+      "candidate_reference": "wttj-d655345409a6097309156b05",
+      "remote_file_urls": [
+        {
+          "filename": "resume",
+          "url": "http://example.com/resume.pdf"
+        },
+        {
+          "filename": "portfolio",
+          "url": "http://example.com/portfolio.pdf"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 20,
+        "job_reference": "WTTJ_KmqkD1Y",
+        "candidate_reference": "wttj-d655345409a6097309156b05",
+        "filename": "example",
+        "file_url": "http://example.com/resume.pdf",
+        "size": 433994,
+        "content_type": "application/pdf",
+        "created_at": "2018-01-08T11:46:02.990+01:00"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 20,
+      "job_reference": "WTTJ_KmqkD1Y",
+      "candidate_reference": "wttj-d655345409a6097309156b05",
+      "filename": "example",
+      "size": 433994,
+      "content_type": "application/pdf",
+      "created_at": "2018-01-08T11:46:02.990+01:00"
+    }
+  ]
+}

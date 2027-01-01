@@ -16,8 +16,8 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 158 services extérieurs (les « connecteurs »). Pour
-vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
+**Ce qu'il y a à faire.** Lyxal sait parler à 179 services extérieurs (les « connecteurs »). Pour
+vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 25 n'en demandent pas.
 
 **L'ordre.**
 
@@ -65,15 +65,15 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
-| A — rien à créer | Claude seul | 24 |
-| B — compte gratuit, simple clé | apprenti | 35 |
-| C — compte gratuit, application à déclarer | apprenti | 25 |
+| A — rien à créer | Claude seul | 25 |
+| B — compte gratuit, simple clé | apprenti | 36 |
+| C — compte gratuit, application à déclarer | apprenti | 26 |
 | D — bac à sable ou compte développeur | apprenti | 23 |
-| E — essai limité ⏳ | apprenti, sur ordre | 30 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 21 |
-| **Total** | | **158** |
+| E — essai limité ⏳ | apprenti, sur ordre | 39 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 30 |
+| **Total** | | **179** |
 
-En plus : **85 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
+En plus : **84 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
 ---
 
@@ -374,7 +374,7 @@ liste exacte au moment de l'essai.
 **Attention, deux comptes différents malgré un air de famille** : Freshdesk et Freshservice ;
 Twilio et SendGrid ; Mailgun et Mailjet.
 
-### 7.A Rien à créer — Claude les teste seul (24)
+### 7.A Rien à créer — Claude les teste seul (25)
 
 Services publics ouverts, sans inscription ni coût. L'apprenti n'a rien à faire. Descriptions relues
 dans le projet le 25/12/2026.
@@ -405,8 +405,9 @@ dans le projet le 25/12/2026.
 | A22 | **Réception générique d'alertes** `webhook` | une alerte envoyée par Claude au serveur d'essai, avec bonne puis mauvaise signature |
 | A23 | **Tout portail Opendatasoft** `opendatasoft` | l'adresse de deux portails publics (éducation, énergie) : liste, recherche, page suivante |
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
+| A25 | **Mews (gestion d'hôtel)** `mews` | l'[environnement de démonstration public](https://docs.mews.com/connector-api/guidelines/environments) (✔ 30/12/2026), avec les jetons que Mews y publie : l'hôtel, les chambres, les réservations modifiées, puis une réservation créée et annulée. **Tout le monde voit ces données** : prénoms et noms inventés (§3.5) seulement |
 
-### 7.B Compte gratuit et simple clé (35)
+### 7.B Compte gratuit et simple clé (36)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -447,6 +448,7 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B33 | **Magento** `magento` | **Claude installe Magento 2.4** et range les accès. Système → Intégrations → « Ajouter une nouvelle intégration » → nom `lyxal-essais` → onglet API : choisir les droits → enregistrer → « Activer » → « Autoriser ». Quatre valeurs s'affichent : **seule** la troisième, « Access Token », sert | `Access Token`, adresse donnée par Claude (elle finit par `/rest/default`) | **toutes les ressources** (boutique d'essai seulement) | 3 produits, 2 clients, 2 commandes | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 | B34 | **Crisp** `crisp` | Un compte [Crisp](https://app.crisp.chat/initiate/signup/), offre gratuite. Puis Settings → Workspace Settings → Advanced configuration → « API Token » → « Generate Token ». La clé ne s'affiche **qu'une fois** ([aide](https://docs.crisp.chat/guides/rest-api/authentication/website-token/)) | `Identifier`, `Key`, **et** `Website ID` (l'identifiant de l'espace : Settings → Workspace Settings → Setup Instructions) | aucun choix à faire | 1 conversation avec la boîte 0.2, 2 contacts | non | gratuit (2 personnes) | 26/12/2026 ; à vérifier : libellés des écrans |
 | B35 | **VosFactures** `vosfactures` | Un compte [VosFactures](https://app.vosfactures.fr/signup) : 30 jours d'essai, puis l'offre gratuite toute seule. Pas à pas ci-dessous | `Code d'autorisation API` ; nom du compte : si l'adresse est `https://atelier.vosfactures.fr`, c'est `atelier` | aucun choix à faire | 2 clients, 2 produits, 1 facture marquée « test » | non : Lyxal relit la liste | gratuit : 3 documents par mois après l'essai | ✔ 30/12/2026 ; à vérifier : API ouverte dans l'offre gratuite |
+| B36 | **Moodle** `moodle` | **Claude installe Moodle 4.5** sur le serveur d'essai, active les services web et range l'adresse, l'identifiant et le mot de passe. Pas à pas ci-dessous | `Jeton` du service web, adresse du site | les fonctions que Claude ajoute au service `lyxal-essais` | 2 cours, 3 apprenants, 1 devoir, 1 test | non : Lyxal relit la liste des devoirs | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans, que notre outil n'a pas pu ouvrir |
 
 #### VosFactures, pas à pas (B35)
 
@@ -461,7 +463,20 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 6. Ne pas relier de banque, ne pas activer la facturation électronique réelle.
 7. Vérifier : le coffre contient le nom du compte et le code.
 
-### 7.C Compte gratuit et application à déclarer (25)
+#### Moodle, pas à pas (B36)
+
+Le [site de démonstration public](https://sandbox.moodledemo.net/) de Moodle ne convient pas : il s'efface toutes les
+heures et tout le monde y voit tout.
+
+1. Attendre que Claude donne l'adresse du site d'essai, puis se connecter avec le compte administrateur du coffre.
+2. Créer 2 cours et 3 apprenants fictifs (§3.5). Dans un cours, ajouter un devoir et un test.
+3. Aller dans **Administration du site** → **Serveur** → **Services web** → **Gérer les jetons** (« Manage tokens »).
+4. « Créer un jeton » : choisir l'utilisateur d'essai et le service `lyxal-essais`. Copier le jeton dans le coffre.
+5. Un apprenant fictif remet un devoir : se connecter avec son compte dans une fenêtre privée, ouvrir le devoir, écrire une
+   ligne, enregistrer.
+6. Vérifier : le coffre contient le jeton et l'adresse du site.
+
+### 7.C Compte gratuit et application à déclarer (26)
 
 Une étape de plus : déclarer une application avec l'adresse de retour (§4). Ne jamais la publier ni la
 soumettre à validation : le mode « test », « brouillon » ou « privé » suffit. Quand une ligne cite un
@@ -493,6 +508,7 @@ jeton **et** une application, créer les deux.
 | C22 | **Bitbucket** `bitbucket` | Avec le même compte Atlassian : un [espace Bitbucket](https://bitbucket.org/product), un jeton d'API et un « OAuth consumer ». Pas à pas ci-dessous | adresse du compte, `API token` ; `Key`, `Secret` ; secret du webhook | lecture et écriture : dépôts, demandes de fusion ; lecture : compte ; adresse de retour | 1 dépôt privé, 1 fichier, 1 branche, 1 demande de fusion | oui : adresse à coller chez le service | gratuit (5 personnes) | ✔ 30/12/2026 |
 | C23 | **GitLab** `gitlab` | Un compte [GitLab](https://gitlab.com/users/sign_up), un jeton personnel et une application. Pas à pas ci-dessous | adresse `https://gitlab.com` ; `Personal access token` ; `Application ID`, `Secret` ; secret du webhook | `api` ; adresse de retour | 1 projet privé, 3 tickets, 1 branche, 1 demande de fusion | oui : adresse à coller chez le service | gratuit, sans carte (5 personnes) | ✔ 30/12/2026 |
 | C24 | **Miro** `miro` | Un compte [Miro](https://miro.com/signup/), une équipe de développement et une application. Pas à pas ci-dessous | `Client ID`, `Client secret` ; `Access token` ; numéro de l'équipe | `boards:read`, `boards:write` ; adresse de retour | 2 tableaux, 3 notes, 1 étiquette | non : Lyxal relit la liste | gratuit (3 tableaux modifiables) | ✔ 30/12/2026 |
+| C25 | **HubRise (relie caisses et plateformes de livraison)** `hubrise` | Un [compte HubRise](https://www.hubrise.com/) (« Sign up »), converti en compte développeur, puis un client OAuth ([aide, en anglais](https://www.hubrise.com/developers/quick-start)). Pas à pas ci-dessous | `client_id`, `client_secret` | la troisième portée, tout en écriture ; adresse de retour | 1 établissement, 1 catalogue de 3 produits, 2 commandes | non : Lyxal relit la liste | gratuit, sans limite de durée | ✔ 31/12/2026 |
 
 #### Jira, Confluence et Bitbucket, pas à pas (C20 à C22)
 
@@ -565,6 +581,20 @@ Les trois appartiennent à Atlassian : **un seul compte**, avec l'adresse d'essa
 5. Cliquer sur « Install app and get OAuth token », choisir l'équipe de développement, accepter, copier le jeton.
 6. Dans cette équipe, créer 2 tableaux, 3 notes et une étiquette. Copier le numéro de l'équipe : ce sont les chiffres
    visibles dans l'adresse de la page des réglages de l'équipe (à vérifier à l'écran).
+
+#### HubRise, pas à pas (C25)
+
+1. S'inscrire par « Sign up » avec l'adresse d'essai : entreprise `Lyxal essais`, établissement `Restaurant Exemple`, devise euro.
+2. Ouvrir **SETTINGS**. Dans la partie « Account », cliquer « Convert to Developer Account », puis « Confirm »
+   ([aide, en anglais](https://www.hubrise.com/docs/account)). Ce choix est **définitif** : vérifier que c'est bien le compte d'essai.
+3. Ouvrir **SETTINGS** → **DEVELOPER** → « Create an OAuth 2.0 client ». Nom `lyxal-essais`, puis « Create ».
+4. Télécharger le fichier proposé. Copier `client_id` et `client_secret` dans le coffre, puis **effacer le fichier**.
+5. Si l'écran demande une adresse de retour, coller celle du §4.
+6. Dans les outils de HubRise, ouvrir **Catalog Manager** et créer un catalogue de 3 produits inventés.
+7. À la connexion dans Lyxal, cocher **une seule** ligne qui commence par `location[` : la plus longue, celle qui finit par
+   `inventory.write]`. Deux lignes cochées feraient échouer l'accord.
+8. Choisir ensuite l'établissement et le catalogue d'essai, puis « Allow ».
+9. Les 2 commandes se créent **avec Claude**. Vérifier : deux valeurs dans le coffre, 3 produits visibles.
 
 ### 7.D Bac à sable ou compte développeur (23)
 
@@ -712,7 +742,7 @@ Xero est un logiciel de comptabilité néo-zélandais, en anglais. Tout se fait 
    enregistrer, copier « Webhooks key ». Xero contrôle l'adresse : l'état doit devenir « OK ».
 8. À l'écran d'accord, choisir **Demo Company** seulement.
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (30)
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (39)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -750,6 +780,15 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E28 | **Yuman** `yuman` | Un essai gratuit : bouton « Démarrer l'essai gratuit » sur [yuman.io](https://www.yuman.io/). Pas à pas ci-dessous | `Clé d'API` | lecture et écriture, si l'écran le demande | 2 clients, 2 sites, 3 interventions, 1 devis brouillon | non : Lyxal relit la liste | ⏳ durée à vérifier, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : durée, API ouverte pendant l'essai |
 | E29 | **Synchroteam** `synchroteam` | Un [essai de 14 jours](https://www.synchroteam.fr/essai-gratuit.php) sans carte. Pas à pas ci-dessous | **nom de domaine** du compte et `Clé d'API` | aucun choix à faire | 2 clients, 3 interventions, 2 pièces | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 |
 | E30 | **Mapotempo** `mapotempo` | Un [essai de 14 jours](https://www.woopit.fr/mapo-essai-gratuit) : le produit s'appelle maintenant « Mapo », de Woop. Pas à pas ci-dessous | `Clé d'API` de la personne ; adresse de la page après connexion | aucun choix à faire | 5 adresses **publiques** (mairies), 1 véhicule, 1 plan de tournées | non | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : adresse de l'application |
+| E31 | **360Learning** `learning360` | Un [essai de 30 jours](https://360learning.com/fr/form/essai-gratuit/) de l'offre « Team ». Pas à pas ci-dessous | `client ID` et `client secret` de l'API v2 ; « Région : `eu` » ; plus tard le secret du webhook | tous les droits de lecture et d'écriture proposés | 1 groupe, 3 utilisateurs, 1 parcours, 1 cours | oui : adresse à coller chez le service | ⏳ 30 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
+| E32 | **Edusign** `edusign` | Un essai gratuit : bouton « Essai gratuit » sur [edusign.com](https://edusign.com/fr/tarifs). Pas à pas ci-dessous | `API Key` ; plus tard le `Client Secret` d'une application Edusign | aucun choix à faire | 1 groupe, 3 apprenants, 1 intervenant, 2 cours | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : durée de l'essai |
+| E33 | **Dendreo** `dendreo` | Un essai de 14 jours : bouton « Créer un compte gratuit » sur [dendreo.com](https://www.dendreo.com/). Pas à pas ci-dessous | `Clé d'API` **et** nom du compte | aucun choix à faire | 1 entreprise, 3 participants, 1 module, 2 actions de formation | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : écran de la clé |
+| E34 | **Personio** `personio` | Un [essai de 14 jours](https://www.personio.com/free-trial/) sans carte. Pas à pas ci-dessous | `Client ID` et `Client secret` ; plus tard le secret du webhook | tous les droits de lecture et d'écriture proposés | 3 salariés, 2 absences, 1 projet | oui : adresse à coller chez le service | ⏳ 14 jours, puis payant 💶 | ◐ 30/12/2026 : la page refuse notre outil ; à vérifier : durée, API ouverte pendant l'essai |
+| E35 | **Recruitee** `recruitee` | Un essai gratuit sans carte : bouton « Start free trial » sur la [page des prix](https://recruitee.com/pricing). Pas à pas ci-dessous | jeton personnel (`Personal API token`) et `Company ID` ; plus tard le secret du webhook | aucun choix : le jeton a les droits de la personne | 2 offres **non publiées**, 3 candidats | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : durée de l'essai |
+| E36 | **Workable** `workable` | Un [essai de 15 jours](https://www.workable.com/free-trial), avec l'adresse professionnelle. Pas à pas ci-dessous | jeton d'accès et sous-domaine | tous les droits proposés | 1 offre **non publiée**, 3 candidats | non : Lyxal relit la liste | ⏳ 15 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
+| E37 | **Beds24 (locations et petits hôtels)** `beds24` | Un [essai de 14 jours](https://beds24.com/join.html) sans carte. Pas à pas ci-dessous | jeton de renouvellement (`refresh token`) | tous les droits de lecture et d'écriture proposés | 1 logement, 2 réservations | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 ; le compte et ses données sont effacés sans paiement | ✔ 30/12/2026 |
+| E38 | **Guesty (locations saisonnières)** `guesty` | Un [essai de 14 jours de Guesty Lite](https://www.guesty.com/packages/guesty-lite/) sans carte. Pas à pas ci-dessous | `Client ID`, `Client Secret` ; plus tard le secret du webhook | aucun choix : la clé ouvre l'API entière | 1 logement **non publié**, 2 réservations | oui : réglé avec Claude | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
+| E39 | **Lightspeed Retail (caisse de magasin, X-Series)** `lightspeed_retail` | Un [essai de 14 jours](https://www.lightspeedhq.com/trial/) sans carte **et** un [compte développeur](https://developers.retail.lightspeed.app/register), séparé du premier. Pas à pas ci-dessous | nom de la boutique (`….retail.lightspeed.app`) ; `Client ID`, `Client Secret` | toutes celles proposées par Lyxal ; adresse de retour | 3 produits, 2 clients fictifs, 2 ventes | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 | ✔ 31/12/2026 ; à vérifier : champs de l'inscription |
 
 #### Sage Accounting, pas à pas (E25)
 
@@ -820,13 +859,129 @@ une carte bancaire est demandée, s'arrêter et le noter.
 4. La clé : ouvrir son **profil** (nom ou image, en haut), chercher « clé d'API » (« API key »), copier. Si elle ne se voit
    pas, demander à Claude, sans montrer d'écran.
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (21)
+#### 360Learning, Edusign et Dendreo, pas à pas (E31 à E33)
+
+Dans les trois cas : attendre le signal du CTO, noter la date de fin de l'essai, n'écrire que des données fictives. Si une
+carte bancaire est demandée, s'arrêter et le noter. **Chaque apprenant a l'adresse de la boîte 0.2** : ces logiciels
+écrivent aux personnes.
+
+**360Learning (E31)** — la formation en ligne d'une entreprise.
+
+1. Remplir le formulaire de la ligne. Si un rendez-vous est proposé à la place, le transmettre au CTO.
+2. Une fois connecté, regarder l'adresse : `app.360learning.com` veut dire Europe, donc noter `eu`.
+3. Créer 1 groupe, 3 utilisateurs, 1 cours et 1 parcours.
+4. Ouvrir les réglages de la plateforme, partie **API v2** ([aide, en anglais](https://360learning.readme.io/docs/step-1-get-your-api-credentials)), et
+   créer des identifiants nommés `lyxal-essais`. Le secret ne s'affiche **qu'une fois**.
+5. Si cette partie manque, l'essai n'ouvre pas l'API : le noter et s'arrêter.
+6. Vérifier : deux valeurs dans le coffre et la région.
+
+**Edusign (E32)** — l'émargement des formations.
+
+1. S'inscrire par le bouton de la ligne, avec l'établissement fictif « Centre Exemple ».
+2. Créer 1 groupe, 3 apprenants, 1 intervenant et 2 cours. Ne rien envoyer à signer sans Claude.
+3. Aller dans **Settings** → **API & MCP** (« Paramètres ») → « Generate an API Key », nom `lyxal-essais`. La clé ne s'affiche
+   **qu'une fois** ([aide](https://help.edusign.com/en/articles/4742582-edusign-api-api-keys-and-access)).
+4. Plus tard, le webhook : ouvrir les [applications privées](https://app.edusign.com/school/applications/private-apps), créer
+   « Lyxal essais », et copier son `Client Secret`. **Ce n'est pas la clé d'API.** Coller l'adresse donnée par Claude.
+5. Vérifier : la clé dans le coffre, puis le secret le moment venu.
+
+**Dendreo (E33)** — la gestion d'un organisme de formation.
+
+1. Créer le compte. L'adresse prend la forme `https://pro.dendreo.com/<compte>/` : noter `<compte>`.
+2. Créer 1 entreprise, 3 participants, 1 module et 2 actions de formation.
+3. Dans les réglages, chercher « API » et copier la clé. Si elle ne se voit pas, la demander par l'aide du logiciel.
+   Texte : « Bonjour, pouvez-vous m'indiquer où trouver la clé de l'API V2 de notre compte d'essai ? Merci. »
+4. Vérifier : la clé et le nom du compte dans le coffre.
+
+#### Personio, Recruitee et Workable, pas à pas (E34 à E36)
+
+Dans les trois cas : attendre le signal du CTO, noter la date de fin de l'essai. Si une carte bancaire est demandée,
+s'arrêter et le noter. **Aucune vraie personne** : salariés et candidats inventés (§3.5), tous avec l'adresse de la boîte
+0.2. **Ne publier aucune offre** : elle partirait sur de vrais sites d'emploi.
+
+**Personio (E34)** — les dossiers du personnel.
+
+1. S'inscrire par le lien de la ligne, avec l'entreprise fictive « Atelier Exemple ». Garder les données d'exemple proposées.
+2. Ajouter 3 salariés fictifs, 2 absences et 1 projet.
+3. Ouvrir **Marketplace** → **Connected integrations** → **Create custom integration** ([aide, en anglais](https://developer.personio.de/docs)),
+   nom `lyxal-essais`. Cocher tous les droits de lecture et d'écriture.
+4. Copier `Client ID` et `Client secret` dans le coffre tout de suite.
+5. Si « Marketplace » ou les clés manquent, l'essai n'ouvre pas l'API : le noter et s'arrêter.
+6. Le webhook se règle plus tard, **avec Claude**.
+7. Vérifier : deux valeurs dans le coffre.
+
+**Recruitee (E35)** — le recrutement ; le logiciel s'appelle aussi « Tellent Recruitee ».
+
+1. S'inscrire par le bouton de la ligne. Noter la date de fin affichée.
+2. Créer 2 offres **en brouillon** et 3 candidats fictifs.
+3. Ouvrir **Settings** → **Apps and plugins** → **Personal API tokens** → « + New token », nom `lyxal-essais`. Le mot de
+   passe est redemandé ([aide](https://support.recruitee.com/en/articles/8213076-faq-api)).
+4. Copier le jeton **et** le « Company ID », affiché sur la même page.
+5. Plus tard, le webhook : **Settings** → **Apps and plugins** → **Webhooks**. Coller l'adresse donnée par Claude, puis copier le
+   secret. Un message d'essai part tout de suite : noter si l'écran affiche une erreur.
+6. Vérifier : le jeton et le Company ID dans le coffre.
+
+**Workable (E36)** — le recrutement et les dossiers du personnel.
+
+1. S'inscrire par le lien de la ligne. L'essai n'accepte qu'une offre à la fois.
+2. Regarder l'adresse du compte : si elle est `https://atelier.workable.com`, le sous-domaine est `atelier`. Le noter.
+3. Créer 1 offre **en brouillon** et 3 candidats fictifs.
+4. En haut à droite, ouvrir le menu → **Integrations** → « Generate new token », et cocher tous les droits. Le jeton ne s'affiche
+   **qu'une fois** ([aide](https://workable.readme.io/reference/generate-an-access-token)).
+5. Si ce menu manque, l'API est réservée aux offres payantes : le noter et s'arrêter.
+6. Vérifier : le jeton et le sous-domaine dans le coffre.
+
+#### Beds24 et Guesty, pas à pas (E37 et E38)
+
+Attendre le signal du CTO, noter la date de fin de l'essai. **Ne relier aucun vrai site de réservation** (Airbnb, Booking.com…) :
+prix et disponibilités y partiraient. Voyageurs inventés (§3.5), avec l'adresse de la boîte 0.2. **Aucune carte bancaire**, même
+fausse.
+
+**Beds24 (E37)** — la gestion de locations et de petits hôtels.
+
+1. S'inscrire par le lien de la ligne : remplir « Create your account », puis « Join now ». Le mot de passe arrive par courriel.
+2. Créer 1 logement « Gîte Exemple » avec 1 chambre et 2 réservations dans le mois.
+3. Ouvrir **Marketplace** → **API** → « Generate invite code » ([aide, en anglais](https://wiki.beds24.com/index.php/Category:API_V2)). Cocher tous
+   les droits. Le code vaut **24 heures** : faire l'étape 4 le jour même.
+4. Ouvrir la [page d'essai de l'API](https://api.beds24.com/v2/), partie « Authentication », ligne `/authentication/setup` → « Try it
+   out ». Coller le code dans la case `code`, puis « Execute ».
+5. La réponse contient `refreshToken`. Copier **cette** valeur dans le coffre, pas celle nommée `token`, qui ne dure qu'un jour.
+6. Vérifier : le jeton de renouvellement dans le coffre, 2 réservations visibles.
+
+**Guesty (E38)** — la gestion de locations saisonnières.
+
+1. S'inscrire par le lien de la ligne. **Prendre l'offre Lite**, seule à avoir un essai.
+2. Créer 1 logement « Gîte Exemple » sans le publier, et 2 réservations.
+3. Ouvrir **Integrations** → **Developer tools** → **OAuth applications** et créer une application, nom `lyxal-essais`
+   ([aide, en anglais](https://open-api-docs.guesty.com/docs/quick-start-guide)).
+4. Copier `Client ID` et `Client Secret` dans le coffre tout de suite : le secret ne s'affiche **qu'une fois**.
+5. Si ce menu manque, l'offre n'ouvre pas l'API : le noter et s'arrêter.
+6. **Ne pas tester la clé soi-même** : Guesty n'accepte que cinq connexions par jour.
+7. Vérifier : deux valeurs dans le coffre.
+
+#### Lightspeed Retail, pas à pas (E39)
+
+Attendre le signal du CTO, noter la date de fin de l'essai. **Aucune carte bancaire**, même fausse ; aucun moyen de paiement réel.
+
+1. Ouvrir l'essai par le premier lien de la ligne, « Start a free trial ». Boutique `Lyxal essais`, activité au choix, devise euro.
+2. Noter le nom de la boutique : c'est le début de l'adresse affichée une fois connecté, avant `.retail.lightspeed.app`. Lyxal ne
+   demande que ce début.
+3. Si l'adresse ne finit pas par `.retail.lightspeed.app`, c'est un autre produit de Lightspeed : le noter et s'arrêter.
+4. Créer 3 produits et 2 clients inventés (§3.5), puis enregistrer 2 ventes payées en **espèces**.
+5. S'inscrire sur le site des développeurs par le second lien. Le mot de passe de la boutique n'y marche pas : c'est normal.
+6. Créer une [application](https://developers.retail.lightspeed.app/applications/add) : nom `lyxal-essais`, adresse de retour du §4.
+7. Copier `Client ID` et `Client Secret` dans le coffre. L'application est marquée « Not Approved » : c'est normal, elle marche
+   pour 30 boutiques. **Ne pas demander l'approbation.**
+8. Vérifier : trois valeurs dans le coffre, 2 ventes visibles.
+
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (30)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
 * **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
-  F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, et E1 Pennylane ;
+  F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, F23 Welcome to the Jungle, F24 Teamtailor, F25 Hibob, F26 Cloudbeds, F27 Hostaway, F28 Lightspeed Restaurant, F29 TheFork,
+  F30 Innovorder, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -899,10 +1054,19 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F19 | **Sage Active** `sage_active` | Demander un abonnement d'essai par le [formulaire d'aide de Sage](https://developer.sage.com/active/docs/latest/g/resources/overview/support). Objet : « Sage Active subscription for a software integration (France) ». Pas à pas ci-dessous | `Client ID`, `Client Secret`, `Subscription Key` ; « Région : `fr` » | lecture et écriture ; adresse de retour | 2 clients, 1 produit, 1 devis | non : Lyxal relit la liste | ✉️ 💶 prix à demander | connexion au logiciel ✔ 30/12/2026 ; à vérifier : pages de Sage, que notre outil n'a pas pu ouvrir |
 | F20 | **Dashdoc (transport routier)** `dashdoc` | 🧪 Le [formulaire de contact](https://www.dashdoc.com/fr/contact). Objet : « Éditeur de logiciel : accès à l'API et au bac à sable ». Pas à pas ci-dessous | `Clé d'API` **du bac à sable** ; plus tard le secret du webhook ; « Environnement : `sandbox` » | lecture et écriture | 2 transports, 1 chauffeur et 1 véhicule fictifs | oui : adresse à coller chez le service | ✉️ 💶 API en module payant | ✔ 30/12/2026 |
 | F21 | **Samsara (suivi de flotte)** `samsara` | La [page de contact](https://www.samsara.com/fr/company/contact). Objet : « Éditeur de logiciel : compte de test européen pour l'API ». Pas à pas ci-dessous | `API token`, « Région : `eu` » ; `OAuth client ID`, `OAuth client secret` | véhicules, chauffeurs, itinéraires, formulaires et organisation ; adresse de retour | 2 itinéraires, 1 adresse | non : Lyxal relit la liste | ✉️ 💶 prix non affiché ; le suivi réel demande un boîtier | ✔ 30/12/2026 |
+| F22 | **Wedof (dossiers CPF)** `wedof` | La page de contact de [wedof.fr](https://www.wedof.fr/). Objet : « Éditeur de logiciel : compte de démonstration pour l'API ». Pas à pas ci-dessous | `Clé d'API` d'un compte **de démonstration** | lecture et écriture | ceux du compte de démonstration ; **jamais un vrai dossier CPF** | non : Lyxal relit la liste | ✉️ 💶 l'API est une offre payante | ◐ 30/12/2026 : le site refuse notre outil ; prix à lire à l'écran |
+| F23 | **Welcome to the Jungle (recrutement)** `welcome_to_the_jungle` | Le [centre d'aide](https://help.welcometothejungle.com/kb-tickets/new), « Envoyer une demande ». Objet : « Éditeur de logiciel : jeton d'API Welcome Kit et espace d'essai ». Pas à pas ci-dessous | le jeton d'API envoyé par l'éditeur | droits `me_r`, `jobs_rw`, `candidates_rw` et les autres droits sans `su_` ni `cms_` | 1 offre **non publiée**, 3 candidats | non : Lyxal relit la liste | ✉️ 💶 prix à demander | ✔ 30/12/2026 |
+| F24 | **Teamtailor (recrutement)** `teamtailor` | Le [formulaire de démonstration](https://www.teamtailor.com/fr/demo/). Objet : « Éditeur de logiciel : compte d'essai pour l'API ». Pas à pas ci-dessous | clé d'API ; « Région : `eu` » | tous les droits de lecture et d'écriture | 1 offre **non publiée**, 3 candidats | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 30/12/2026 |
+| F25 | **Hibob (dossiers du personnel)** `hibob` | La [page des partenaires](https://www.hibob.com/partner/), choix « Tech Partner ». Pas à pas ci-dessous | identifiant et jeton de l'utilisateur de service (`ID`, `Token`) | un groupe de droits avec toutes les données de lecture et d'écriture | 3 salariés, 2 congés | non : Lyxal relit la liste | ✉️ compte d'essai promis aux partenaires | ✔ 30/12/2026 |
+| F26 | **Cloudbeds (gestion d'hôtel)** `cloudbeds` | 🧪 Écrire à **integrations@cloudbeds.com** ([aide, en anglais](https://developers.cloudbeds.com/docs/request-your-sandbox)). Objet : « Sandbox request for a software integration ». Pas à pas ci-dessous | la clé d'API (`API Key`) | tous les droits de lecture et d'écriture | 2 réservations | oui : réglé avec Claude | ✉️ prix et délai non affichés | ✔ 30/12/2026 |
+| F27 | **Hostaway (locations saisonnières)** `hostaway` | La [page des prix](https://www.hostaway.com/pricing/), qui mène à une demande de démonstration. Objet : « Software company: test account for the public API ». Pas à pas ci-dessous | `Account ID`, `API key` | aucun choix : la clé ouvre tout le compte | 1 logement **non publié**, 2 réservations | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 30/12/2026 ; à vérifier : champs du formulaire |
+| F28 | **Lightspeed Restaurant (caisse de restaurant, K-Series)** `lightspeed_restaurant` | 🧪 Le [formulaire des partenaires](https://www.lightspeedhq.com/partners/partner-application/) : nom, courriel, entreprise, téléphone. Puis le [portail des développeurs](https://developer-portal.lsk-demo.app), ouvert aux partenaires acceptés. Pas à pas ci-dessous | `Client ID`, `Client Secret` de l'environnement d'**essai** | toutes celles que le portail propose ; adresse de retour | 1 établissement de démonstration, 2 ventes | non : Lyxal relit la liste | ✉️ premier contact sous 24 heures ouvrées ; coût non affiché | ✔ 31/12/2026 |
+| F29 | **TheFork (réservation de restaurant)** `thefork` | La [documentation](https://docs.thefork.io/B2B-API/introduction) ne donne pas de contact. Pas à pas ci-dessous. Objet : « B2B API access for a software editor » | `client_id`, `client_secret` ; numéro du restaurant d'essai | aucun choix : TheFork fixe l'accès | 1 restaurant d'essai, 2 réservations | non : Lyxal relit la liste | ✉️ contrat ; prix et délai non affichés | ◐ 31/12/2026 ; à vérifier : l'adresse de contact |
+| F30 | **Innovorder (caisse et commande en ligne)** `innovorder` | 🧪 Écrire à **support@innovorder.fr**. Objet : « Éditeur de logiciel : compte d'intégration de préproduction ». Pas à pas ci-dessous | identifiant et mot de passe d'intégration, **préproduction** | lecture et écriture : commandes, cartes, stocks, clients | 1 restaurant d'essai, 5 produits, 2 commandes | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; adresse trouvée chez [Chift](https://docs.chift.eu/help/connectors/pos/innovorder), à confirmer |
 
-#### Chift, MyUnisoft, Sage Active, Dashdoc et Samsara, pas à pas (F17 à F21)
+#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds, Hostaway, Lightspeed Restaurant, TheFork et Innovorder, pas à pas (F17 à F30)
 
-**Dans les cinq cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
+**Dans les quatorze cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
 relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter aucun prix : tout va au CTO.
 
 **Chift (F17)** — un service qui relie un logiciel à beaucoup de logiciels de comptabilité et de caisse.
@@ -965,6 +1129,100 @@ relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter a
    lecture et d'écriture. Copier l'identifiant et le secret. **Ne pas** la publier.
 5. Créer une adresse et 2 itinéraires fictifs. Vérifier : la région (`eu` ou `us`) est notée.
 
+**Wedof (F22)** — les dossiers de formation payés par le CPF.
+
+1. Ouvrir le site, puis la page de contact ou de démonstration. Écrire avec le modèle, et ajouter : « Nous avons seulement
+   besoin d'un compte de démonstration, avec des dossiers fictifs. »
+2. **S'arrêter si le compte proposé est relié à un vrai organisme** : une action y change un vrai dossier.
+3. À l'ouverture, ouvrir son profil et chercher « API » ou « jeton ». Copier la clé dans le coffre.
+4. Vérifier : la clé dans le coffre, et la mention « compte de démonstration » dans le suivi.
+
+**Pour les trois suivants** : que des personnes inventées (§3.5), avec l'adresse de la boîte 0.2, et **aucune offre
+publiée**.
+
+**Welcome to the Jungle (F23)** — un site français d'offres d'emploi et son logiciel de recrutement.
+
+1. Ouvrir la page de la ligne et écrire avec le modèle. Ajouter : « Merci de nous donner un jeton de l'API Welcome Kit, avec les droits
+   `me_r`, `jobs_rw` et `candidates_rw`, sur un espace d'essai. »
+2. **S'arrêter si l'espace proposé est celui d'une vraie entreprise** : le CTO décide.
+3. À réception, ranger le jeton dans le coffre, puis effacer le message qui le porte.
+4. Créer 1 offre en brouillon et 3 candidats fictifs. Noter la référence de l'offre, visible dans son adresse.
+5. Vérifier : le jeton dans le coffre, la référence de l'offre dans le suivi.
+
+**Teamtailor (F24)** — le recrutement et la page « carrières » d'une entreprise.
+
+1. Remplir le formulaire de démonstration avec le modèle. Un appel est proposé : le transmettre au CTO.
+2. À l'ouverture du compte, cliquer sur son nom en haut à droite → **Paramètres** → **Intégrations** → **Clés API** → « Nouvelle clé
+   API », nom `lyxal-essais`, tous les droits.
+3. Regarder l'adresse : `app.teamtailor.com` veut dire Europe, donc noter `eu` ; `app.na.teamtailor.com`, noter `na`.
+4. Créer 1 offre en brouillon et 3 candidats fictifs.
+5. Vérifier : la clé dans le coffre et la région.
+
+**Hibob (F25)** — les dossiers du personnel ; le logiciel s'appelle « Bob ».
+
+1. Ouvrir la page de la ligne, choisir « Tech Partner » et remplir la demande. **Ne pas accepter de conditions** : les transmettre au CTO.
+2. Une fois le compte d'essai ouvert, chercher **Service users** dans les réglages (« Settings ») et créer un utilisateur,
+   nom `lyxal-essais` ([aide, en anglais](https://apidocs.hibob.com/docs/api-service-users)). Copier `ID` et `Token` tout de suite.
+3. Chercher **Permission groups** dans les réglages, créer un groupe, y mettre cet utilisateur de service et ouvrir tous les
+   droits. **Sans cette étape, les réponses sont vides, sans message d'erreur.**
+4. Créer 3 salariés fictifs et 2 demandes de congé.
+5. Vérifier : deux valeurs dans le coffre et le groupe de droits créé.
+
+**Pour les deux suivants** : ne relier aucun vrai site de réservation, et aucune carte bancaire, même fausse.
+
+**Cloudbeds (F26)** — la gestion d'un hôtel.
+
+1. Écrire à l'adresse de la ligne avec le modèle. Ajouter : le nom de l'entreprise, son site, et « Integration category: accounting and CRM ».
+2. À l'ouverture du compte, se connecter sur <https://signin.cloudbeds.com/>.
+3. Ouvrir **Account** → **Apps & Marketplace** → **API Credentials** → « + New Credentials ». Nom `lyxal-essais` ; dans
+   « Redirect URI », écrire `https://localhost`.
+4. Une fenêtre montre un `Client ID` et un `Shared Secret` : la fermer, Lyxal ne s'en sert pas.
+5. Sur la même ligne, colonne « API Key », cliquer **Create** et cocher tous les droits. Se reconnecter si l'écran le demande,
+   puis approuver.
+6. Copier la clé dans le coffre tout de suite : elle ne s'affiche **qu'une fois**. Sans usage pendant 30 jours, elle s'éteint.
+7. Le webhook se règle plus tard, **avec Claude**.
+8. Vérifier : la clé dans le coffre, 2 réservations visibles.
+
+**Hostaway (F27)** — la gestion de locations saisonnières.
+
+1. Ouvrir la page de la ligne, choisir le plus petit nombre de logements et suivre les écrans. Un appel est proposé : le transmettre au CTO.
+2. À l'ouverture du compte, créer 1 logement « Gîte Exemple » et 2 réservations. Sans logement, l'API peut refuser de répondre.
+3. Ouvrir **Settings** → **Hostaway API** → « Create ». Dans la liste des partenaires, choisir « Hostaway Public API ».
+4. Copier `Account ID` et `API key` dans le coffre tout de suite : la clé ne s'affiche **qu'une fois**
+   ([aide, en anglais](https://support.hostaway.com/hc/en-us/articles/360002576293), ◐ à ouvrir au navigateur).
+5. Vérifier : deux valeurs dans le coffre.
+
+**Pour les trois suivants** : jamais le compte d'un vrai restaurant. Une commande d'essai y sortirait en cuisine.
+
+**Lightspeed Restaurant (F28)** — la caisse d'un restaurant.
+
+1. Remplir le formulaire de la ligne. Si une case libre existe, écrire : « Software editor. We need a K-Series trial environment to test
+   our integration. »
+2. Une personne appelle : dire que l'on veut un compte de démonstration K-Series, et rien acheter. Transmettre toute offre au CTO.
+3. Une fois accepté, s'inscrire sur le portail des développeurs (deuxième lien de la ligne).
+4. Y créer un compte de démonstration, puis une application (« API client ») : nom `lyxal-essais`, adresse de retour du §4, tous les droits
+   proposés.
+5. Copier `Client ID` et `Client Secret` dans le coffre. Noter « environnement d'essai » : ils ne marchent pas ailleurs.
+6. Dans Lyxal, choisir l'environnement `trial`.
+7. Vérifier : deux valeurs dans le coffre, 2 ventes payées en espèces dans le compte de démonstration.
+
+**TheFork (F29)** — la réservation de tables.
+
+1. Ouvrir la documentation de la ligne au navigateur, puis « Preliminary steps » : cette page se ferme à notre outil. Y chercher
+   l'adresse à qui écrire. Sans adresse, le noter et demander au CTO.
+2. Envoyer le modèle de message, avec l'objet de la ligne. Demander : un restaurant d'essai, ses identifiants et le débit permis.
+3. **Ne signer aucun contrat** : le transmettre au CTO.
+4. À la réponse, mettre `client_id`, `client_secret` et le numéro du restaurant dans le coffre.
+5. Vérifier : trois valeurs dans le coffre.
+
+**Innovorder (F30)** — la caisse et la commande en ligne.
+
+1. Écrire à l'adresse de la ligne avec le modèle. Demander un compte d'intégration **de préproduction**, avec un restaurant d'essai.
+2. S'ils proposent un accès de production, refuser et le dire au CTO.
+3. Mettre l'identifiant et le mot de passe dans le coffre. **Ne pas s'en servir** pour ouvrir le site de gestion.
+4. Dans Lyxal, choisir l'environnement `preproduction`.
+5. Vérifier : deux valeurs dans le coffre.
+
 **Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
 seule relance après 7 jours sans réponse.
 
@@ -1002,7 +1260,7 @@ seule relance après 7 jours sans réponse.
 Dépense nécessaire : **environ 130 à 255 € sur un an** (domaine et serveur), plus les SMS ; moins si le
 serveur est arrêté après les essais.
 
-### 7.H Demandes d'accès pour les prochains connecteurs (85)
+### 7.H Demandes d'accès pour les prochains connecteurs (84)
 
 Ces services **n'ont pas encore de connecteur** dans Lyxal. On demande les accès maintenant parce que les
 réponses peuvent être longues ; Claude écrira le connecteur ensuite. **Rien à brancher, rien à tester ici** :
@@ -1092,7 +1350,6 @@ Commencer par le premier tableau. La colonne « Objet » donne l'objet du messag
 | H42 | **Zenchef** | <https://www.zenchef.com/fr/integrations#form-partner> | Nom, adresse, téléphone, entreprise, catégorie, message | Non affichés | « Éditeur : intégration des réservations, accès de test » | Oui |
 | H43 | **L'Addition** | <https://www.laddition.com/fr/devenir-partenaire-laddition> (bas de page) | Nom, entreprise, téléphone, adresse, ville, pays | Non affichés ; sélection sur critères | « Éditeur : accès à l'API de caisse » | Oui |
 | H44 | **Cashpad** | <https://www.cashpad.io/integrations> → « Demander une démo » | À vérifier à l'écran | Non affichés | « Éditeur : intégration par l'API » | Oui ; aucun contact éditeur trouvé |
-| H45 | **TheFork** | <https://docs.thefork.io/B2B-API/introduction> : contact à trouver sur la page | Contrat ; identifiants remis par TheFork | Non affichés | « B2B API access for a software editor » | Oui ; adresse de contact non trouvée |
 | H46 | **Mirakl** | <https://www.mirakl.com/fr-FR/contact> | Nom, adresse, poste, rôle, entreprise, chiffre d'affaires, besoin, pays | Non affichés | « Partenaire technologique : environnement de test ». Notion de [partenaire](https://www.mirakl.com/company/partners/technology/) | Oui |
 | H47 | **Cdiscount (Octopia)** | Ticket au **centre d'aide Octopia**, depuis <https://developer.octopia-io.net/aggregator-registration/> | Le nom voulu pour le `clientId` | **Formulaire suspendu après un incident de sécurité** | « Get credentials to build your own connection » | Oui ; lien du centre d'aide à relever à l'écran |
 | H48 | **leboncoin** | <https://leboncoinsolutionspro.fr/nous-contacter/> | À vérifier à l'écran | Non affichés | « Éditeur : passerelle de dépôt d'annonces » | Oui ; aucune page pour éditeurs trouvée |
@@ -1315,6 +1572,27 @@ s'ajoutent au parcours commun)
 | Mapotempo | adresse de l'application ; corps en JSON ; débit |
 | Dashdoc | alerte reçue et son secret ; pages suivantes dans le bac à sable ; débit |
 | Samsara | droits de l'application ; renouvellement ; curseurs des itinéraires et des formulaires |
+| 360Learning | API ouverte pendant l'essai ; signature des alertes ; débit |
+| Edusign | page suivante des documents ; taille d'une pièce jointe ; signature des alertes ; débit |
+| Wedof | taille des pages ; tri par date ; débit ; signature des webhooks (à demander à l'éditeur) |
+| Dendreo | heure des modifications ; signature des webhooks (à demander à l'éditeur) ; nombre de requêtes |
+| Moodle | appel par une version plus ancienne ; fonction non permise ; jeton absent du journal de Lyxal |
+| Personio | API ouverte pendant l'essai ; webhook réglé hors de Lyxal ; alerte pendant un changement de secret |
+| Recruitee | message d'essai du webhook ; création d'un candidat ; débit |
+| Workable | API ouverte pendant l'essai ; une requête par seconde |
+| Welcome to the Jungle | débit ; candidats modifiés le jour même |
+| Teamtailor | page suivante ; droits de la clé |
+| Hibob | heure des congés ; champs absents faute de droit |
+| Mews | page suivante ; réservations modifiées jusqu'à la fin du jour |
+| Cloudbeds | heure et ordre des modifications ; réservations manquées par la relecture ; alerte reçue et son secret ; débit |
+| Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes |
+| Hostaway | **toute la description** ; heure des modifications ; première requête juste après la connexion |
+| Beds24 | crédits par lecture ; jeton renouvelé ; écriture d'une réservation |
+| Lightspeed Retail | ventes modifiées ; premier passage sans rien signaler ; jeton renouvelé ; débit |
+| Lightspeed Restaurant | échange du code ; ventes fermées en retard ; pages de chaque famille |
+| TheFork | essai par une réservation inconnue ; heure des modifications ; débit du contrat |
+| Innovorder | **toute la description** ; durée d'une session ; ordre et heure des commandes modifiées |
+| HubRise | portée unique acceptée ; pages par en-tête ; ordre des commandes ; accès retiré |
 
 ---
 
@@ -1380,6 +1658,7 @@ remarque si besoin.
 | A22 Réception générique d'alertes `webhook` | ☐ | | |
 | A23 Tout portail Opendatasoft `opendatasoft` | ☐ | | |
 | A24 Toute instance Data Fair `data_fair` | ☐ | | |
+| A25 Mews (démonstration publique) `mews` | ☐ | | |
 
 ### Vague B — compte gratuit et clé
 
@@ -1419,6 +1698,7 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B33 Magento `magento` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 | B34 Crisp `crisp` | ☐ | | ☐ | ☐ | ☐ | identifiant de l'espace noté : ☐ |
 | B35 VosFactures `vosfactures` | ☐ | | ☐ | — | ☐ | nom du compte noté : ☐ |
+| B36 Moodle `moodle` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 
 ### Vague C — application à déclarer
 
@@ -1448,6 +1728,7 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | C22 Bitbucket `bitbucket` | ☐ | | ☐ | ☐ | ☐ |  |
 | C23 GitLab `gitlab` | ☐ | | ☐ | ☐ | ☐ |  |
 | C24 Miro `miro` | ☐ | | ☐ | ☐ | ☐ | numéro de l'équipe noté : ☐ |
+| C25 HubRise `hubrise` | ☐ | | ☐ | ☐ | ☐ | compte converti en compte développeur : ☐ |
 
 ### Vague D — bac à sable
 
@@ -1512,6 +1793,15 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E28 Yuman `yuman` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E29 Synchroteam `synchroteam` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; domaine noté : ☐ |
 | E30 Mapotempo `mapotempo` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; adresse de l'application : … |
+| E31 360Learning `learning360` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
+| E32 Edusign `edusign` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
+| E33 Dendreo `dendreo` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; nom du compte noté : ☐ |
+| E34 Personio `personio` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
+| E35 Recruitee `recruitee` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; Company ID noté : ☐ |
+| E36 Workable `workable` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ ; sous-domaine noté : ☐ |
+| E37 Beds24 `beds24` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; code échangé le jour même : ☐ |
+| E38 Guesty `guesty` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
+| E39 Lightspeed Retail `lightspeed_retail` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; nom de la boutique noté : ☐ |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 
@@ -1538,6 +1828,15 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F19 Sage Active `sage_active` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région notée : ☐ |
 | F20 Dashdoc `dashdoc` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; environnement de test rangé avec la clé : ☐ |
 | F21 Samsara `samsara` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région `eu` : ☐ |
+| F22 Wedof `wedof` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; compte de démonstration : ☐ |
+| F23 Welcome to the Jungle `welcome_to_the_jungle` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; référence de l'offre : … |
+| F24 Teamtailor `teamtailor` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région notée : ☐ |
+| F25 Hibob `hibob` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; groupe de droits créé : ☐ |
+| F26 Cloudbeds `cloudbeds` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; clé utilisée depuis moins de 30 jours : ☐ |
+| F27 Hostaway `hostaway` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; logement créé : ☐ |
+| F28 Lightspeed Restaurant `lightspeed_restaurant` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; environnement d'essai : ☐ |
+| F29 TheFork `thefork` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; adresse de contact trouvée : ☐ |
+| F30 Innovorder `innovorder` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; préproduction : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 
@@ -1586,7 +1885,6 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | H42 Zenchef |  | | | | ☐ |
 | H43 L'Addition |  | | | | ☐ |
 | H44 Cashpad |  | | | | ☐ |
-| H45 TheFork |  | | | | ☐ |
 | H46 Mirakl |  | | | | ☐ |
 | H47 Cdiscount (Octopia) |  | | | | ☐ |
 | H48 leboncoin |  | | | | ☐ |

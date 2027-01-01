@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "identity_documents": [
+      {
+        "CustomerId": "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+        "Type": "Passport",
+        "Number": "123456789",
+        "ExpirationDate": "2040-11-20T00:00:00Z",
+        "IssuanceDate": "2020-11-20T00:00:00Z",
+        "IssuingCountryCode": "CZ",
+        "IssuingCity": "Prague",
+        "IdentityDocumentSupportNumber": "S-123456",
+        "IsVerified": true
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/identityDocuments/add",
+    "query": {},
+    "body_json": {
+      "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "IdentityDocuments": [
+        {
+          "CustomerId": "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+          "Type": "Passport",
+          "Number": "123456789",
+          "ExpirationDate": "2040-11-20T00:00:00Z",
+          "IssuanceDate": "2020-11-20T00:00:00Z",
+          "IssuingCountryCode": "CZ",
+          "IssuingCity": "Prague",
+          "IdentityDocumentSupportNumber": "S-123456",
+          "IsVerified": true
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "IdentityDocuments": [
+        {
+          "Id": "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+          "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "Type": "Passport",
+          "Number": "M1234567",
+          "ExpirationDate": "2040-10-24T00:00:00Z",
+          "IssuanceDate": "2024-10-24T00:00:00Z",
+          "IssuingCountryCode": "CZ",
+          "IssuingCountrySubdivisionCode": null,
+          "IssuingCity": "Prague",
+          "IdentityDocumentSupportNumber": "S-123456",
+          "IsVerified": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "IdentityDocuments": [
+      {
+        "Id": "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+        "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "Type": "Passport",
+        "Number": "M1234567",
+        "ExpirationDate": "2040-10-24T00:00:00Z",
+        "IssuanceDate": "2024-10-24T00:00:00Z",
+        "IssuingCountryCode": "CZ",
+        "IssuingCountrySubdivisionCode": null,
+        "IssuingCity": "Prague",
+        "IdentityDocumentSupportNumber": "S-123456",
+        "IsVerified": true
+      }
+    ]
+  }
+}

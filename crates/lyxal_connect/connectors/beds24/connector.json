@@ -1,0 +1,133 @@
+{
+  "id": "beds24",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.beds24.name",
+    "description": "connect.beds24.description"
+  },
+  "categories": [
+    "hospitality"
+  ],
+  "stability": "beta",
+  "documentation": "https://wiki.beds24.com/index.php/API_V2.0",
+  "hosts": {
+    "exact": [
+      "api.beds24.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.beds24.com/v2",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "api_key_header",
+      "header": "token",
+      "parts": [
+        "refresh_token"
+      ],
+      "login": {
+        "method": "GET",
+        "url": "https://api.beds24.com/v2/authentication/token",
+        "headers": [
+          {
+            "name": "refreshtoken",
+            "template": "{refresh_token}"
+          }
+        ],
+        "token": "/token",
+        "expires_in": "/expiresIn",
+        "ttl_seconds": 82800
+      }
+    },
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "token"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "bookings",
+      "labels": {
+        "fr": "Réservations, messages et factures",
+        "en": "Bookings, messages and invoices"
+      }
+    },
+    {
+      "id": "inventory",
+      "labels": {
+        "fr": "Disponibilités et prix",
+        "en": "Availability and prices"
+      }
+    },
+    {
+      "id": "properties",
+      "labels": {
+        "fr": "Établissements et logements",
+        "en": "Properties and rooms"
+      }
+    },
+    {
+      "id": "channels",
+      "labels": {
+        "fr": "Canaux de vente",
+        "en": "Sales channels"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements Stripe",
+        "en": "Stripe payments"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "bookings_polled",
+      "kind": "polling",
+      "operation": "booking_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.beds24.bookings_polled"
+      }
+    }
+  ]
+}

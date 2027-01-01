@@ -1,0 +1,970 @@
+{
+  "operations": [
+    {
+      "id": "button_layout_list",
+      "effect": "read",
+      "scopes": [
+        "registers:read"
+      ],
+      "labels": {
+        "fr": "Lister les dispositions de boutons",
+        "en": "List button layouts"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "button_layouts"
+        ],
+        "query": {
+          "after": "input.after",
+          "page_size": "input.page_size",
+          "deleted": "input.deleted"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "button_layouts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "button_layout_get",
+      "effect": "read",
+      "scopes": [
+        "registers:read"
+      ],
+      "labels": {
+        "fr": "Lire une disposition de boutons",
+        "en": "Get a single button layout"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "button_layouts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_list",
+      "effect": "read",
+      "scopes": [
+        "channels:read"
+      ],
+      "labels": {
+        "fr": "Lister les canaux de vente",
+        "en": "List channel records"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels"
+        ],
+        "query": {
+          "after": "input.after",
+          "deleted": "input.deleted"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "outlet_tax_list",
+      "effect": "read",
+      "scopes": [
+        "outlets:read"
+      ],
+      "labels": {
+        "fr": "Lister les taxes des articles par boutique",
+        "en": "List outlet product taxes"
+      },
+      "input": {
+        "fields": {
+          "outlet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outlet_taxes"
+        ],
+        "query": {
+          "outlet_id": "input.outlet_id",
+          "after": "input.after",
+          "page_size": "input.page_size",
+          "deleted": "input.deleted"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "outlet_taxes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "outlet_list",
+      "effect": "read",
+      "scopes": [
+        "outlets:read"
+      ],
+      "labels": {
+        "fr": "Lister les boutiques",
+        "en": "List outlets"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outlets"
+        ],
+        "query": {
+          "after": "input.after",
+          "page_size": "input.page_size",
+          "deleted": "input.deleted"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "outlets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "outlet_get",
+      "effect": "read",
+      "scopes": [
+        "outlets:read"
+      ],
+      "labels": {
+        "fr": "Lire une boutique",
+        "en": "Get a single outlet"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outlets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_type_list",
+      "effect": "read",
+      "scopes": [
+        "payment_types:read"
+      ],
+      "labels": {
+        "fr": "Lister les moyens de paiement",
+        "en": "List payment types"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "outlet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "only_lspay": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "refresh": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment_types"
+        ],
+        "query": {
+          "after": "input.after",
+          "page_size": "input.page_size",
+          "deleted": "input.deleted",
+          "outlet_id": "input.outlet_id",
+          "currency": "input.currency",
+          "only_lspay": "input.only_lspay",
+          "include_deleted": "input.include_deleted",
+          "refresh": "input.refresh"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "payment_types",
+        "redact": [
+          "configuration_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "register_list",
+      "effect": "read",
+      "scopes": [
+        "registers:read"
+      ],
+      "labels": {
+        "fr": "Lister les caisses",
+        "en": "List registers"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "outlet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registers"
+        ],
+        "query": {
+          "after": "input.after",
+          "deleted": "input.deleted",
+          "page_size": "input.page_size",
+          "outlet_id": "input.outlet_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "registers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "register_get",
+      "effect": "read",
+      "scopes": [
+        "registers:read"
+      ],
+      "labels": {
+        "fr": "Lire une caisse",
+        "en": "Get a single register"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "register_payments_summary_get",
+      "effect": "read",
+      "scopes": [
+        "payments:read",
+        "payment_types:read"
+      ],
+      "labels": {
+        "fr": "Lire le résumé des paiements d'une caisse",
+        "en": "Get all the payments data associated with a single register."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registers",
+          "input.id",
+          "payments_summary"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "register_close",
+      "effect": "write",
+      "scopes": [
+        "register:close",
+        "payment_types:read"
+      ],
+      "labels": {
+        "fr": "Fermer une caisse",
+        "en": "Close a single register"
+      },
+      "input": {
+        "fields": {
+          "register_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "payments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "payment_type_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "total": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "registers",
+          "input.register_id",
+          "actions",
+          "close"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note",
+            "payments": "input.payments"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "register_open",
+      "effect": "write",
+      "scopes": [
+        "register:open"
+      ],
+      "labels": {
+        "fr": "Ouvrir une caisse",
+        "en": "Open a single register"
+      },
+      "input": {
+        "fields": {
+          "register_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "register_open_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "registers",
+          "input.register_id",
+          "actions",
+          "open"
+        ],
+        "body": {
+          "json": {
+            "register_open_time": "input.register_open_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shift_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services des vendeurs",
+        "en": "List shifts"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shifts"
+        ],
+        "query": {
+          "after": "input.after",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "shifts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_list",
+      "effect": "read",
+      "scopes": [
+        "taxes:read"
+      ],
+      "labels": {
+        "fr": "Lister les taxes",
+        "en": "List taxes"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "taxes"
+        ],
+        "query": {
+          "after": "input.after",
+          "page_size": "input.page_size",
+          "deleted": "input.deleted"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "taxes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_create",
+      "effect": "write",
+      "scopes": [
+        "taxes:write"
+      ],
+      "labels": {
+        "fr": "Créer une taxe",
+        "en": "Create tax"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "taxes"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_get",
+      "effect": "read",
+      "scopes": [
+        "taxes:read"
+      ],
+      "labels": {
+        "fr": "Lire une taxe",
+        "en": "Get a single tax"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "taxes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

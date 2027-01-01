@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "bill_ids": [
+      "ea087d64-3901-4eee-b0b7-9fce4c58a005"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/proformas/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "BillIds": [
+        "ea087d64-3901-4eee-b0b7-9fce4c58a005"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Proformas": [
+        {
+          "Id": "5b0a7f3e-2c4d-4e1a-9f6b-3d8c1a2e7b90",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "BillId": "ea087d64-3901-4eee-b0b7-9fce4c58a005",
+          "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "Number": "42",
+          "Amount": {
+            "Currency": "EUR",
+            "Value": 250.0
+          },
+          "CreatedUtc": "2026-11-02T10:15:00Z",
+          "IsSent": true,
+          "DueUtc": "2026-11-16T23:00:00Z",
+          "VariableSymbol": "2026110042",
+          "PurchaseOrderNumber": "PO-7781"
+        }
+      ],
+      "Cursor": "5b0a7f3e-2c4d-4e1a-9f6b-3d8c1a2e7b90"
+    }
+  },
+  "output": {
+    "Proformas": [
+      {
+        "Id": "5b0a7f3e-2c4d-4e1a-9f6b-3d8c1a2e7b90",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "BillId": "ea087d64-3901-4eee-b0b7-9fce4c58a005",
+        "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "Number": "42",
+        "Amount": {
+          "Currency": "EUR",
+          "Value": 250.0
+        },
+        "CreatedUtc": "2026-11-02T10:15:00Z",
+        "IsSent": true,
+        "DueUtc": "2026-11-16T23:00:00Z",
+        "VariableSymbol": "2026110042",
+        "PurchaseOrderNumber": "PO-7781"
+      }
+    ],
+    "Cursor": "5b0a7f3e-2c4d-4e1a-9f6b-3d8c1a2e7b90"
+  }
+}

@@ -80,7 +80,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_smartsheet_v0_sheet_row_changes_respons
     LET $items = array::map($fresh, |$r| {
         key: <string> $r.id + "|" + $r.modifiedAt,
         at: $r.modifiedAt,
-        type: IF fn::validation_iso8601($r.createdAt, true).valid AND <datetime> $r.createdAt >= $since { "row.created" } ELSE { "row.updated" },
+        type: IF fn::validation_iso8601($r.createdAt, true).valid AND (time::floor(<datetime> $r.createdAt, 1s) > $since OR $r.createdAt = $r.modifiedAt) { "row.created" } ELSE { "row.updated" },
         data: { id: $r.id, sheet_id: $sheet_id, row_number: $r.rowNumber, created_at: $r.createdAt, modified_at: $r.modifiedAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $p.input.cursor)], array::map($fresh, |$r| <datetime> $r.modifiedAt))), "%Y-%m-%dT%H:%M:%SZ");

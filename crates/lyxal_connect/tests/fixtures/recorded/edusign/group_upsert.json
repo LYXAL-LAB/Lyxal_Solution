@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "groups": [
+      {
+        "name": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/groups/batch-upsert",
+    "query": {},
+    "body_json": {
+      "groups": [
+        {
+          "name": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "succeeded": [
+          {
+            "inputIndex": 1,
+            "id": "exemplexx",
+            "type": "created",
+            "groupId": "exemple",
+            "externalReferenceId": "exemple",
+            "updatedFields": []
+          }
+        ],
+        "failed": [
+          {
+            "inputIndex": 1,
+            "groupId": "exemple",
+            "externalReferenceId": "exemple",
+            "error": {
+              "code": "exemple",
+              "message": "exemple"
+            }
+          }
+        ]
+      },
+      "meta": {
+        "total": 1,
+        "createdCount": 1,
+        "updatedCount": 1,
+        "failureCount": 1,
+        "processedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "succeeded": [
+        {
+          "inputIndex": 1,
+          "id": "exemplexx",
+          "type": "created",
+          "groupId": "exemple",
+          "externalReferenceId": "exemple",
+          "updatedFields": []
+        }
+      ],
+      "failed": [
+        {
+          "inputIndex": 1,
+          "groupId": "exemple",
+          "externalReferenceId": "exemple",
+          "error": {
+            "code": "exemple",
+            "message": "exemple"
+          }
+        }
+      ]
+    },
+    "meta": {
+      "total": 1,
+      "createdCount": 1,
+      "updatedCount": 1,
+      "failureCount": 1,
+      "processedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

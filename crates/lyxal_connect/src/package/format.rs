@@ -95,7 +95,7 @@ pub struct AuthEntry {
     pub issuer: Option<String>,
     /// En-tête de la clé (`api_key_header`).
     pub header: Option<String>,
-    /// Paramètre de la clé (`api_key_query`).
+    /// Paramètre de la clé dans l'adresse (`api_key_query`).
     pub param: Option<String>,
     /// Champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé
     /// (`api_key_header` d'un connecteur à adresse choisie, plan §5.2).
@@ -114,6 +114,8 @@ pub struct AuthEntry {
     /// En-têtes composés des parties : ceux d'une clé composée, ou ceux qu'un moyen à jeton
     /// ([`crate::composite::JOINING`]) pose en plus de son jeton (décision L49).
     pub headers: Option<Vec<ComposedHeader>>,
+    /// Champs du corps où Rust pose les parties saisies (`body_key`).
+    pub body_key: Option<BodyKeyEntry>,
     /// Service signé (`aws_sigv4`).
     pub service: Option<String>,
     /// Région signée (`aws_sigv4`) : littérale ou étiquette d'adresse `{nom}`.
@@ -129,6 +131,16 @@ pub struct AuthEntry {
     pub whoami: Option<OperationRef>,
 }
 
+/// Champs secrets de premier niveau du corps d'un appel ([`crate::body_key`]).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BodyKeyEntry {
+    /// `form` (`application/x-www-form-urlencoded`) ou `json` (objet).
+    pub format: String,
+    /// Nom du champ → partie saisie (`parts`).
+    pub fields: BTreeMap<String, String>,
+}
+
 /// Champ supplémentaire d'une demande de jeton : nom du champ de formulaire et, au choix, source
 /// de sa valeur (liste fermée de [`crate::token_params::SOURCES`] : `client_id`, l'identifiant du
 /// client de l'application) ou texte fixe écrit dans le connecteur ; jamais un secret ni une
@@ -140,7 +152,7 @@ pub struct TokenParamEntry {
     pub name: String,
     /// Source de la valeur.
     pub source: Option<String>,
-    /// Texte fixe ([`crate::token_params::literal`]).
+    /// Texte fixe ou adresse HTTPS fixe ([`crate::token_params::literal`]).
     pub value: Option<String>,
 }
 
@@ -191,8 +203,11 @@ pub struct ComposedHeader {
 pub struct SessionLoginEntry {
     /// Adresse HTTPS d'un hôte déclaré (étiquettes d'adresse permises).
     pub url: String,
-    /// Corps : JSON ou formulaire.
-    pub body: SessionBodyEntry,
+    /// `POST` (défaut) ou `GET` ; en `GET`, aucun corps : valeurs saisies dans les en-têtes
+    /// seulement, jamais dans l'adresse.
+    pub method: Option<String>,
+    /// Corps : JSON ou formulaire (exigé en `POST`, refusé en `GET`).
+    pub body: Option<SessionBodyEntry>,
     /// En-têtes composés des parties saisies (`{partie}`).
     pub headers: Option<Vec<ComposedHeader>>,
     /// Pointeur JSON du jeton dans la réponse.
@@ -545,6 +560,9 @@ pub struct Pagination {
     pub field: Option<String>,
     /// Pointeur JSON de la valeur suivante (curseur, jeton, adresse).
     pub next: Option<String>,
+    /// En-tête de la réponse qui porte le curseur suivant, à la place de `next` (`cursor_param` ;
+    /// HubRise `x-cursor-next`).
+    pub next_header: Option<String>,
     /// Pointeur JSON d'un booléen « encore des éléments ».
     pub has_more: Option<String>,
     /// Pointeur JSON des éléments de la page (défaut : celui de la sortie).
@@ -560,6 +578,11 @@ pub struct Pagination {
     /// Pointeur JSON du nombre total d'éléments de la liste (`page_number`, `offset_limit`) :
     /// la suite s'arrête quand les pages lues atteignent ce total, pas sur une page incomplète.
     pub total: Option<String>,
+    /// Le décalage avance de la taille demandée, jamais du nombre d'éléments rendus, et seul le
+    /// total finit la liste (`offset_limit` avec `total` et taille connue) : pour un service qui
+    /// compte rang et total avant de réunir des lignes (Innovorder).
+    #[serde(default)]
+    pub step_by_size: bool,
     /// Pas de page suivante après une page sans élément, même si la réponse porte encore un
     /// jeton (`cursor_param`, `page_token` ; HelloAsso).
     #[serde(default)]

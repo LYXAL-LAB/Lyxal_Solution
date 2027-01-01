@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "order_item_ids": [
+      "f5c6b7a8-9d4f-4e2a-8a3b-2f3b8b9e6a1f",
+      "a6b7c8d9-0e1f-4d2a-9b3c-5d6e7f8a9b0c"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/orderItems/cancel",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "OrderItemIds": [
+        "f5c6b7a8-9d4f-4e2a-8a3b-2f3b8b9e6a1f",
+        "a6b7c8d9-0e1f-4d2a-9b3c-5d6e7f8a9b0c"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

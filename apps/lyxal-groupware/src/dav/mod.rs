@@ -41,6 +41,7 @@ use lyxal_dav::webdav::{
     DavReply, DavStore, ResourcePath, METHODS,
 };
 use lyxal_dav::xml::XmlName;
+use lyxal_mail::login::LoginRefusal;
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget};
 use lyxal_surreal::SurrealPool;
 use site::{Site, ROOT};
@@ -250,9 +251,14 @@ impl DavSite {
             authority: authority.to_string(),
             sync_prefix: self.sync_prefix.clone(),
         };
+        let refusal = site.refusal.clone();
         let engine = DavEngine::new(Arc::new(site), context);
         let reply = engine.answer(path, &headers, call, &mut memory).await;
-        Ok((reply.map_err(|failure| self.failed(failure))?, memory))
+        let reply = reply.map_err(|failure| match refusal.get() {
+            Some(LoginRefusal::Full) => self.door.full().into(),
+            _ => self.failed(failure),
+        });
+        Ok((reply?, memory))
     }
 
     /// Le magasin a déjà écrit son échec au journal.

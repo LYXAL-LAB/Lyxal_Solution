@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "training_id": "exemple",
+    "course_ids": [
+      "course-1",
+      "course-2"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/trainings/exemple/attendance-sheet/preview",
+    "query": {},
+    "body_json": {
+      "courseIds": [
+        "course-1",
+        "course-2"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "trainingId": "training-1",
+      "name": "Training",
+      "courseCount": 2,
+      "excludedCourseCount": 0,
+      "studentCount": 12,
+      "start": "2026-10-22 09:00:00",
+      "end": "2026-10-23 17:00:00"
+    }
+  },
+  "output": {
+    "trainingId": "training-1",
+    "name": "Training",
+    "courseCount": 2,
+    "excludedCourseCount": 0,
+    "studentCount": 12,
+    "start": "2026-10-22 09:00:00",
+    "end": "2026-10-23 17:00:00"
+  }
+}

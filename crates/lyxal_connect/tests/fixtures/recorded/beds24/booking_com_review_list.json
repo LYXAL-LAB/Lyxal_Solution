@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "property_id": 1,
+    "from": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/channels/booking/reviews",
+    "query": {
+      "propertyId": "1",
+      "from": "2026-01-15"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "bookingReview",
+      "count": 1,
+      "pages": {
+        "nextPageExists": false,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "review_id": "exemple",
+          "created_timestamp": "2018-05-13 12:16:33",
+          "last_change_timestamp": "2018-05-13 12:16:33",
+          "content": {
+            "language_code": "en",
+            "headline": "A room on the canal...",
+            "positive": "It was great that ...",
+            "negative": "What I really didn't like was that ..."
+          },
+          "reservation_id": 12345678,
+          "scoring": {
+            "review_score": 9.5,
+            "clean": 10,
+            "facilities": 10,
+            "location": 10,
+            "services": 10,
+            "staff": 7.5,
+            "value": 2
+          },
+          "reviewer": {
+            "country_code": "fr",
+            "name": "John",
+            "is_genius": false
+          },
+          "reply": {
+            "text": "Thank you for your review!",
+            "last_change_timestamp": "2018-05-15 10:23:57"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "type": "bookingReview",
+    "count": 1,
+    "pages": {
+      "nextPageExists": false,
+      "nextPageLink": "example.com/api/example?page=2"
+    },
+    "data": [
+      {
+        "review_id": "exemple",
+        "created_timestamp": "2018-05-13 12:16:33",
+        "last_change_timestamp": "2018-05-13 12:16:33",
+        "content": {
+          "language_code": "en",
+          "headline": "A room on the canal...",
+          "positive": "It was great that ...",
+          "negative": "What I really didn't like was that ..."
+        },
+        "reservation_id": 12345678,
+        "scoring": {
+          "review_score": 9.5,
+          "clean": 10,
+          "facilities": 10,
+          "location": 10,
+          "services": 10,
+          "staff": 7.5,
+          "value": 2
+        },
+        "reviewer": {
+          "country_code": "fr",
+          "name": "John",
+          "is_genius": false
+        },
+        "reply": {
+          "text": "Thank you for your review!",
+          "last_change_timestamp": "2018-05-15 10:23:57"
+        }
+      }
+    ]
+  }
+}

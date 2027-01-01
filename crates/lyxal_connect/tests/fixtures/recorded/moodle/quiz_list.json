@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_ids": [
+      12
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "mod_quiz_get_quizzes_by_courses",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courseids[0]": "12",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "quizzes": [
+        {
+          "id": 51,
+          "course": 12,
+          "name": "Évacuation",
+          "password": "motif-exemple"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "quizzes": [
+      {
+        "id": 51,
+        "course": 12,
+        "name": "Évacuation"
+      }
+    ]
+  }
+}

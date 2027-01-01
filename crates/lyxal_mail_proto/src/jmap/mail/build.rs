@@ -5,6 +5,7 @@
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::fmt;
+use std::io;
 
 use mail_builder::headers::address::Address;
 use mail_builder::headers::message_id::MessageId;
@@ -18,14 +19,20 @@ use serde_json::Value;
 use time::OffsetDateTime;
 
 use super::address::{EmailAddress, EmailAddressGroup};
-use super::draft::{Draft, DraftContent, DraftHeader, DraftPart};
+use super::draft::{Draft, DraftContent, DraftHeader, DraftPart, MAX_PARTS};
 use super::email::BLOB_NOT_FOUND;
 use super::header::HeaderValue;
-use crate::jmap::core::error::SetError;
-use crate::jmap::core::types::Id;
+use lyxal_jmap::error::SetError;
+use lyxal_jmap::types::Id;
 
 /// Longueur d'une ligne au plus, en octets (RFC 5322 §2.1.1).
 const MAX_LINE_BYTES: usize = 998;
+/// Mémoire d'une écriture hors du message : tampon de `mail-builder` (64 Kio au plus) et en-têtes.
+const BUFFER_MEMORY: u64 = 128 * 1024;
+/// Mémoire d'une partie, à écrire puis relue : plus lourde que ses octets quand elle est petite.
+const PART_MEMORY: u64 = 2 * 1024;
+/// Ce que [`Draft::build_memory`] compte en plus du message et de sa structure, au plus.
+pub const BUILD_OVERHEAD: u64 = BUFFER_MEMORY + (MAX_PARTS as u64) * PART_MEMORY;
 
 /// Ce que l'appelant fournit pour écrire un message.
 #[derive(Clone, Copy)]
@@ -66,14 +73,15 @@ impl Draft {
         ids
     }
 
-    /// Mémoire que [`Draft::build`] peut prendre, par excès : le message écrit, et la place que
-    /// son tampon double en grandissant. `size` rend la taille d'un blob.
-    pub fn build_memory(&self, size: impl Fn(&Id) -> u64) -> u64 {
+    /// Taille du message que [`Draft::build`] écrira, par excès, et nombre de ses parties. `size` rend la taille d'un blob.
+    fn written_size(&self, size: impl Fn(&Id) -> u64) -> (u64, u64) {
         // Base64 et ses fins de ligne : 1,37 octet par octet ; texte en `quoted-printable` : 3, et
         // ses coupures de ligne
         let mut written = 4 * self.headers.iter().map(DraftHeader::length).sum::<u64>() + 4_096;
         let mut parts: Vec<&DraftPart> = self.body.iter().collect();
+        let mut count = 0;
         while let Some(part) = parts.pop() {
+            count += 1;
             written += 1_024 + 4 * part.headers.iter().map(DraftHeader::length).sum::<u64>();
             match &part.content {
                 DraftContent::Text(text) => written += 13 * (text.len() as u64) / 4,
@@ -83,7 +91,15 @@ impl Draft {
                 DraftContent::Multipart(children) => parts.extend(children),
             }
         }
-        written.saturating_mul(2)
+        (written, count)
+    }
+
+    /// Mémoire que [`Draft::build`] prend, puis celle du message écrit et de sa structure relue :
+    /// au plus deux fois `max_bytes`, et [`BUILD_OVERHEAD`]. `size` rend la taille d'un blob.
+    pub fn build_memory(&self, max_bytes: u64, size: impl Fn(&Id) -> u64) -> u64 {
+        let (written, parts) = self.written_size(size);
+        let message = written.min(max_bytes).saturating_mul(2);
+        message.saturating_add(BUFFER_MEMORY + parts * PART_MEMORY)
     }
 
     /// Écrit le message. `blob` rend les octets d'un blob, `None` s'il est introuvable.
@@ -105,13 +121,16 @@ impl Draft {
         if !missing.is_empty() {
             return Err(SetError::new(BLOB_NOT_FOUND).with("notFound", missing));
         }
+        let max_bytes = options.max_bytes;
+        let (written, _) = self.written_size(|id| blob(id).map_or(0, |bytes| bytes.len() as u64));
+        let written = usize::try_from(written).unwrap_or(usize::MAX);
         let mut writer = PartWriter {
             blob,
             boundary: options.boundary,
             multiparts: 0,
-            left: options.max_bytes,
+            left: max_bytes,
         };
-        let too_large = || SetError::new(SetError::TOO_LARGE).with("maxSize", options.max_bytes);
+        let too_large = || SetError::new(SetError::TOO_LARGE).with("maxSize", max_bytes);
         let body = match self.body {
             Some(body) => writer.part(body).ok_or_else(too_large)?,
             None => MimePart::new("text/plain", ""),
@@ -128,12 +147,33 @@ impl Draft {
         for header in self.headers {
             message = message.header(header.name, header_type(header.value));
         }
-        let mut raw = Vec::new();
-        message.serialize(&mut raw);
-        if raw.len() > options.max_bytes {
-            return Err(too_large());
+        // La place entière d'abord : le tampon ne double pas en grandissant
+        let mut raw = Bounded {
+            bytes: Vec::with_capacity(written.min(max_bytes)),
+            max_bytes,
+        };
+        message.write_to(&mut raw).map_err(|_| too_large())?;
+        Ok(raw.bytes)
+    }
+}
+
+/// Message écrit, arrêté à `max_bytes`.
+struct Bounded {
+    bytes: Vec<u8>,
+    max_bytes: usize,
+}
+
+impl io::Write for Bounded {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        if bytes.len() > self.max_bytes - self.bytes.len() {
+            return Err(io::ErrorKind::FileTooLarge.into());
         }
-        Ok(raw)
+        self.bytes.extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 
@@ -312,8 +352,8 @@ mod tests {
     use super::super::email::{BodyArguments, EmailProperty};
     use super::super::header::{HeaderFields, HeaderProperty};
     use super::*;
-    use crate::jmap::core::fields::{Fields, FromJson};
     use crate::mime::{self, MimeLimits, ParsedMessage};
+    use lyxal_jmap::fields::{Fields, FromJson};
     use serde_json::json;
     use time::macros::datetime;
 
@@ -612,17 +652,29 @@ mod tests {
             json!({"to": (0..200).map(|i| json!({"name": "é à", "email": format!("a{i}@b.test")}))
                 .collect::<Vec<_>>()}),
         ] {
-            let draft = draft(given);
-            let announced = draft.build_memory(|_| BLOB.len() as u64);
+            let draft = || draft(given.clone());
+            let (written, parts) = draft().written_size(|_| BLOB.len() as u64);
             let options = BuildOptions {
                 max_bytes: 10_000_000,
                 ..OPTIONS
             };
-            let raw = draft.build(&options, |_| Some(BLOB)).unwrap();
-            assert!(
-                announced >= 2 * raw.len() as u64,
-                "{announced} < 2 × {}",
-                raw.len()
+            let raw = draft().build(&options, |_| Some(BLOB)).unwrap();
+            let size = raw.len();
+            assert!(written >= size as u64, "{written} < {size}");
+            // Place prise en une fois, et message arrêté à la borne : un octet de moins ne passe pas
+            assert_eq!(raw.capacity() as u64, written);
+            let exact = |max_bytes| {
+                let options = BuildOptions {
+                    max_bytes,
+                    ..OPTIONS
+                };
+                draft().build(&options, |_| Some(BLOB))
+            };
+            assert_eq!(exact(size).unwrap().capacity(), size);
+            assert_eq!(exact(size - 1).unwrap_err().kind(), SetError::TOO_LARGE);
+            assert_eq!(
+                draft().build_memory(1_000, |_| BLOB.len() as u64),
+                2_000 + BUFFER_MEMORY + parts * PART_MEMORY
             );
         }
     }

@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_id": 12,
+    "user_id": 7
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "enrol_manual_unenrol_users",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "enrolments[0][userid]": "7",
+      "enrolments[0][courseid]": "12",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": null
+  },
+  "output": null
+}

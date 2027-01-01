@@ -80,7 +80,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, quote_plus, urlparse
 
 METHODS = ("get", "post", "put", "patch", "delete")
 OTHER_METHODS = ("head", "options", "trace")
@@ -3119,6 +3119,13 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         return [{"rule": "boolean"}], nullable
     if kind == "array":
         items, _, _ = ctx.spec.flatten(schema.get("items", {}))
+        if items.get("type") == "object" and not items.get("properties") and isinstance(schema.get("example"), list) \
+                and schema["example"] and all(isinstance(v, str) and v for v in schema["example"]):
+            # Éléments décrits comme des objets sans champ, donnés en textes par l'exemple
+            # (identifiants de logements des promotions, Guesty, lot P9) : lus comme des textes
+            items = {"type": "string"}
+            schema = {**schema, "items": items}
+            ctx.note("inputs", f"{where} : éléments décrits en objets sans champ, textes selon l'exemple")
         length = {"max_length": int(schema.get("maxItems", MAX_ARRAY))}
         if schema.get("minItems"):
             length["min_length"] = int(schema["minItems"])
@@ -3491,8 +3498,41 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
             # texte collé avant et après le paramètre, segment composé
             segments += [("prefix", called.group(1)), ("param", called.group(2)), ("suffix", called.group(3))]
             continue
+        inside = re.fullmatch(r"([^{}]*)\{([^{}]+)\}([^{}]*)", part)
+        if inside and not match:
+            # Paramètre au milieu d'un segment ({contentType}-ids de 360Learning) : texte collé
+            # avant ou après, segment composé. Plusieurs paramètres dans un même segment : laissés
+            # en texte, la déclaration s'arrête
+            before, name, after = inside.groups()
+            segments += ([("prefix", before)] if before else []) + [("param", name), ("suffix", after)]
+            continue
         segments.append(("param", match.group(1)) if match else ("lit", part))
     return segments
+
+
+def path_names(path: str, parameters: list[dict]) -> tuple[list[dict], list[str]]:
+    """Paramètres de chemin ramenés aux étiquettes du chemin : un paramètre absent du chemin mais
+    écrit autrement (« Workorder ID » pour `{workorder_id}`, Yuman) prend le nom de l'étiquette
+    que rien d'autre ne décrit ; sinon il est retiré, l'appelant le donnerait pour rien (`id` à côté
+    de `/proposals/{code}`, Wedof). Rend aussi les noms retirés."""
+    labels = re.findall(r"\{([^{}]+)\}", path)
+    described = {p.get("name") for p in parameters if p.get("in") == "path" and (p.get("schema") or p.get("content"))}
+    kept, dropped = [], []
+    for parameter in parameters:
+        name = parameter.get("name")
+        if parameter.get("in") != "path" or name in labels:
+            kept.append(parameter)
+            continue
+        label = next((n for n in labels if n not in described and snake(n) == snake(str(name))), None)
+        if label is None:
+            dropped.append(str(name))
+            continue
+        described.add(label)
+        kept = [p for p in kept if not (p.get("in") == "path" and p.get("name") == label)] + [{**parameter, "name": label}]
+    renamed = {p.get("name") for p in kept if p.get("in") == "path" and (p.get("schema") or p.get("content"))}
+    # Étiquette ajoutée sans description à côté de celle qui la décrit : une seule reste
+    kept = [p for p in kept if p.get("in") != "path" or p.get("schema") or p.get("content") or p.get("name") not in renamed]
+    return kept, dropped
 
 
 class Operation:
@@ -3515,7 +3555,7 @@ class Operation:
         shared = {(p.get("in"), p.get("name")): p for p in (spec.resolve(x) for x in item.get("parameters", []))}
         for parameter in (spec.resolve(x) for x in operation.get("parameters", [])):
             shared[(parameter.get("in"), parameter.get("name"))] = parameter
-        self.parameters = [p for k, p in shared.items() if not (k[0] == "path" and k[1] in fixed)]
+        self.parameters, self.dropped_path = path_names(path, [p for k, p in shared.items() if not (k[0] == "path" and k[1] in fixed)])
         body = spec.resolve(operation.get("requestBody", {}))
         content = body.get("content", {})
         self.body_media, media = media_body(content)
@@ -3543,6 +3583,8 @@ class Operation:
         self.json_api: dict | None = None
         # Listes du corps ramenées à un seul élément ([inputs] single_items)
         self.single_items: set[str] = set()
+        # Corps qui est une liste, ramené à un seul élément ([inputs] single_root)
+        self.single_root = False
         found, self.body_example = (True, media["example"]) if "example" in media else (False, None)
         if not found and isinstance(media.get("examples"), dict) and media["examples"]:
             first = spec.resolve(next(iter(media["examples"].values())))
@@ -3688,6 +3730,7 @@ class Generator:
         # Opérations dont des propriétés de corps ont été écartées ([inputs.body_omitted])
         self.body_omitted_used: set[str] = set()
         self.single_items_used: set[str] = set()
+        self.single_root_used = False
         # Propriétés marquées gardées pour une opération ([inputs.keep_marked."<méthode> <chemin>"] :
         # { <propriété> = "required" | "optional" } ; navigations que le fournisseur exige ou
         # accepte à la création, members d'une conversation de Microsoft Graph) et liaisons OData
@@ -3940,9 +3983,12 @@ class Generator:
         """Corps complété ou ouvert par les réglages (lot F6) sans toucher au schéma partagé :
         propriétés que le service lit et que la description tait (`[inputs.added]` : schéma OpenAPI,
         `required` facultatif), membres fixes jamais donnés par l'appelant (`[inputs.fixed]` :
-        « @odata.type » d'une pièce jointe), corps d'objet à clés libres (`[inputs] free_bodies` :
-        colonnes d'une liste SharePoint)."""
+        « @odata.type » d'une pièce jointe ; sous la clé `"*"`, à chaque opération qui décrit la
+        propriété : `Client` de Mews), corps d'objet à clés libres (`[inputs] free_bodies` :
+        colonnes d'une liste SharePoint). Champs secrets d'un moyen `body_key` : jamais une
+        entrée, posés par Rust."""
         key = operation.key
+        self.drop_secret_fields(operation)
         if key in self.free_bodies:
             self.extras_used.add(("[inputs] free_bodies", key))
             operation.body_schema, operation.body_example = {"type": "object"}, None
@@ -3950,7 +3996,11 @@ class Generator:
             return
         if key in self.body_types:
             self.derive_body(operation, self.body_types[key])
-        added, fixed = self.body_added.get(key, {}), self.body_fixed.get(key, {})
+        described = operation.body_schema.get("properties") if isinstance(operation.body_schema, dict) else None
+        shared = {k: v for k, v in self.body_fixed.get("*", {}).items() if k in (described or {})}
+        if shared:
+            self.extras_used.add(("[inputs.fixed]", "*"))
+        added, fixed = self.body_added.get(key, {}), {**shared, **self.body_fixed.get(key, {})}
         if not added and not fixed:
             return
         if not operation.body_media or not isinstance(operation.body_schema.get("properties"), dict):
@@ -3968,8 +4018,22 @@ class Generator:
         operation.fixed_body = {**operation.fixed_body, **fixed}
         for section, entries in (("[inputs.added]", added), ("[inputs.fixed]", fixed)):
             if entries:
-                self.extras_used.add((section, key))
+                if key in (self.body_added if section == "[inputs.added]" else self.body_fixed):
+                    self.extras_used.add((section, key))
                 self.ctx.note("inputs", f"{key} : {', '.join(sorted(entries))} (réglages {section})")
+
+    def drop_secret_fields(self, operation: Operation) -> None:
+        """Propriétés du corps où Rust pose les parties saisies d'un moyen `body_key`
+        (CONNECTORS.md §8.4) : retirées du schéma et de l'exemple, à l'insu du schéma partagé."""
+        names = {field for entry in self.settings.get("auth", {}).get("entries") or [] if entry.get("kind") == "body_key"
+                 for field in entry["body_key"]["fields"]}
+        known = operation.body_schema.get("properties") if isinstance(operation.body_schema, dict) else None
+        if not names or not isinstance(known, dict) or not names & set(known):
+            return
+        operation.body_schema = {**operation.body_schema, "properties": {k: v for k, v in known.items() if k not in names},
+                                 "required": [n for n in operation.body_schema.get("required") or [] if n not in names]}
+        if isinstance(operation.body_example, dict):
+            operation.body_example = {k: v for k, v in operation.body_example.items() if k not in names}
 
     def derive_body(self, operation: Operation, names: list[str]) -> None:
         """Corps d'un type dérivé (`[inputs.body_types]`, lot F6) : la description déclare le type
@@ -4372,6 +4436,7 @@ class Generator:
                 self.add_list_query(operation)
                 self.type_bare_path_parameters(operation)
                 self.flatten_json_api(operation)
+                self.single_root(operation)
                 self.omit_body_properties(operation)
                 self.shape_body(operation)
                 self.form_texts(operation)
@@ -4654,6 +4719,25 @@ class Generator:
             self.ctx.note("inputs", f"{key} : {path}.{name} donné en texte JSON (réglages [inputs] form_texts)")
         return {**node, "properties": out}
 
+    def single_root(self, operation: Operation) -> None:
+        """Corps JSON qui est une liste d'objets, ramené à un seul élément ([inputs] single_root =
+        true, lot P9, Beds24 : `[ { … } ]` dont le résultat est rendu par élément) : les entrées
+        sont les propriétés de l'élément, le gabarit du corps écrit la liste, et le refus de
+        l'élément se lit par success_code (`/0/success`). Jamais utilisé : la génération s'arrête."""
+        wanted = (self.settings.get("inputs") or {}).get("single_root", False)
+        if not isinstance(wanted, bool):
+            raise GenerateError("[inputs] single_root : true ou false attendu")
+        if not wanted or operation.body_media != "application/json" or operation.body_schema.get("type") != "array":
+            return
+        item = self.spec.flatten(operation.body_schema.get("items") or {})[0]
+        if not item.get("properties"):
+            return
+        example = operation.body_example
+        operation.body_schema = {**item, "type": "object"}
+        operation.body_example = example[0] if isinstance(example, list) and example else None
+        operation.single_root = self.single_root_used = True
+        self.ctx.note("inputs", f"{operation.key} : liste ramenée à un seul élément par appel (réglages [inputs] single_root)")
+
     def single_items(self, operation: Operation) -> None:
         """Listes d'un corps JSON ramenées à un seul élément ([inputs] single_items = ["data"], lot
         C10 b, Zoho CRM : écritures `{ data: [ … ] }` dont le statut est rendu par élément) :
@@ -4723,7 +4807,10 @@ class Generator:
         whole = {path[0] for path in paths if len(path) == 1}
         # Un secret n'est jamais une entrée, même exigé par la description (HubSpot : mot de passe
         # d'une page, comme toutes ses propriétés) ; une opération qui ne sert à rien sans lui est exclue
-        required = sorted(n for n in (whole - replaced) & set(schema.get("required") or []) if not secret_names.secret_name(n))
+        # non plus qu'un membre fixe du corps ([inputs.fixed."*"]) répété à tort dans un élément
+        # (« Client » de Mews)
+        set_by_us = set(((self.settings.get("inputs") or {}).get("fixed") or {}).get("*") or {})
+        required = sorted(n for n in (whole - replaced - set_by_us) & set(schema.get("required") or []) if not secret_names.secret_name(n))
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:
@@ -5243,9 +5330,12 @@ class Generator:
                 continue
             if kind == "suffix":
                 # Texte collé autour du paramètre précédent : segment composé
-                http["path"][-1] = {"join": [*before, http["path"][-1], text]}
+                parts = [*before, http["path"][-1], *([text] if text else [])]
+                http["path"][-1] = {"join": parts}
                 before = []
                 continue
+            if kind == "lit" and re.search(r"[{}]", text):
+                raise GenerateError(f"{operation.key} : segment « {text} » à plusieurs paramètres non lu (exclure l'opération, ou la déclarer à la main)")
             http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
             if kind == "param" and ("path", text) not in inputs:
                 raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
@@ -5283,6 +5373,8 @@ class Generator:
             raise GenerateError("[inputs] comma_enums : booléen, avec comma_lists = true")
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
+        for original in operation.dropped_path:
+            self.ctx.note("inputs", f"{where_label} : paramètre de chemin {original} absent du chemin, non repris")
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
             if where == "cookie":
@@ -5465,7 +5557,7 @@ class Generator:
             model["body_kind"] = "graphql" if operation.graphql else "form_brackets" if brackets else "form" if form else "json"
             template: dict | str = {}
             self.ctx.empty_strings = bool((self.settings.get("inputs") or {}).get("empty_strings"))
-            if operation.graphql or operation.json_api or (schema.get("properties") and schema.get("type", "object") == "object"):
+            if operation.graphql or operation.json_api or operation.fixed_body or (schema.get("properties") and schema.get("type", "object") == "object"):
                 kept = self.keep_marked.get(operation.key, {})
                 missing = sorted(set(kept) - set(schema.get("properties") or {}))
                 if missing:
@@ -5562,6 +5654,8 @@ class Generator:
                     if shape["id"]:
                         shape = {**shape, "id": f"input.{inputs[('path', shape['id'])]}"}
                     template = json_api_envelope(shape, template, template=True)
+                if operation.single_root:
+                    template = [template]
                 http["body"] = {"encoder": "form_brackets", "value": template} if brackets else {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
@@ -5596,6 +5690,10 @@ class Generator:
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
         pagination = dict(pagination) if pagination else None
+        bound = {m for m in re.findall(r'"input\.([a-z0-9_]+)', json.dumps([http, pagination]))}
+        unused = sorted(k for k in fields if k not in bound)
+        if unused:
+            raise GenerateError(f"{name} : entrée(s) jamais employée(s) par la requête : {', '.join(unused)}")
         output = self.output_extras(name, operation, output)
         self.add_resume(name, operation, pagination, fields)
         self.bound_pages(name, pagination, fields)
@@ -5857,6 +5955,27 @@ class Generator:
                 values[field_name] = [url] if many else url
         return values
 
+    def decoded_example(self, operation: Operation, model: dict, text: str):
+        """Exemple de réponse que la description écrit en texte JSON (Jira) alors que son schéma
+        décrit un objet ou une liste : la valeur décodée ; illisible : réponse synthétisée. Le texte
+        d'une réponse que le schéma décrit comme un texte est gardé. Rend (valeur, synthétisée)."""
+        schema, _, _ = self.spec.flatten(operation.response_schema or {})
+        kind = schema.get("type")
+        kinds = set(kind if isinstance(kind, list) else [kind] if kind else [])
+        structured = bool(kinds & {"object", "array"}) or (not kinds and bool(schema.get("properties") or schema.get("items")))
+        if not structured and kinds:
+            return text, False
+        try:
+            value = json.loads(text)
+        except ValueError:
+            value = None
+        if isinstance(value, (dict, list)):
+            return value, False
+        if not structured:
+            return text, False
+        self.ctx.note("cases", f"{model['name']} : exemple de réponse en texte illisible : réponse synthétisée")
+        return synthesize(self.spec, operation.response_schema, "", 0, full=True), True
+
     def response_body(self, operation: Operation, model: dict):
         media = operation.response_media
         synthesized = False
@@ -5869,6 +5988,8 @@ class Generator:
             synthesized = True
         else:
             body = {}
+        if isinstance(body, str) and not synthesized:
+            body, synthesized = self.decoded_example(operation, model, body)
         pagination = model["pagination"] or {}
         output = model["output"] or {}
         if output.get("pointer") and not isinstance(body, dict):
@@ -5898,6 +6019,9 @@ class Generator:
         if isinstance(body, dict) and errors.get("style") == "success_code":
             # Code rendu dans un succès : la réponse réussie du cas porte la valeur de réussite
             pointer_set(body, errors["code"], errors["success"])
+        elif isinstance(body, list) and body and isinstance(body[0], dict) and errors.get("style") == "success_code" and errors["code"].startswith("/0/"):
+            # Résultat rendu par élément, un seul élément envoyé ([inputs] single_root)
+            pointer_set(body[0], errors["code"][2:], errors["success"])
         if isinstance(body, dict) and pagination:
             if pagination.get("total"):
                 # Total d'une liste non vide : assez grand pour que le cas annonce une page suivante
@@ -5907,7 +6031,7 @@ class Generator:
             if pagination.get("has_more"):
                 pointer_set(body, pagination["has_more"], True)
             style = pagination["style"]
-            if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and pointer_get(body, pagination["next"]) in (None, ""):
+            if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and "next" in pagination and pointer_get(body, pagination["next"]) in (None, ""):
                 pointer_set(body, pagination["next"], "c2")
             if style == "next_url":
                 # Adresse de la page suivante : ajoutée quand elle manque, et à la place du mot
@@ -5968,7 +6092,9 @@ class Generator:
             secret = TEST_SECRET["session" if auth["kind"] == "session" else "bearer"]
             headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
-            headers[auth["header"]] = TEST_SECRET["api_key"]
+            # Jeton posé dans un en-tête propre : moyen session (Beds24), OAuth 2.0 (HubRise)
+            secret = "session" if auth["kind"] == "session" else "bearer" if auth["kind"].startswith("oauth2_") else "api_key"
+            headers[auth["header"]] = TEST_SECRET[secret]
         elif auth["apply"] == "basic":
             headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
@@ -5988,6 +6114,8 @@ class Generator:
                 if operation.json_api:
                     shape = operation.json_api
                     request["body_json"] = json_api_envelope({**shape, "id": shape["id"] and values[model["path"][shape["id"]]]}, request["body_json"])
+                if operation.single_root:
+                    request["body_json"] = [request["body_json"]]
         elif model["body_kind"] == "graphql":
             # Corps GraphQL envoyé : { query, variables (absentes omises), operationName }
             headers["content-type"] = "application/json"
@@ -6010,6 +6138,13 @@ class Generator:
         elif model["body_kind"] == "form_brackets":
             headers["content-type"] = "application/x-www-form-urlencoded"
             request["body_form"] = bracket_pairs({k: values[f] for k, f in model["body"].items() if values.get(f) is not None})
+        if auth["apply"] == "body_key":
+            # Champs secrets posés par Rust au premier niveau du corps
+            parts = self.case_parts(auth)
+            kind = "body_json" if auth["body_key"]["format"] == "json" else "body_form"
+            if not isinstance(request.get(kind), dict):
+                raise GenerateError(f"[auth] body_key : {operation.key} sans corps {auth['body_key']['format']}")
+            request[kind].update({field: parts[part] for field, part in auth["body_key"]["fields"].items()})
         request["headers"] = headers
         if model["idempotency"]:
             request["headers_present"] = [model["idempotency"]]
@@ -6052,7 +6187,7 @@ class Generator:
 
     def case_auth(self, auth_entries: list[dict]) -> dict:
         preferred = self.settings.get("cases", {}).get("auth")
-        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "oauth2_code", "session"]
+        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "body_key", "oauth2_code", "session"]
         for kind in order:
             for entry in auth_entries:
                 if entry["kind"] == kind:
@@ -6106,7 +6241,7 @@ class Generator:
             unknown = sorted({str(p.get("source")) for p in params if "value" not in p} - {"client_id"})
             if unknown:
                 raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id ou texte fixe value attendu)")
-            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={p.get('value', TEST_CLIENT_ID)}" for p in params]
+            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={quote_plus(str(p.get('value', TEST_CLIENT_ID)), safe='*')}" for p in params]
         token = {
             "token": {
                 "request": request,
@@ -6160,17 +6295,21 @@ class Generator:
             return value
 
         body = login.get("body") or {}
+        get = login.get("method") == "GET"
         url = str(login.get("url") or "")
         path = urlparse(url).path or "/"
         for label, value in config.items():
             path = path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
         if "{" in path:
             raise GenerateError("[auth] session : étiquette de l'adresse de connexion à donner dans [cases] config")
-        request: dict = {"method": "POST", "path": path}
+        request: dict = {"method": "GET" if get else "POST", "path": path}
         headers = {}
         for header in login.get("headers") or []:
             headers[header["name"].lower()] = self.composed_header(header, parts)
-        if "json" in body:
+        if get and not body:
+            # Appel de connexion en GET : valeurs saisies dans les en-têtes seulement
+            request["headers"] = headers
+        elif "json" in body:
             headers["content-type"] = "application/json"
             request["headers"] = headers
             request["body_json"] = leaf(body["json"])
@@ -6259,6 +6398,8 @@ class Generator:
                 body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "text/plain; charset=utf-8"}
             for header in ((model["output"] or {}).get("headers") or {}).values():
                 headers.setdefault(header, f"{self.case_base()}/operations/essai")
+            if (model["pagination"] or {}).get("next_header"):
+                headers[model["pagination"]["next_header"]] = "c2"
             if (model["pagination"] or {}).get("style") == "link_header":
                 headers["link"] = f"<{self.case_base()}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
@@ -6281,8 +6422,8 @@ class Generator:
                 # En-tête secret joint au jeton délégué (developer-token de Google Ads) : parties
                 # rangées avec le secret client de l'application du cas
                 case["credentials"] = {"parts": self.case_parts(auth)}
-            if auth["kind"] == "composite_key" and not self.unauthenticated(operation):
-                # Clé composée : parties fictives saisies à la création de la connexion du cas
+            if auth["kind"] in ("composite_key", "body_key") and not self.unauthenticated(operation):
+                # Clé composée ou champs du corps : parties fictives saisies à la création de la connexion du cas
                 case["credentials"] = {"parts": self.case_parts(auth)}
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
@@ -6420,6 +6561,8 @@ class Generator:
         unknown_scoped = sorted(q for q in scoped if q.split(":", 1)[0] not in set(names.values()))
         if unknown_scoped:
             raise GenerateError(f"[inputs] query_omitted : opérations inconnues ou exclues : {', '.join(unknown_scoped)}")
+        if (self.settings.get("inputs") or {}).get("single_root") and not self.single_root_used:
+            raise GenerateError("[inputs] single_root : aucun corps qui soit une liste d'objets")
         unknown_items = sorted(set((self.settings.get("inputs") or {}).get("single_items") or []) - self.single_items_used)
         if unknown_items:
             raise GenerateError(f"[inputs] single_items : aucune liste de ce nom dans un corps JSON : {', '.join(unknown_items)}")
@@ -6739,7 +6882,8 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
     if pagination.get("has_more") and pointer_get(body, pagination["has_more"]) is not True:
         return None
     if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"):
-        cursor = pointer_get(body, pagination["next"])
+        # Curseur dans un en-tête de la réponse (next_header)
+        cursor = headers.get(pagination["next_header"]) if "next_header" in pagination else pointer_get(body, pagination["next"])
         if cursor is None or isinstance(cursor, (dict, list)):
             return None
         cursor = as_text(cursor)
@@ -6762,6 +6906,16 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
                 url = part.split("<", 1)[1].split(">", 1)[0]
                 return {"url": url} if url else None
         return None
+    if pagination.get("step_by_size"):
+        # Rang et total comptés avant que le service réunisse des lignes : seul le total finit
+        size, total = pagination.get("size"), pointer_get(body, pagination["total"])
+        if isinstance(size, str) and size.startswith("input."):
+            size = values.get(size[len("input."):])
+        first = values.get((query or {}).get(pagination["param"]))
+        if not isinstance(size, int) or size <= 0 or not isinstance(total, (int, float)) or isinstance(total, bool):
+            return None
+        rank = (first if isinstance(first, int) and not isinstance(first, bool) else pagination.get("start", 0)) + size
+        return {pagination["param"]: rank} if rank < total else None
     if style in ("offset_limit", "page_number"):
         items = pointer_get(body, pagination["items"]) if pagination.get("items") else data
         if not isinstance(items, list) or not items:

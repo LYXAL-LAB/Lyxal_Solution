@@ -10,18 +10,22 @@
 use std::future::Future;
 use std::time::Duration;
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::method::SetResponse;
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::method::SetResponse;
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::email::TOO_MANY_KEYWORDS;
+use lyxal_mail_proto::jmap::mail::identity::FORBIDDEN_FROM;
 use lyxal_mail_proto::jmap::mail::mailbox::{MAILBOX_HAS_CHILD, MAILBOX_HAS_EMAIL};
+use lyxal_mail_proto::jmap::mail::sieve::{INVALID_SIEVE, SIEVE_IS_ACTIVE};
+use lyxal_mail_proto::jmap::mail::submission::CANNOT_UNSEND;
 use lyxal_surreal::LyxalSurrealError;
 use tokio::time::Instant;
 
-use super::service::Call;
 use super::{method_error, state, MailScope};
 use crate::error::MailError;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{JmapStates, SyncPoint};
+use lyxal_jmap::service::Call;
 
 /// Durée après laquelle aucun objet n'est commencé : la réponse part avant la fin du délai de la
 /// méthode.
@@ -72,6 +76,10 @@ pub(super) fn try_later() -> SetError {
 pub(super) enum Written {
     Mailbox,
     Email,
+    Identity,
+    Submission,
+    Vacation,
+    Sieve,
 }
 
 impl Written {
@@ -79,6 +87,10 @@ impl Written {
         match self {
             Self::Mailbox => states.mailbox,
             Self::Email => states.email,
+            Self::Identity => states.identity,
+            Self::Submission => states.submission,
+            Self::Vacation => states.vacation,
+            Self::Sieve => states.sieve,
         }
     }
 }
@@ -154,6 +166,12 @@ impl<'s> Writer<'s> {
         });
     }
 
+    /// Note une écriture faite dont les états sont inconnus : le client relira les changements.
+    pub(super) fn note_unknown(&mut self) {
+        self.expected = None;
+        self.interleaved = true;
+    }
+
     /// `oldState` et `newState`.
     pub(super) async fn states(&self) -> Result<(Option<String>, String), MethodError> {
         let write = |state| state::write(SyncPoint::at(state));
@@ -226,6 +244,30 @@ pub(super) fn refusal(error: MailError) -> Failure {
             SetError::new(SetError::OVER_QUOTA)
         }
         "MAIL_MESSAGE_TOO_LARGE" => SetError::new(SetError::TOO_LARGE),
+        "MAIL_SENDER_FORBIDDEN" => SetError::new(FORBIDDEN_FROM),
+        "MAIL_IDENTITY_NOT_FOUND" | "MAIL_SUBMISSION_NOT_FOUND" => {
+            SetError::new(SetError::NOT_FOUND)
+        }
+        "MAIL_IDENTITY_LIMIT_REACHED" => SetError::new(SetError::OVER_QUOTA),
+        "MAIL_IDENTITY_PROTECTED" => SetError::new(SetError::FORBIDDEN),
+        "MAIL_SIEVE_SCRIPT_NOT_FOUND" => SetError::new(SetError::NOT_FOUND),
+        "MAIL_SIEVE_NAME_INVALID" => named("name"),
+        "MAIL_SIEVE_SCRIPT_EXISTS" => {
+            let existing = error.detail("script").and_then(|script| script.as_str());
+            match existing.and_then(Id::new) {
+                Some(existing) => SetError::already_exists(&existing),
+                None => return Failure::Method(super::unreadable("script existant")),
+            }
+        }
+        "MAIL_SIEVE_SCRIPT_TOO_LARGE" => SetError::new(SetError::TOO_LARGE),
+        "MAIL_SIEVE_SCRIPT_LIMIT" | "MAIL_SIEVE_SPACE_EXCEEDED" => {
+            SetError::new(SetError::OVER_QUOTA)
+        }
+        "MAIL_SIEVE_SCRIPT_ACTIVE" => SetError::new(SIEVE_IS_ACTIVE),
+        "MAIL_SIEVE_SCRIPT_INVALID" => {
+            SetError::new(INVALID_SIEVE).describe("The script no longer compiles.")
+        }
+        "MAIL_SUBMISSION_NOT_CANCELABLE" => SetError::new(CANNOT_UNSEND),
         "MAIL_INVALID_PARAMETERS" => {
             let fields = error.invalid_fields();
             let names = fields.iter().filter_map(|(field, _)| property(field));
@@ -257,6 +299,18 @@ fn property(field: &str) -> Option<&'static str> {
         "parent" => "parentId",
         "role" => "role",
         "sort_order" => "sortOrder",
+        "address" => "email",
+        "reply_to" => "replyTo",
+        "bcc" => "bcc",
+        "text_signature" => "textSignature",
+        "html_signature" => "htmlSignature",
+        "enabled" => "isEnabled",
+        "from_date" => "fromDate",
+        "to_date" => "toDate",
+        "subject" => "subject",
+        "text_body" => "textBody",
+        "html_body" => "htmlBody",
+        "content" => "blobId",
         "add" | "remove" | "replace" | "keywords" => "keywords",
         _ => return None,
     })
@@ -286,6 +340,18 @@ mod tests {
             ("MAIL_QUOTA_EXCEEDED", false, "overQuota"),
             ("MAIL_MESSAGE_TOO_LARGE", false, "tooLarge"),
             ("MAIL_CONTENT_UNAVAILABLE", true, "rateLimit"),
+            ("MAIL_IDENTITY_NOT_FOUND", false, "notFound"),
+            ("MAIL_IDENTITY_LIMIT_REACHED", false, "overQuota"),
+            ("MAIL_IDENTITY_PROTECTED", false, "forbidden"),
+            ("MAIL_SENDER_FORBIDDEN", false, "forbiddenFrom"),
+            ("MAIL_SUBMISSION_NOT_CANCELABLE", false, "cannotUnsend"),
+            ("MAIL_SIEVE_SCRIPT_NOT_FOUND", false, "notFound"),
+            ("MAIL_SIEVE_NAME_INVALID", false, "invalidProperties"),
+            ("MAIL_SIEVE_SCRIPT_TOO_LARGE", false, "tooLarge"),
+            ("MAIL_SIEVE_SCRIPT_LIMIT", false, "overQuota"),
+            ("MAIL_SIEVE_SPACE_EXCEEDED", false, "overQuota"),
+            ("MAIL_SIEVE_SCRIPT_ACTIVE", false, "sieveIsActive"),
+            ("MAIL_SIEVE_SCRIPT_INVALID", false, "invalidSieve"),
         ] {
             let error = refused(code, retryable).object().unwrap();
             assert_eq!(error.kind(), kind, "{code}");

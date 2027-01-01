@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders-api"
+  ],
+  "input": {
+    "business_location_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/o/op/1/onlineOrderReadiness",
+    "query": {
+      "businessLocationId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "READY",
+      "lastUpdatedAt": "2025-12-11T07:27:47.407Z",
+      "onlineOrderingApiConfiguration": {
+        "enabled": true,
+        "orderProfileId": 123456,
+        "staffId": 789012
+      },
+      "posStatus": {
+        "salesPeriod": "OPENED",
+        "acceptingOnlineOrders": true,
+        "availableDevices": true
+      }
+    }
+  },
+  "output": {
+    "status": "READY",
+    "lastUpdatedAt": "2025-12-11T07:27:47.407Z",
+    "onlineOrderingApiConfiguration": {
+      "enabled": true,
+      "orderProfileId": 123456,
+      "staffId": 789012
+    },
+    "posStatus": {
+      "salesPeriod": "OPENED",
+      "acceptingOnlineOrders": true,
+      "availableDevices": true
+    }
+  }
+}

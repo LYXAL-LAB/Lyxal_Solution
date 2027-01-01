@@ -1,0 +1,422 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur dendreo (lot P7 ; plan §17.51).
+# API V2 de Dendreo (gestion d'un organisme de formation). Description OpenAPI publiée par l'éditeur,
+# sans licence : non recopiée dans le dépôt. L'éditeur invite à préférer cette API à l'ancienne
+# (developers.dendreo.com) ; ce que l'ancienne est encore seule à offrir (contacts, créneaux,
+# inscriptions, création d'une entreprise, règlements) n'est pas repris : autre adresse, autre en-tête.
+# Corrigé dans la description avant la génération : valeurs admises numériques d'un champ déclaré
+# texte, exemples d'un autre type, liste d'identifiants à virgules déclarée objet, champs que la
+# documentation dit refusés à la modification.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/dendreo --spec <fichier>
+
+# Interrogation des fiches créées ou modifiées (functions/dendreo.surql)
+keep = ["action_de_formation_changes", "participant_changes"]
+
+[connector]
+id = "dendreo"
+version = "0.1.0"
+stability = "beta"
+categories = ["training"]
+documentation = "https://api.dendreo.com/docs-api/v2/"
+base_url = "https://api.dendreo.com"
+max_pages = 100
+
+[source]
+url = "https://api.dendreo.com/docs-api/v2/openapi.yaml"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, lue le 2026-12-30), lue pour les noms, chemins et schémas"
+
+# Clé d'API en Bearer et identifiant du compte (« celui qui suit pro.dendreo.com/ dans l'adresse de
+# votre espace ») dans l'en-tête `of`, exigé par chaque appel
+[auth]
+entries = [
+    { kind = "composite_key", apply = "composite_key", parts = ["api_key", "account"], headers = [{ name = "authorization", template = "Bearer {api_key}" }, { name = "of", template = "{account}" }] },
+]
+
+# Débit documenté : 100 requêtes par tranche de 10 secondes, 100 000 par jour
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[test]
+operation = "centre_de_formation_list"
+
+[errors]
+style = "http_status"
+
+# Page suivante : adresse complète rendue par le service (null à la fin)
+[pagination.operations]
+participant_tache_list = { style = "none" }
+action_commerciale_list = { style = "next_url", next = "/links/next" }
+action_de_formation_list = { style = "next_url", next = "/links/next" }
+adf_etape_list = { style = "next_url", next = "/links/next" }
+administrateur_list = { style = "next_url", next = "/links/next" }
+budget_list = { style = "next_url", next = "/links/next" }
+centre_de_formation_list = { style = "next_url", next = "/links/next" }
+entreprise_list = { style = "next_url", next = "/links/next" }
+facture_list = { style = "next_url", next = "/links/next" }
+financeur_list = { style = "next_url", next = "/links/next" }
+module_category_list = { style = "next_url", next = "/links/next" }
+module_list = { style = "next_url", next = "/links/next" }
+opportunite_etape_list = { style = "next_url", next = "/links/next" }
+participant_list = { style = "next_url", next = "/links/next" }
+prochaine_session_list = { style = "next_url", next = "/links/next" }
+produit_type_list = { style = "next_url", next = "/links/next" }
+salle_de_formation_list = { style = "next_url", next = "/links/next" }
+session_permanente_list = { style = "next_url", next = "/links/next" }
+source_list = { style = "next_url", next = "/links/next" }
+tache_list = { style = "next_url", next = "/links/next" }
+
+# Comptes du personnel de l'organisme, avec leurs accès
+[writes]
+sensitive = ["administrateur_create", "administrateur_update", "administrateur_restore"]
+
+[inputs]
+# Listes de requête écrites « a,b,c » dans un seul paramètre
+comma_lists = true
+# Filtres partiels, taux et numéros écrits librement : aucune règle déduite de leur nom
+plain = ["telephone", "filter_telephone", "filter_num_tva_intra", "filter_num_tva_intra_auto", "filter_tva_formation", "filter_tva_frais", "filter_tva_hors_formation"]
+# Lien de connexion automatique d'un participant : jamais demandé. Entreprises : 14 filtres peu utiles
+# retirés, une requête portant 64 paramètres au plus
+query_omitted = [
+    "autologin",
+    "entreprise_list:filter[commentaires]",
+    "entreprise_list:filter[infos_adf]",
+    "entreprise_list:filter[message_extranet]",
+    "entreprise_list:filter[post_it_commercial]",
+    "entreprise_list:filter[fax]",
+    "entreprise_list:filter[enjeu]",
+    "entreprise_list:filter[facturation_adresse]",
+    "entreprise_list:filter[facturation_raison_sociale]",
+    "entreprise_list:filter[facturation_code_postal]",
+    "entreprise_list:filter[facturation_ville]",
+    "entreprise_list:filter[facturation_pays_alpha2]",
+    "entreprise_list:filter[industrie]",
+    "entreprise_list:filter[auto_validate_inscriptions]",
+    "entreprise_list:filter[nb_employes]",
+]
+
+# Pagination commune à toutes les listes (« Pagination » de la documentation), non déclarée ici
+[inputs.list_query]
+page = { type = "integer", minimum = 1 }
+per_page = { type = "integer", minimum = 1, maximum = 100 }
+
+# Lien d'entrée d'une salle virtuelle : ni saisi ni rendu
+[inputs.body_omitted]
+"POST /v2/salles-de-formation" = ["url_connexion"]
+"PATCH /v2/salles-de-formation/{id}" = ["url_connexion"]
+
+# Liens de connexion personnels à l'extranet, à l'agenda, aux feuilles d'émargement et
+# aux salles virtuelles
+[secrets]
+redact = ["emargements_url", "extranet_autologin_url", "extranet_code", "ical_url", "url_connexion", "url_connexion_invite"]
+
+# Adresse d'une tâche : porte un jeton de connexion de l'apprenant
+[secrets.operations]
+participant_tache_list = ["url"]
+tache_list = ["url"]
+
+[services]
+default = "account"
+
+[services.map]
+"Actions de Formation" = "training"
+"Étapes ADF" = "training"
+"Sessions permanentes" = "training"
+"Tâches" = "training"
+"Catalogue (Modules)" = "catalog"
+"Catégories de Module" = "catalog"
+"Catalogue public - prochaines sessions" = "catalog"
+"Types de produit" = "catalog"
+"Participants" = "participants"
+"Centres de formation" = "places"
+"Salles de formation" = "places"
+"Entreprises" = "customers"
+"Actions commerciales" = "customers"
+"Opportunités" = "customers"
+"Factures" = "billing"
+"Financeurs" = "billing"
+"Budgets" = "billing"
+"Administrateurs" = "account"
+
+[services.labels.training]
+fr = "Actions de formation"
+en = "Training actions"
+
+[services.labels.catalog]
+fr = "Catalogue"
+en = "Catalog"
+
+[services.labels.participants]
+fr = "Participants"
+en = "Participants"
+
+[services.labels.places]
+fr = "Centres et salles"
+en = "Centers and rooms"
+
+[services.labels.customers]
+fr = "Entreprises et suivi commercial"
+en = "Companies and sales"
+
+[services.labels.billing]
+fr = "Facturation et financement"
+en = "Billing and funding"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[labels_fr]
+action_commerciale_get = "Lire une action commerciale"
+action_commerciale_list = "Lister les actions commerciales"
+action_de_formation_create = "Créer une action de formation"
+action_de_formation_delete = "Supprimer une action de formation"
+action_de_formation_get = "Lire une action de formation"
+action_de_formation_list = "Lister les actions de formation"
+action_de_formation_restore = "Restaurer une action de formation"
+action_de_formation_update = "Modifier une action de formation"
+adf_etape_create = "Créer une étape des actions de formation"
+adf_etape_delete = "Supprimer une étape des actions de formation"
+adf_etape_get = "Lire une étape des actions de formation"
+adf_etape_list = "Lister les étapes des actions de formation"
+adf_etape_update = "Modifier une étape des actions de formation"
+administrateur_create = "Créer un administrateur"
+administrateur_delete = "Supprimer un administrateur"
+administrateur_get = "Lire un administrateur"
+administrateur_list = "Lister les administrateurs"
+administrateur_restore = "Restaurer un administrateur"
+administrateur_update = "Modifier un administrateur"
+budget_create = "Créer un budget"
+budget_delete = "Supprimer un budget"
+budget_get = "Lire un budget"
+budget_list = "Lister les budgets"
+budget_update = "Modifier un budget"
+centre_de_formation_get = "Lire un centre de formation"
+centre_de_formation_list = "Lister les centres de formation"
+entreprise_get = "Lire une entreprise"
+entreprise_list = "Lister les entreprises"
+facture_get = "Lire une facture"
+facture_list = "Lister les factures"
+financeur_get = "Lire un financeur"
+financeur_list = "Lister les financeurs"
+financeur_update = "Modifier un financeur"
+module_category_create = "Créer une catégorie de module"
+module_category_delete = "Supprimer une catégorie de module"
+module_category_get = "Lire une catégorie de module"
+module_category_list = "Lister les catégories de module"
+module_category_restore = "Restaurer une catégorie de module"
+module_category_update = "Modifier une catégorie de module"
+module_create = "Créer un module"
+module_delete = "Supprimer un module"
+module_get = "Lire un module"
+module_list = "Lister les modules du catalogue"
+module_restore = "Restaurer un module"
+module_update = "Modifier un module"
+opportunite_etape_create = "Créer une étape d'opportunité"
+opportunite_etape_delete = "Supprimer une étape d'opportunité"
+opportunite_etape_get = "Lire une étape d'opportunité"
+opportunite_etape_list = "Lister les étapes d'opportunité"
+opportunite_etape_restore = "Restaurer une étape d'opportunité"
+opportunite_etape_update = "Modifier une étape d'opportunité"
+participant_create = "Créer un participant"
+participant_delete = "Supprimer un participant"
+participant_get = "Lire un participant"
+participant_list = "Lister les participants"
+participant_restore = "Restaurer un participant"
+participant_tache_list = "Lister les tâches en attente d'un participant"
+participant_update = "Modifier un participant"
+prochaine_session_list = "Lister les prochaines sessions du catalogue public"
+produit_type_create = "Créer un type de produit"
+produit_type_delete = "Supprimer un type de produit"
+produit_type_get = "Lire un type de produit"
+produit_type_list = "Lister les types de produit"
+produit_type_restore = "Restaurer un type de produit"
+produit_type_update = "Modifier un type de produit"
+salle_de_formation_create = "Créer une salle de formation"
+salle_de_formation_delete = "Supprimer une salle de formation"
+salle_de_formation_get = "Lire une salle de formation"
+salle_de_formation_list = "Lister les salles de formation"
+salle_de_formation_restore = "Restaurer une salle de formation"
+salle_de_formation_update = "Modifier une salle de formation"
+session_permanente_create = "Créer une session permanente"
+session_permanente_delete = "Supprimer une session permanente"
+session_permanente_get = "Lire une session permanente"
+session_permanente_list = "Lister les sessions permanentes"
+session_permanente_restore = "Restaurer une session permanente"
+session_permanente_update = "Modifier une session permanente"
+source_create = "Créer une source d'opportunité"
+source_delete = "Supprimer une source d'opportunité"
+source_get = "Lire une source d'opportunité"
+source_list = "Lister les sources d'opportunité"
+source_update = "Modifier une source d'opportunité"
+tache_list = "Lister les tâches en attente des participants"
+
+[labels_en]
+action_commerciale_get = "Get a sales activity"
+action_commerciale_list = "List sales activities"
+action_de_formation_create = "Create a training action"
+action_de_formation_delete = "Delete a training action"
+action_de_formation_get = "Get a training action"
+action_de_formation_list = "List training actions"
+action_de_formation_restore = "Restore a training action"
+action_de_formation_update = "Update a training action"
+adf_etape_create = "Create a training action stage"
+adf_etape_delete = "Delete a training action stage"
+adf_etape_get = "Get a training action stage"
+adf_etape_list = "List training action stages"
+adf_etape_update = "Update a training action stage"
+administrateur_create = "Create an administrator"
+administrateur_delete = "Delete an administrator"
+administrateur_get = "Get an administrator"
+administrateur_list = "List administrators"
+administrateur_restore = "Restore an administrator"
+administrateur_update = "Update an administrator"
+budget_create = "Create a budget"
+budget_delete = "Delete a budget"
+budget_get = "Get a budget"
+budget_list = "List budgets"
+budget_update = "Update a budget"
+centre_de_formation_get = "Get a training center"
+centre_de_formation_list = "List training centers"
+entreprise_get = "Get a company"
+entreprise_list = "List companies"
+facture_get = "Get an invoice"
+facture_list = "List invoices"
+financeur_get = "Get a funder"
+financeur_list = "List funders"
+financeur_update = "Update a funder"
+module_category_create = "Create a course category"
+module_category_delete = "Delete a course category"
+module_category_get = "Get a course category"
+module_category_list = "List course categories"
+module_category_restore = "Restore a course category"
+module_category_update = "Update a course category"
+module_create = "Create a course"
+module_delete = "Delete a course"
+module_get = "Get a course"
+module_list = "List the courses of the catalog"
+module_restore = "Restore a course"
+module_update = "Update a course"
+opportunite_etape_create = "Create a deal stage"
+opportunite_etape_delete = "Delete a deal stage"
+opportunite_etape_get = "Get a deal stage"
+opportunite_etape_list = "List deal stages"
+opportunite_etape_restore = "Restore a deal stage"
+opportunite_etape_update = "Update a deal stage"
+participant_create = "Create a participant"
+participant_delete = "Delete a participant"
+participant_get = "Get a participant"
+participant_list = "List participants"
+participant_restore = "Restore a participant"
+participant_tache_list = "List the pending tasks of a participant"
+participant_update = "Update a participant"
+prochaine_session_list = "List the upcoming sessions of the public catalog"
+produit_type_create = "Create a product type"
+produit_type_delete = "Delete a product type"
+produit_type_get = "Get a product type"
+produit_type_list = "List product types"
+produit_type_restore = "Restore a product type"
+produit_type_update = "Update a product type"
+salle_de_formation_create = "Create a training room"
+salle_de_formation_delete = "Delete a training room"
+salle_de_formation_get = "Get a training room"
+salle_de_formation_list = "List training rooms"
+salle_de_formation_restore = "Restore a training room"
+salle_de_formation_update = "Update a training room"
+session_permanente_create = "Create a permanent session"
+session_permanente_delete = "Delete a permanent session"
+session_permanente_get = "Get a permanent session"
+session_permanente_list = "List permanent sessions"
+session_permanente_restore = "Restore a permanent session"
+session_permanente_update = "Update a permanent session"
+source_create = "Create a deal source"
+source_delete = "Delete a deal source"
+source_get = "Get a deal source"
+source_list = "List deal sources"
+source_update = "Update a deal source"
+tache_list = "List the pending tasks of participants"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/actions-de-formation/{id}" = "action_de_formation_delete"
+"DELETE /v2/adf-etapes/{id}" = "adf_etape_delete"
+"DELETE /v2/administrateurs/{id}" = "administrateur_delete"
+"DELETE /v2/budgets/{id}" = "budget_delete"
+"DELETE /v2/module-categories/{id}" = "module_category_delete"
+"DELETE /v2/modules/{id}" = "module_delete"
+"DELETE /v2/opportunite-etapes/{id}" = "opportunite_etape_delete"
+"DELETE /v2/participants/{id}" = "participant_delete"
+"DELETE /v2/produit-types/{id}" = "produit_type_delete"
+"DELETE /v2/salles-de-formation/{id}" = "salle_de_formation_delete"
+"DELETE /v2/sessions-permanentes/{id}" = "session_permanente_delete"
+"DELETE /v2/sources/{id}" = "source_delete"
+"GET /v2/actions-commerciales" = "action_commerciale_list"
+"GET /v2/actions-commerciales/{id}" = "action_commerciale_get"
+"GET /v2/actions-de-formation" = "action_de_formation_list"
+"GET /v2/actions-de-formation/{id}" = "action_de_formation_get"
+"GET /v2/adf-etapes" = "adf_etape_list"
+"GET /v2/adf-etapes/{id}" = "adf_etape_get"
+"GET /v2/administrateurs" = "administrateur_list"
+"GET /v2/administrateurs/{id}" = "administrateur_get"
+"GET /v2/budgets" = "budget_list"
+"GET /v2/budgets/{id}" = "budget_get"
+"GET /v2/catalogue-prochaines-sessions" = "prochaine_session_list"
+"GET /v2/centres-de-formation" = "centre_de_formation_list"
+"GET /v2/centres-de-formation/{id}" = "centre_de_formation_get"
+"GET /v2/entreprises" = "entreprise_list"
+"GET /v2/entreprises/{id}" = "entreprise_get"
+"GET /v2/factures" = "facture_list"
+"GET /v2/factures/{id}" = "facture_get"
+"GET /v2/financeurs" = "financeur_list"
+"GET /v2/financeurs/{id}" = "financeur_get"
+"GET /v2/module-categories" = "module_category_list"
+"GET /v2/module-categories/{id}" = "module_category_get"
+"GET /v2/modules" = "module_list"
+"GET /v2/modules/{id}" = "module_get"
+"GET /v2/opportunite-etapes" = "opportunite_etape_list"
+"GET /v2/opportunite-etapes/{id}" = "opportunite_etape_get"
+"GET /v2/participants" = "participant_list"
+"GET /v2/participants/{id}" = "participant_get"
+"GET /v2/participants/{id}/taches" = "participant_tache_list"
+"GET /v2/produit-types" = "produit_type_list"
+"GET /v2/produit-types/{id}" = "produit_type_get"
+"GET /v2/salles-de-formation" = "salle_de_formation_list"
+"GET /v2/salles-de-formation/{id}" = "salle_de_formation_get"
+"GET /v2/sessions-permanentes" = "session_permanente_list"
+"GET /v2/sessions-permanentes/{id}" = "session_permanente_get"
+"GET /v2/sources" = "source_list"
+"GET /v2/sources/{id}" = "source_get"
+"GET /v2/taches" = "tache_list"
+"PATCH /v2/actions-de-formation/{id}" = "action_de_formation_update"
+"PATCH /v2/adf-etapes/{id}" = "adf_etape_update"
+"PATCH /v2/administrateurs/{id}" = "administrateur_update"
+"PATCH /v2/budgets/{id}" = "budget_update"
+"PATCH /v2/financeurs/{id}" = "financeur_update"
+"PATCH /v2/module-categories/{id}" = "module_category_update"
+"PATCH /v2/modules/{id}" = "module_update"
+"PATCH /v2/opportunite-etapes/{id}" = "opportunite_etape_update"
+"PATCH /v2/participants/{id}" = "participant_update"
+"PATCH /v2/produit-types/{id}" = "produit_type_update"
+"PATCH /v2/salles-de-formation/{id}" = "salle_de_formation_update"
+"PATCH /v2/sessions-permanentes/{id}" = "session_permanente_update"
+"PATCH /v2/sources/{id}" = "source_update"
+"POST /v2/actions-de-formation" = "action_de_formation_create"
+"POST /v2/actions-de-formation/{id}/restore" = "action_de_formation_restore"
+"POST /v2/adf-etapes" = "adf_etape_create"
+"POST /v2/administrateurs" = "administrateur_create"
+"POST /v2/administrateurs/{id}/restore" = "administrateur_restore"
+"POST /v2/budgets" = "budget_create"
+"POST /v2/module-categories" = "module_category_create"
+"POST /v2/module-categories/{id}/restore" = "module_category_restore"
+"POST /v2/modules" = "module_create"
+"POST /v2/modules/{id}/restore" = "module_restore"
+"POST /v2/opportunite-etapes" = "opportunite_etape_create"
+"POST /v2/opportunite-etapes/{id}/restore" = "opportunite_etape_restore"
+"POST /v2/participants" = "participant_create"
+"POST /v2/participants/{id}/restore" = "participant_restore"
+"POST /v2/produit-types" = "produit_type_create"
+"POST /v2/produit-types/{id}/restore" = "produit_type_restore"
+"POST /v2/salles-de-formation" = "salle_de_formation_create"
+"POST /v2/salles-de-formation/{id}/restore" = "salle_de_formation_restore"
+"POST /v2/sessions-permanentes" = "session_permanente_create"
+"POST /v2/sessions-permanentes/{id}/restore" = "session_permanente_restore"
+"POST /v2/sources" = "source_create"

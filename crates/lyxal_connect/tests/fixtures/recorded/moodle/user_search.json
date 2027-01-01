@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "field": "lastname",
+    "value": "Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_user_get_users",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "criteria[0][key]": "lastname",
+      "criteria[0][value]": "Exemple",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 7,
+          "username": "apprenant.exemple",
+          "firstname": "Camille",
+          "lastname": "Exemple",
+          "email": "apprenant@exemple.test"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "id": 7,
+        "username": "apprenant.exemple",
+        "firstname": "Camille",
+        "lastname": "Exemple",
+        "email": "apprenant@exemple.test"
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "message_thread_ids": [
+      "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+      "8d02142f-31cf-4115-90bf-ae5200c7a1ba"
+    ],
+    "created_utc": {
+      "StartUtc": "2022-03-03T00:00:00Z",
+      "EndUtc": "2022-03-14T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/messages/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "MessageThreadIds": [
+        "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+        "8d02142f-31cf-4115-90bf-ae5200c7a1ba"
+      ],
+      "CreatedUtc": {
+        "StartUtc": "2022-03-03T00:00:00Z",
+        "EndUtc": "2022-03-14T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Messages": [
+        {
+          "Id": "4bfe4675-98a9-4428-9ea9-ae5300dbaa93",
+          "MessageThreadId": "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+          "Text": "Text of the message",
+          "Sender": {
+            "Discriminator": "Application",
+            "Value": null
+          },
+          "CreatedUtc": "2022-03-09T13:19:46Z"
+        }
+      ],
+      "Cursor": "7f9325f6-ef44-4911-89a8-ae51010a5aa4"
+    }
+  },
+  "output": {
+    "Messages": [
+      {
+        "Id": "4bfe4675-98a9-4428-9ea9-ae5300dbaa93",
+        "MessageThreadId": "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+        "Text": "Text of the message",
+        "Sender": {
+          "Discriminator": "Application",
+          "Value": null
+        },
+        "CreatedUtc": "2022-03-09T13:19:46Z"
+      }
+    ],
+    "Cursor": "7f9325f6-ef44-4911-89a8-ae51010a5aa4"
+  }
+}

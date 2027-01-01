@@ -1,0 +1,114 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "sku": "UGG-BB-PUR-06",
+    "name": "Burger",
+    "accounting_group_id": 44874545485,
+    "offset": 10,
+    "amount": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/items/v1/items",
+    "query": {
+      "businessLocationId": "45454565682155",
+      "sku": "UGG-BB-PUR-06",
+      "name": "Burger",
+      "accountingGroupId": "44874545485",
+      "offset": "10",
+      "amount": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 3012455645,
+        "name": "Burger",
+        "docketName": "The Burger",
+        "sku": "UGG-BB-PUR-06",
+        "active": true,
+        "barcode": "00000001",
+        "barcodes": [
+          "10011101100"
+        ],
+        "accountingGroup": {
+          "id": 40570261078058,
+          "name": "Alcoholic beverages"
+        },
+        "statisticGroups": [
+          {
+            "category": "default",
+            "value": "Food"
+          }
+        ],
+        "costPrice": 5.0,
+        "prices": [
+          {
+            "amount": 10.0,
+            "name": "Tuesday Special"
+          }
+        ],
+        "sharingType": "GLOBAL",
+        "priceMode": "PERCENT",
+        "inventorySource": "PURCHASED",
+        "disabled": false,
+        "contentDimension": "VOLUME",
+        "contentUom": "kg",
+        "contentValue": 1,
+        "itemType": "ITEM"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 3012455645,
+      "name": "Burger",
+      "docketName": "The Burger",
+      "sku": "UGG-BB-PUR-06",
+      "active": true,
+      "barcode": "00000001",
+      "barcodes": [
+        "10011101100"
+      ],
+      "accountingGroup": {
+        "id": 40570261078058,
+        "name": "Alcoholic beverages"
+      },
+      "statisticGroups": [
+        {
+          "category": "default",
+          "value": "Food"
+        }
+      ],
+      "costPrice": 5.0,
+      "prices": [
+        {
+          "amount": 10.0,
+          "name": "Tuesday Special"
+        }
+      ],
+      "sharingType": "GLOBAL",
+      "priceMode": "PERCENT",
+      "inventorySource": "PURCHASED",
+      "disabled": false,
+      "contentDimension": "VOLUME",
+      "contentUom": "kg",
+      "contentValue": 1,
+      "itemType": "ITEM"
+    }
+  ],
+  "next": {
+    "offset": 11
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sales:write",
+    "fulfillments:write"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "id": "exemple",
+    "line_items": [
+      {
+        "quantity": 1,
+        "sale_line_item_id": "f3a8d2c1-9b7e-4f56-8a12-3e4d5c6b7a89"
+      }
+    ],
+    "version": 5
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/fulfillments/exemple/fulfill",
+    "query": {},
+    "body_json": {
+      "line_items": [
+        {
+          "quantity": 1,
+          "sale_line_item_id": "f3a8d2c1-9b7e-4f56-8a12-3e4d5c6b7a89"
+        }
+      ],
+      "version": 5
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "7428951063847291856",
+        "version": 3
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "7428951063847291856",
+      "version": 3
+    }
+  }
+}

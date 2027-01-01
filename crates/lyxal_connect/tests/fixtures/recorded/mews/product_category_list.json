@@ -1,0 +1,178 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "product_category_ids": [
+      "5228623e-b2cf-4f9f-8bd6-71cbe3ec5e6f",
+      "63bc87d3-edf5-4d06-a601-6052a2ad709d"
+    ],
+    "service_ids": [
+      "9b3a6c54-63aa-4383-b50e-b0030078184b",
+      "c0f71466-6c0b-4993-88ac-1794f6b7e958"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-05-05T00:00:00Z",
+      "EndUtc": "2023-05-10T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/productCategories/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ProductCategoryIds": [
+        "5228623e-b2cf-4f9f-8bd6-71cbe3ec5e6f",
+        "63bc87d3-edf5-4d06-a601-6052a2ad709d"
+      ],
+      "ServiceIds": [
+        "9b3a6c54-63aa-4383-b50e-b0030078184b",
+        "c0f71466-6c0b-4993-88ac-1794f6b7e958"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-05-05T00:00:00Z",
+        "EndUtc": "2023-05-10T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ProductCategories": [
+        {
+          "Id": "5c0804f9-d03a-4b13-a57d-b00300781a41",
+          "ServiceId": "9b3a6c54-63aa-4383-b50e-b0030078184b",
+          "Names": {
+            "en-US": "Alcohol 1"
+          },
+          "ShortNames": {
+            "en-US": "Alcohol 1"
+          },
+          "Descriptions": {},
+          "ParentProductCategory": [
+            {
+              "Id": "0b82f6d8-e5eb-4711-9069-40db2b8d968f"
+            },
+            {
+              "Names": {
+                "en-US": "Alcoholic beverages"
+              }
+            }
+          ],
+          "CreatedUtc": "2023-06-09T13:32:32Z",
+          "UpdatedUtc": "2023-06-09T13:32:32Z",
+          "Ordering": 1
+        },
+        {
+          "Id": "f0709b02-f1a4-46b2-9c1e-744b5ecd6980",
+          "ServiceId": "9b3a6c54-63aa-4383-b50e-b0030078184b",
+          "Names": {
+            "en-US": "Lemonade 1"
+          },
+          "ShortNames": {
+            "en-US": "Lemonade 1"
+          },
+          "Descriptions": {},
+          "ParentProductCategory": [
+            {
+              "Id": "aa4f3930-3f9d-4df7-9c6b-5aba5b2f6f7e"
+            },
+            {
+              "Names": {
+                "en-US": "Lemonades"
+              }
+            }
+          ],
+          "CreatedUtc": "2023-06-09T13:32:32Z",
+          "UpdatedUtc": "2023-06-09T13:32:32Z",
+          "Ordering": 1
+        }
+      ],
+      "Cursor": "f0709b02-f1a4-46b2-9c1e-744b5ecd6980"
+    }
+  },
+  "output": {
+    "ProductCategories": [
+      {
+        "Id": "5c0804f9-d03a-4b13-a57d-b00300781a41",
+        "ServiceId": "9b3a6c54-63aa-4383-b50e-b0030078184b",
+        "Names": {
+          "en-US": "Alcohol 1"
+        },
+        "ShortNames": {
+          "en-US": "Alcohol 1"
+        },
+        "Descriptions": {},
+        "ParentProductCategory": [
+          {
+            "Id": "0b82f6d8-e5eb-4711-9069-40db2b8d968f"
+          },
+          {
+            "Names": {
+              "en-US": "Alcoholic beverages"
+            }
+          }
+        ],
+        "CreatedUtc": "2023-06-09T13:32:32Z",
+        "UpdatedUtc": "2023-06-09T13:32:32Z",
+        "Ordering": 1
+      },
+      {
+        "Id": "f0709b02-f1a4-46b2-9c1e-744b5ecd6980",
+        "ServiceId": "9b3a6c54-63aa-4383-b50e-b0030078184b",
+        "Names": {
+          "en-US": "Lemonade 1"
+        },
+        "ShortNames": {
+          "en-US": "Lemonade 1"
+        },
+        "Descriptions": {},
+        "ParentProductCategory": [
+          {
+            "Id": "aa4f3930-3f9d-4df7-9c6b-5aba5b2f6f7e"
+          },
+          {
+            "Names": {
+              "en-US": "Lemonades"
+            }
+          }
+        ],
+        "CreatedUtc": "2023-06-09T13:32:32Z",
+        "UpdatedUtc": "2023-06-09T13:32:32Z",
+        "Ordering": 1
+      }
+    ],
+    "Cursor": "f0709b02-f1a4-46b2-9c1e-744b5ecd6980"
+  }
+}

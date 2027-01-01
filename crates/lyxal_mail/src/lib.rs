@@ -46,6 +46,7 @@
 pub const MODULE_ID: &str = "lyxal_mail";
 
 pub mod auth;
+pub mod changes;
 pub mod content;
 pub mod delivery;
 pub mod dkim;
@@ -91,7 +92,7 @@ pub use report::{
     ReportOutcome, ReportPoster, ReportSendReport, ReportSender, ReportTarget,
 };
 pub use search::{SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms};
-pub use sieve::{RejectOutcome, SieveEngine, SieveMetrics, SieveSettings, SkipReason};
+pub use sieve::{AbsenceSkip, RejectOutcome, SieveEngine, SieveMetrics, SieveSettings, SkipReason};
 pub use spam::{
     RetrainReport, SpamEngine, SpamEvidence, SpamLearning, SpamMetrics, SpamServices, SpamSettings,
     SpamTrainWorker, SpamTrainer, TrainReport,

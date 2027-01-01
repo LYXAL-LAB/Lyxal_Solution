@@ -1,0 +1,44 @@
+# Cibles de fuzzing de lyxal_jmap (cargo-fuzz), syntaxe seule : jmap_request, jmap_reference et
+# jmap_patch (sous-lot 12b, dictionnaire jmap.dict) ; longuement au lot 21 :
+#   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_jmap)
+# Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
+# le compilent.
+[package]
+name = "lyxal_jmap-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+lyxal_jmap = { path = ".." }
+serde_json = "1.0"
+
+[[bin]]
+name = "jmap_request"
+path = "fuzz_targets/jmap_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_reference"
+path = "fuzz_targets/jmap_reference.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_patch"
+path = "fuzz_targets/jmap_patch.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]
+resolver = "2"

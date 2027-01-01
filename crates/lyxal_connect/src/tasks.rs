@@ -8,10 +8,10 @@
 //!   avant leur échéance, et rotations basculées à issue inconnue confirmées ([`WebhookRenewHandler`]) ;
 //! * `connect.poll` (handler, chaque minute, et tout de suite pour un abonnement neuf) :
 //!   passes des abonnements d'interrogation ([`crate::polling::PollHandler`]) ;
-//! * `connect.catalog_install` (handler, chaque nuit à 03:17 UTC, et une fois après
-//!   l'enregistrement d'une release qui change un paquet installé) : connecteurs installés dont
-//!   un paquet plus récent est enregistré, réinstallés un à un ([`CatalogInstallHandler`],
-//!   décision L36) ;
+//! * `connect.catalog_install` (handler, lancée par l'annonce d'une release, par un nœud qui
+//!   démarre pendant l'enregistrement, et chaque nuit à 03:17 UTC) : paquets annoncés par la
+//!   release enregistrés un à un, puis connecteurs installés dont un paquet plus récent est
+//!   enregistré, réinstallés un à un ([`CatalogInstallHandler`], décision L36, plan §17.52) ;
 //! * `connect.purge` (handler, toutes les heures) : anciens abonnements recréés par une rotation
 //!   supprimés au mieux chez le fournisseur à la fin du chevauchement (décision du CTO du
 //!   2026-12-02, [`Webhooks::remove_previous_subscriptions`]), reprises des suppressions chez le
@@ -36,6 +36,7 @@ use std::time::Duration;
 use surrealdb::types::{Object, SurrealValue};
 
 use crate::connections::Connections;
+use crate::error::CATALOG_REGISTERING;
 use crate::installer::DefinitionInstaller;
 use crate::models::{PurgeParams, RefreshDueParams, RenewDueParams};
 use crate::store::ConnectStore;
@@ -54,9 +55,9 @@ pub const PURGE_SCHEDULE: &str = "connect-purge";
 pub const WEBHOOK_RENEW_TASK: &str = "connect.webhook_renew";
 /// Planification du renouvellement des abonnements des webhooks (toutes les heures).
 pub const WEBHOOK_RENEW_SCHEDULE: &str = "connect-webhook-renew";
-/// Tâche de la réinstallation des paquets installés dont l'empreinte a changé.
+/// Tâche de l'enregistrement du catalogue et de la réinstallation des paquets changés.
 pub const CATALOG_INSTALL_TASK: &str = "connect.catalog_install";
-/// Planification de la réinstallation (chaque nuit, heures creuses).
+/// Planification de cette tâche (chaque nuit, heures creuses).
 pub const CATALOG_INSTALL_SCHEDULE: &str = "connect-catalog-install";
 
 /// Abonnements renouvelés par exécution.
@@ -363,6 +364,7 @@ impl TaskHandler for PurgeHandler {
             ("inbox", purged.inbox),
             ("usage", purged.usage),
             ("usage_batches", purged.usage_batches),
+            ("poll_seen", purged.poll_seen),
             ("secrets_destroyed", purged.secrets_destroyed),
             ("secrets_held", purged.secrets_held),
             ("secrets_failed", purged.secrets_failed),
@@ -375,18 +377,21 @@ impl TaskHandler for PurgeHandler {
     }
 }
 
-/// Lance une fois la tâche `connect.catalog_install` (après l'enregistrement d'une release qui
-/// change un paquet installé) ; une exécution déjà en attente suffit (clé d'unicité).
+/// Lance une fois la tâche `connect.catalog_install` (nœud qui démarre et trouve des paquets en
+/// attente ; l'annonce de la release la lance elle-même, `fn::connect_catalog_announce`) ; une exécution déjà en attente suffit (clé d'unicité).
 pub async fn enqueue_catalog_install(client: &SchedulerClient) -> SchedulerResult<()> {
     let mut params = RunEnqueueParams::new(CATALOG_INSTALL_TASK);
     params.unique_key = Some(CATALOG_INSTALL_TASK.to_string());
     client.enqueue(params).await.map(|_| ())
 }
 
-/// Handler de `connect.catalog_install` : connecteurs installés dont un paquet plus récent
+/// Handler de `connect.catalog_install` : paquets annoncés par la release et en attente
+/// enregistrés un à un ([`crate::PackageRegistry::register_pending`]), puis connecteurs installés dont un paquet plus récent
 /// d'une autre empreinte est enregistré, réinstallés un à un par
 /// [`DefinitionInstaller::reinstall_stale`] (session système de l'hôte). Un paquet refusé est
-/// journalisé par l'installation et compté ; les suivants sont installés.
+/// journalisé par l'installation et compté ; les suivants sont installés. S'il reste des paquets
+/// en attente (arrêt du nœud, ou annonce d'une release que ce binaire ne porte pas), la tentative
+/// échoue en `CONNECT_CATALOG_REGISTERING`, reprise par un nœud.
 pub struct CatalogInstallHandler {
     installer: DefinitionInstaller,
 }
@@ -398,23 +403,48 @@ impl CatalogInstallHandler {
     }
 }
 
+/// Tentative à reprendre : des paquets annoncés attendent encore.
+fn still_pending(message: String) -> TaskFailure {
+    TaskFailure {
+        code: CATALOG_REGISTERING.to_string(),
+        message,
+        retryable: true,
+    }
+}
+
 #[async_trait]
 impl TaskHandler for CatalogInstallHandler {
     fn task(&self) -> &str {
         CATALOG_INSTALL_TASK
     }
 
-    async fn run(&self, _ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+    async fn run(&self, ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let catalog = self
+            .installer
+            .registry()
+            .register_pending(&ctx.cancellation)
+            .await
+            .map_err(task_failure)?;
+        if catalog.left > 0 {
+            return Err(still_pending(format!(
+                "arrêt demandé, {} paquet(s) à enregistrer",
+                catalog.left
+            )));
+        }
         let counts = self
             .installer
             .reinstall_stale()
             .await
-            .map_err(|error| TaskFailure {
-                code: error.code(),
-                message: error.to_string(),
-                retryable: error.is_retryable(),
-            })?;
+            .map_err(task_failure)?;
+        if catalog.foreign > 0 {
+            return Err(still_pending(format!(
+                "{} paquet(s) d'une autre release, laissé(s) à un nœud qui les porte",
+                catalog.foreign
+            )));
+        }
         let mut object = Object::new();
+        object.insert("registered", number(u64::from(catalog.registered)));
+        object.insert("refused", number(u64::from(catalog.refused)));
         object.insert("installed", number(u64::from(counts.installed)));
         object.insert("failed", number(u64::from(counts.failed)));
         Ok(TaskOutput::with_result(SchedulerValue::Object(object)))

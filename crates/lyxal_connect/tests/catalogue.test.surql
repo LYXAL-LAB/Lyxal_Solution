@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Catalogue publié et installation : enregistrement des paquets (release, rejeu, paquet plus
+-- Annonce de la release (en attente, soldée, refusée, rejouée), catalogue publié et installation : enregistrement des paquets (release, rejeu, paquet plus
 -- récent gardé, même numéro et autre empreinte), lecture du catalogue publié, recherche par
 -- opération ; ouverture d'une installation (release, publication à droit propre et assurance
 -- récente) ; opérations enregistrées une à une (déclaration contrôlée par lyxal_core), en-tête
@@ -27,7 +27,7 @@
     UPDATE auth_session:perime SET authenticated_at = time::now() - 2h;
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
     CREATE passe:schemes CONTENT {
-        auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"],
+        auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "body_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "body_key", "aws_sigv4"],
         verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"],
         handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"],
         encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"],
@@ -54,6 +54,73 @@ RETURN fn::connect_definition_plan("test_echo", "0.1.0", string::repeat("a", 64)
     AND fn::connect_definition_missing("test_echo", 0, "fr").error.code = "CONNECT_DEFINITION_NOT_FOUND"
     AND fn::connect_package_get({ connector: "test_echo" }).error.code = "CONNECT_PACKAGE_NOT_FOUND";
 
+-- test: aucune release annoncée : ni avancement, ni refus noté
+RETURN fn::connect_catalog_progress() IS NONE
+    AND fn::connect_catalog_status({}).data == { progress: NONE, reduced: false, announced_at: NONE, pending: [], refused: [] }
+    AND fn::connect_health({}).data.catalog IS NONE
+    AND fn::connect_catalog_refuse({ connector: "test_echo", digest: string::repeat("a", 64), code: "CONNECT_PACKAGE_INVALID" }).data == { connector: "test_echo", noted: false };
+
+-- test: annonce de la release : paquets en attente, tâche lancée une seule fois, rejouable
+{
+    LET $packages = [{ connector: "test_echo", digest: string::repeat("a", 64) }, { connector: "test_autre", digest: string::repeat("b", 64) }];
+    LET $first = fn::connect_catalog_announce({ packages: $packages, reduced: true });
+    LET $again = fn::connect_catalog_announce({ packages: $packages, reduced: true });
+    LET $status = fn::connect_catalog_status({}).data;
+    RETURN $first.data == { state: "registering", registered: 0, refused: 0, total: 2 } AND $again.data == $first.data
+        AND $status.reduced AND $status.refused == [] AND $status.pending == [$packages[1], $packages[0]]
+        AND $status.progress == $first.data
+        AND count(SELECT id FROM scheduler_run WHERE task = scheduler_task:⟨connect.catalog_install⟩) = 1;
+};
+
+-- test: annonce refusée par lyxal_core : empreinte, identifiant, doublon
+{
+    LET $code = |$packages: any| fn::connect_catalog_announce({ packages: $packages }).error.code;
+    RETURN $code([{ connector: "test_echo", digest: "abc" }]) = "CONNECT_INVALID_PARAMETERS"
+        AND $code([{ connector: "Test Echo", digest: string::repeat("a", 64) }]) = "CONNECT_INVALID_PARAMETERS"
+        AND $code([{ connector: "test_echo", digest: string::repeat("a", 64) }, { connector: "test_echo", digest: string::repeat("b", 64) }]) = "CONNECT_INVALID_PARAMETERS"
+        AND $code([{ connector: "test_echo" }]) = "CONNECT_INVALID_PARAMETERS"
+        AND $code("test_echo") = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_catalog_progress().total = 2;
+};
+
+-- test: paquet annoncé pas encore enregistré : « en cours », jamais « introuvable »
+{
+    LET $missing = fn::connect_definition_missing("test_echo", NONE, "fr");
+    RETURN $missing.error.code = "CONNECT_CATALOG_REGISTERING" AND $missing.error.retryable
+        AND fn::connect_package_get({ connector: "test_echo" }).error.code = "CONNECT_CATALOG_REGISTERING"
+        AND fn::connect_package_get({ connector: "inconnu" }).error.code = "CONNECT_PACKAGE_NOT_FOUND";
+};
+
+-- test: annonce et refus réservés à la session système ; état lu par la plateforme
+-- en tant que: plateforme
+RETURN fn::connect_catalog_announce({ packages: [] }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_catalog_refuse({ connector: "test_echo", digest: string::repeat("a", 64), code: "X" }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_catalog_status({}).data.progress.total = 2;
+
+-- test: état du catalogue refusé à un membre ; avancement montré avec la liste et la recherche ; aucune écriture
+-- en tant que: membre
+RETURN fn::connect_catalog_status({}).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_package_list({ tenant: "auth_organization:alpha" }).data.catalog == { state: "registering", registered: 0, refused: 0, total: 2 }
+    AND fn::connect_operation_search({ tenant: "auth_organization:alpha", query: "message" }).data.catalog.state = "registering"
+    AND (UPDATE connect_catalog SET total = 0) == [] AND (UPDATE connect_catalog_entry SET state = "registered") == [];
+
+-- test: état du catalogue caché à une personne sans droit
+-- en tant que: exterieur
+RETURN (SELECT * FROM connect_catalog) == [] AND (SELECT * FROM connect_catalog_entry) == [];
+
+-- test: paquet refusé : noté une fois, au journal, sorti de l'attente ; autre liasse sans effet
+{
+    LET $other = fn::connect_catalog_refuse({ connector: "test_autre", digest: string::repeat("c", 64), code: "CONNECT_PACKAGE_INVALID" });
+    LET $noted = fn::connect_catalog_refuse({ connector: "test_autre", digest: string::repeat("b", 64), code: "CONNECT_PACKAGE_INVALID" });
+    LET $again = fn::connect_catalog_refuse({ connector: "test_autre", digest: string::repeat("b", 64), code: "CONNECT_PACKAGE_INVALID" });
+    LET $status = fn::connect_catalog_status({}).data;
+    RETURN !$other.data.noted AND $noted.data.noted AND !$again.data.noted
+        AND $status.refused == [{ connector: "test_autre", code: "CONNECT_PACKAGE_INVALID" }] AND $status.pending.connector == ["test_echo"]
+        AND $status.progress == { state: "registering", registered: 0, refused: 1, total: 2 }
+        AND fn::connect_package_get({ connector: "test_autre" }).error.code = "CONNECT_PACKAGE_NOT_FOUND"
+        AND count(SELECT id FROM connect_audit WHERE event.action = "package.refuse") = 1;
+};
+
 -- test: enregistrement d'un paquet réservé à la session système
 -- en tant que: plateforme
 RETURN fn::connect_package_register({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), header: {}, operations: [], bundle: "x", origin: "release" }).error.code == "CONNECT_PERMISSION_DENIED";
@@ -61,15 +128,58 @@ RETURN fn::connect_package_register({ connector: "test_echo", version: "0.1.0", 
 -- test: paquet enregistré à la release : opérations cherchables, rien d'installé, journal
 {
     LET $pkg = (SELECT * OMIT id FROM ONLY passe:pkg);
-    LET $registered = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse-0.1.0", origin: "release" });
+    LET $register = |$digest: string| fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse-0.1.0", origin: "release", digest: $digest });
+    -- Liasse d'une autre release que celle annoncée : rien n'est écrit
+    LET $foreign = $register(string::repeat("c", 64));
+    LET $unwritten = (SELECT * FROM ONLY connect_package:["test_echo", 0]) IS NONE;
+    LET $registered = $register(string::repeat("a", 64));
     LET $row = (SELECT * FROM ONLY connect_package:["test_echo", 0]);
-    RETURN $registered.ok AND $registered.data.action = "registered" AND $registered.data.major = 0
+    RETURN $foreign.data.action = "not_announced" AND $unwritten
+        AND fn::connect_catalog_status({}).data.pending == []
+        AND fn::connect_catalog_progress() == { state: "failed", registered: 1, refused: 1, total: 2 }
+        AND fn::connect_health({}).data.catalog == { state: "failed", registered: 1, refused: 1, total: 2, reduced: true, overdue: false }
+        AND !fn::connect_package_get({ connector: "test_echo" }).data.pending
+        AND $registered.ok AND $registered.data.action = "registered" AND $registered.data.major = 0
         AND $row.version = "0.1.0" AND $row.bundle = "liasse-0.1.0" AND $row.operations == $pkg.summaries.id
         AND $row.services == [{ id: "echo", labels: { fr: "Écho d'essai", en: "Test echo" }, operations: array::len($pkg.operations) }]
         AND count(SELECT id FROM connect_operation WHERE connector = "test_echo" AND listed = true AND installed_at IS NONE) = array::len($pkg.operations)
         AND fn::connect_definition_current("test_echo", 0) IS NONE
         AND fn::connect_definition_missing("test_echo", NONE, "fr") == fn::error_result("CONNECT_DEFINITION_INSTALL_REQUIRED", "fr", { connector: "test_echo", major: 0 })
         AND count(SELECT id FROM connect_audit WHERE event.action = "package.register") = 1;
+};
+
+-- test: release suivante : liasse inchangée gardée, liasse changée et refus d'hier en attente, paquet retiré gardé au catalogue
+{
+    LET $next = fn::connect_catalog_announce({ packages: [{ connector: "test_echo", digest: string::repeat("a", 64) }, { connector: "test_autre", digest: string::repeat("b", 64) }] });
+    LET $changed = fn::connect_catalog_announce({ packages: [{ connector: "test_echo", digest: string::repeat("d", 64) }] });
+    LET $view = fn::connect_package_get({ connector: "test_echo" }).data;
+    LET $withdrawn = fn::connect_catalog_announce({ packages: [] });
+    RETURN $next.data == { state: "registering", registered: 1, refused: 0, total: 2 }
+        AND $changed.data == { state: "registering", registered: 0, refused: 0, total: 1 }
+        AND $view.version = "0.1.0" AND $view.pending
+        AND $withdrawn.data == { state: "ready", registered: 0, refused: 0, total: 0 }
+        AND fn::connect_package_get({ connector: "test_echo" }).data.version = "0.1.0"
+        AND !fn::connect_catalog_status({}).data.reduced;
+};
+
+-- test: enregistrement en cours depuis plus de 30 minutes : signalé par la sonde
+{
+    fn::connect_catalog_announce({ packages: [{ connector: "test_autre", digest: string::repeat("b", 64) }] });
+    LET $fresh = fn::connect_health({}).data.catalog.overdue;
+    UPDATE connect_catalog:current SET announced_at = time::now() - 31m;
+    LET $late = fn::connect_health({}).data.catalog;
+    fn::connect_catalog_announce({ packages: [] });
+    RETURN !$fresh AND $late.overdue AND $late.state = "registering" AND !fn::connect_health({}).data.catalog.overdue;
+};
+
+-- test: solde d'une annonce : seulement si elle attend
+{
+    fn::connect_catalog_announce({ packages: [{ connector: "test_autre", digest: string::repeat("b", 64) }] });
+    LET $entry = (SELECT * FROM ONLY connect_catalog_entry:test_autre);
+    LET $settled = fn::connect_catalog_settle($entry);
+    LET $again = fn::connect_catalog_settle((SELECT * FROM ONLY connect_catalog_entry:test_autre));
+    fn::connect_catalog_announce({ packages: [] });
+    RETURN $settled AND !$again AND !fn::connect_catalog_settle(NONE);
 };
 
 -- test: rejeu de la release (même paquet) ; même numéro, autre empreinte refusé ; plus ancien : le plus récent gardé
@@ -193,13 +303,13 @@ CREATE connect_publication CONTENT { connector: "test_echo", version: "9.0.0", f
 RETURN fn::connect_definition_publish_begin({ connector: "Echo", version: "1.0", fingerprint: "zz" }).error.code == "CONNECT_INVALID_PARAMETERS"
     AND fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), extra: 1 }).error.code == "CONNECT_INVALID_PARAMETERS";
 
--- test: installation ouverte par la session système : jeton de 60 s
+-- test: installation ouverte par la session système : jeton de 5 minutes
 {
     LET $pkg = (SELECT * OMIT id FROM ONLY passe:pkg);
     LET $begin = fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: $pkg.fingerprint, origin: "release" });
     UPSERT passe:token SET value = $begin.data.token;
     RETURN $begin.ok AND $begin.data.action = "install" AND $begin.data.current IS NONE AND $begin.data.major = 0 AND $begin.data.actor = "system"
-        AND $begin.data.expires_at > time::now() AND $begin.data.expires_at <= time::now() + 60s
+        AND $begin.data.expires_at > time::now() + 4m AND $begin.data.expires_at <= time::now() + 5m
         AND (SELECT VALUE origin FROM ONLY <record> $begin.data.token) = "release";
 };
 
@@ -343,12 +453,13 @@ RETURN fn::connect_definition_publish_begin({ connector: "test_echo", version: "
 RETURN fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.0.9", fingerprint: string::repeat("c", 64) }).error.code == "CONNECT_DEFINITION_VERSION_NOT_NEWER"
     AND fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: (SELECT VALUE fingerprint FROM ONLY passe:pkg) }).error.code == "CONNECT_DEFINITION_VERSION_NOT_NEWER";
 
--- test: publication à chaud ouverte par l'auteur (droit propre, assurance récente)
+-- test: publication à chaud ouverte par l'auteur (droit propre, assurance récente) : jeton de 60 s
 -- en tant que: auteur
 {
     LET $begin = fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.2.0", fingerprint: string::repeat("d", 64) });
     UPSERT passe:token2 SET value = $begin.data.token;
-    RETURN $begin.ok AND $begin.data.action = "install" AND $begin.data.current.version = "0.1.0" AND $begin.data.actor = "auth_identity:auteur";
+    RETURN $begin.ok AND $begin.data.action = "install" AND $begin.data.current.version = "0.1.0" AND $begin.data.actor = "auth_identity:auteur"
+        AND $begin.data.expires_at > time::now() + 30s AND $begin.data.expires_at <= time::now() + 60s;
 };
 
 -- test: paquet 0.2.0 enregistré par la publication : opérations de 0.1.0 (installée) gardées, plus montrées

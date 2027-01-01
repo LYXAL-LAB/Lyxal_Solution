@@ -40,6 +40,10 @@ pub const FORBIDDEN_STATEMENT: &str = "CONNECT_DEFINITION_FORBIDDEN_STATEMENT";
 pub const PACKAGE_INVALID: &str = "CONNECT_PACKAGE_INVALID";
 /// Paquet inconnu (aucun enregistrement pour ce connecteur et cette majeure).
 pub const PACKAGE_NOT_FOUND: &str = "CONNECT_PACKAGE_NOT_FOUND";
+/// Version qui n'est pas plus récente que celle en service.
+pub const VERSION_NOT_NEWER: &str = "CONNECT_DEFINITION_VERSION_NOT_NEWER";
+/// Paquet de la release annoncé, pas encore enregistré au catalogue.
+pub const CATALOG_REGISTERING: &str = "CONNECT_CATALOG_REGISTERING";
 /// Connecteur enregistré mais pas encore installé : l'hôte l'installe.
 pub const INSTALL_REQUIRED: &str = "CONNECT_DEFINITION_INSTALL_REQUIRED";
 /// Données d'un connecteur hors format, ou installation refusée par la base.
@@ -82,6 +86,7 @@ pub const SCOPE_MISSING: &str = "CONNECT_SCOPE_MISSING";
 const RETRYABLE: &[&str] = &[
     REMOTE_UNAVAILABLE,
     REMOTE_RATE_LIMITED,
+    CATALOG_REGISTERING,
     "CONNECT_REFRESH_IN_PROGRESS",
     "CONNECT_REFRESH_FAILED",
     SECRET_UNAVAILABLE,

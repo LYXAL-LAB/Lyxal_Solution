@@ -1,0 +1,284 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "candidate_id": 1,
+    "interview_event": {
+      "duration": "90",
+      "interview_room_bookings": [
+        {
+          "interview_meeting_room_id": 77
+        },
+        {
+          "interview_meeting_room_id": 78
+        }
+      ],
+      "kind": "meeting",
+      "starts_at": "2017-08-25T11:30:32",
+      "timezone": "UTC"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/interview/candidates/1/events",
+    "query": {},
+    "body_json": {
+      "interview_event": {
+        "duration": "90",
+        "interview_room_bookings": [
+          {
+            "interview_meeting_room_id": 77
+          },
+          {
+            "interview_meeting_room_id": 78
+          }
+        ],
+        "kind": "meeting",
+        "starts_at": "2017-08-25T11:30:32",
+        "timezone": "UTC"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "references": [
+        {
+          "id": 4687,
+          "type": "Admin",
+          "email": "personne@exemple.test",
+          "timezone": "Europe/London",
+          "first_name": "John",
+          "last_name": "Doe",
+          "has_avatar": false,
+          "initials": "JD",
+          "photo_normal_url": "tmp/bow/admins/4687/normal_avatar_7ovstkse68g7.png",
+          "photo_thumb_url": "tmp/bow/admins/4687/thumb_avatar_7ovstkse68g7.png",
+          "time_format24": true,
+          "anonymized_at": null
+        },
+        {
+          "id": 897,
+          "name": "John Doe",
+          "type": "Candidate",
+          "title": null,
+          "source": null,
+          "admin_id": null,
+          "emails": [
+            "personne@exemple.test"
+          ],
+          "updated_at": "2026-12-15T09:41:03.104105Z",
+          "referrer": null,
+          "has_avatar": true,
+          "initials": "JD",
+          "photo_thumb_url": null,
+          "created_at": "2026-12-15T09:41:03.104105Z",
+          "ratings": {},
+          "positive_ratings": null,
+          "ratings_count": 0,
+          "is_hired": false,
+          "is_anonymous": false,
+          "is_revealed": false,
+          "salutation": null,
+          "pending_result_request": false,
+          "upcoming_event": false,
+          "adminapp_url": "https://exemple.test/ats/dashboard/overview?candidate=897&company=2588",
+          "phones": [],
+          "example": false,
+          "invalid_emails": [],
+          "tasks_count": 0,
+          "viewed": false,
+          "ever_revealed_for_ids": [],
+          "last_message_at": null
+        }
+      ],
+      "interview_event": {
+        "scheduled": false,
+        "video_url": null,
+        "candidate_email": null,
+        "admin_id": 4687,
+        "offer_id": null,
+        "reschedule_reason": null,
+        "old_timezone": null,
+        "admin_ids": [],
+        "location": null,
+        "notify_config": null,
+        "meeting_capture_enabled": false,
+        "hide_candidates_names": false,
+        "yahoo_calendar_url": "https://calendar.yahoo.com/?st=20170825T113032Z&title=Meeting++-+John+Doe&v=60&desc=Event+link%3A%0Ahttp%3A%2F%2Fcompany2237.recruitee.internal%3A3003%2Fv%2Fevents%2Fpvadc4aksd6l%0A%0A---------------------%0AInformation+for+the+candidate%3A%0AYou%27ve+been+invited+to+Meeting+at+Test+Company.%0AInterviewers%3A+%0A%0A---------------------%0AInformation+for+the+interviewers%3A%0AIf+you%27re+attending+this+meeting+as+an+interviewer%2C+you+can+view+the+candidate%27s+information+in+Recruitee.%0Ahttp%3A%2F%2Fapp.tellent.internal%3A3003%2Fats%2Fcandidates%3Fcandidate%3D897%0A&dur=0130&in_loc=",
+        "interview_meeting_rooms": [
+          {
+            "enabled": true,
+            "id": 77,
+            "name": "room 67"
+          },
+          {
+            "enabled": true,
+            "id": 78,
+            "name": "room 68"
+          }
+        ],
+        "private": false,
+        "created_at": "2026-12-15T09:41:03.110285Z",
+        "custom_name": null,
+        "kind": "meeting",
+        "talent_pool_id": null,
+        "rescheduled_at": null,
+        "organizer_id": null,
+        "timezone": "UTC",
+        "updated_at": "2026-12-15T09:41:03.110285Z",
+        "rescheduled_by": null,
+        "interview_result_requests": [],
+        "starts_at": "2017-08-25T11:30:32.000000Z",
+        "event_candidate_attendees": [
+          {
+            "candidate_id": 897,
+            "response_status": "needs_action"
+          }
+        ],
+        "stage_id": null,
+        "reminders": [],
+        "video_provider": null,
+        "can_send_meeting_capture_again": false,
+        "sync_url": "https://exemple.test/share/interview/events/pvadc4aksd6l/sync",
+        "scheduler": "Admin",
+        "id": 133,
+        "exclude_candidate_from_attendees": false,
+        "event_attendees": [],
+        "duration": 90,
+        "event_url": "https://exemple.test/v/events/pvadc4aksd6l",
+        "rescheduler_id": null,
+        "old_starts_at": null,
+        "candidate_id": 897,
+        "meeting_capture_note_visibility": null,
+        "google_calendar_url": "https://www.google.com/calendar/render?location=&text=Meeting++-+John+Doe&action=TEMPLATE&details=%3Cb%3EEvent+link%3C%2Fb%3E%3A%0Ahttp%3A%2F%2Fcompany2237.recruitee.internal%3A3003%2Fv%2Fevents%2Fpvadc4aksd6l%0A%0A%3Cb%3EInformation+for+the+candidate%3C%2Fb%3E%3A%0AYou%27ve+been+invited+to+Meeting+at+Test+Company.%0AInterviewers%3A+%0A%0A%3Cb%3EInformation+for+the+interviewers%3C%2Fb%3E%3A%0AIf+you%27re+attending+this+meeting+as+an+interviewer%2C+you+can+view+the+candidate%27s+information+in+Recruitee.%0Ahttp%3A%2F%2Fapp.tellent.internal%3A3003%2Fats%2Fcandidates%3Fcandidate%3D897%0A&dates=20170825T113032Z%2F20170825T130032Z",
+        "public_note": null,
+        "interview_deferred_result_requests": [],
+        "rescheduled": false,
+        "note": null,
+        "video": null
+      }
+    }
+  },
+  "output": {
+    "references": [
+      {
+        "id": 4687,
+        "type": "Admin",
+        "email": "personne@exemple.test",
+        "timezone": "Europe/London",
+        "first_name": "John",
+        "last_name": "Doe",
+        "has_avatar": false,
+        "initials": "JD",
+        "time_format24": true,
+        "anonymized_at": null
+      },
+      {
+        "id": 897,
+        "name": "John Doe",
+        "type": "Candidate",
+        "title": null,
+        "source": null,
+        "admin_id": null,
+        "emails": [
+          "personne@exemple.test"
+        ],
+        "updated_at": "2026-12-15T09:41:03.104105Z",
+        "referrer": null,
+        "has_avatar": true,
+        "initials": "JD",
+        "created_at": "2026-12-15T09:41:03.104105Z",
+        "ratings": {},
+        "positive_ratings": null,
+        "ratings_count": 0,
+        "is_hired": false,
+        "is_anonymous": false,
+        "is_revealed": false,
+        "salutation": null,
+        "pending_result_request": false,
+        "upcoming_event": false,
+        "adminapp_url": "https://exemple.test/ats/dashboard/overview?candidate=897&company=2588",
+        "phones": [],
+        "example": false,
+        "invalid_emails": [],
+        "tasks_count": 0,
+        "viewed": false,
+        "ever_revealed_for_ids": [],
+        "last_message_at": null
+      }
+    ],
+    "interview_event": {
+      "scheduled": false,
+      "video_url": null,
+      "candidate_email": null,
+      "admin_id": 4687,
+      "offer_id": null,
+      "reschedule_reason": null,
+      "old_timezone": null,
+      "admin_ids": [],
+      "location": null,
+      "notify_config": null,
+      "meeting_capture_enabled": false,
+      "hide_candidates_names": false,
+      "interview_meeting_rooms": [
+        {
+          "enabled": true,
+          "id": 77,
+          "name": "room 67"
+        },
+        {
+          "enabled": true,
+          "id": 78,
+          "name": "room 68"
+        }
+      ],
+      "private": false,
+      "created_at": "2026-12-15T09:41:03.110285Z",
+      "custom_name": null,
+      "kind": "meeting",
+      "talent_pool_id": null,
+      "rescheduled_at": null,
+      "organizer_id": null,
+      "timezone": "UTC",
+      "updated_at": "2026-12-15T09:41:03.110285Z",
+      "rescheduled_by": null,
+      "interview_result_requests": [],
+      "starts_at": "2017-08-25T11:30:32.000000Z",
+      "event_candidate_attendees": [
+        {
+          "candidate_id": 897,
+          "response_status": "needs_action"
+        }
+      ],
+      "stage_id": null,
+      "reminders": [],
+      "video_provider": null,
+      "can_send_meeting_capture_again": false,
+      "scheduler": "Admin",
+      "id": 133,
+      "exclude_candidate_from_attendees": false,
+      "event_attendees": [],
+      "duration": 90,
+      "rescheduler_id": null,
+      "old_starts_at": null,
+      "candidate_id": 897,
+      "meeting_capture_note_visibility": null,
+      "public_note": null,
+      "interview_deferred_result_requests": [],
+      "rescheduled": false,
+      "note": null,
+      "video": null
+    }
+  }
+}

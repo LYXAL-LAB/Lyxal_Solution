@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "employee_id": "exemple",
+    "clock_in_time": "2026-02-08T09:01:00",
+    "entry_type": "work",
+    "project_id": 1682,
+    "task_id": 5,
+    "comment": "Starting work on feature X",
+    "reason_code": "6317"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/employees/exemple/entries/clock-in",
+    "query": {},
+    "body_json": {
+      "clockInTime": "2026-02-08T09:01:00",
+      "entryType": "work",
+      "projectId": 1682,
+      "taskId": 5,
+      "comment": "Starting work on feature X",
+      "reasonCode": "6317"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 987654321
+    }
+  },
+  "output": {
+    "id": 987654321
+  }
+}

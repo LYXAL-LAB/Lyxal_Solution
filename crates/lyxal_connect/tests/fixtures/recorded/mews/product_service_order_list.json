@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10,
+      "Cursor": "819e3435-7d5e-441f-bc68-76d89c69b8f5"
+    },
+    "product_service_order_ids": [
+      "9e6d4492-315b-4089-b9d6-5b1bd2eddc1b"
+    ],
+    "service_ids": [
+      "ae8da28c-e8a4-4141-9df0-8c998976c691",
+      "6b02d015-47ac-4c41-8e9f-5b4db61d4284"
+    ],
+    "linked_reservation_ids": [
+      "0f515589-99b4-423d-b83a-b237009f0509",
+      "b7a3f5cb-1e69-4a5f-a069-10f461996d7f"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-04-01T00:00:00Z",
+      "EndUtc": "2023-05-05T00:00:00Z"
+    },
+    "states": [
+      "Confirmed",
+      "Started"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/productServiceOrders/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10,
+        "Cursor": "819e3435-7d5e-441f-bc68-76d89c69b8f5"
+      },
+      "ProductServiceOrderIds": [
+        "9e6d4492-315b-4089-b9d6-5b1bd2eddc1b"
+      ],
+      "ServiceIds": [
+        "ae8da28c-e8a4-4141-9df0-8c998976c691",
+        "6b02d015-47ac-4c41-8e9f-5b4db61d4284"
+      ],
+      "LinkedReservationIds": [
+        "0f515589-99b4-423d-b83a-b237009f0509",
+        "b7a3f5cb-1e69-4a5f-a069-10f461996d7f"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-04-01T00:00:00Z",
+        "EndUtc": "2023-05-05T00:00:00Z"
+      },
+      "States": [
+        "Confirmed",
+        "Started"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ProductServiceOrders": [
+        {
+          "Id": "9e6d4492-315b-4089-b9d6-5b1bd2eddc1b",
+          "ServiceId": "ae8da28c-e8a4-4141-9df0-8c998976c691",
+          "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "AccountType": "Customer",
+          "CreatorProfileId": "3cd637ef-4728-47f9-8fb1-afb900c9cdcf",
+          "UpdaterProfileId": "122fc063-ec6e-4198-b8db-6b168a59ffae",
+          "BookerId": "bccdafd1-3e44-439d-861f-341526b597a9",
+          "Number": "52",
+          "State": "Confirmed",
+          "Origin": "Connector",
+          "CommanderOrigin": null,
+          "OriginDetails": null,
+          "CreatedUtc": "2023-04-23T14:58:02Z",
+          "UpdatedUtc": "2023-04-23T14:58:02Z",
+          "CancelledUtc": null,
+          "VoucherId": null,
+          "BusinessSegmentId": null,
+          "LinkedReservationId": "0f515589-99b4-423d-b83a-b237009f0509",
+          "Options": {
+            "OwnerCheckedIn": true,
+            "AllCompanionsCheckedIn": true,
+            "AnyCompanionCheckedIn": true,
+            "ConnectorCheckIn": true
+          }
+        }
+      ],
+      "Cursor": "9e6d4492-315b-4089-b9d6-5b1bd2eddc1b"
+    }
+  },
+  "output": {
+    "ProductServiceOrders": [
+      {
+        "Id": "9e6d4492-315b-4089-b9d6-5b1bd2eddc1b",
+        "ServiceId": "ae8da28c-e8a4-4141-9df0-8c998976c691",
+        "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "AccountType": "Customer",
+        "CreatorProfileId": "3cd637ef-4728-47f9-8fb1-afb900c9cdcf",
+        "UpdaterProfileId": "122fc063-ec6e-4198-b8db-6b168a59ffae",
+        "BookerId": "bccdafd1-3e44-439d-861f-341526b597a9",
+        "Number": "52",
+        "State": "Confirmed",
+        "Origin": "Connector",
+        "CommanderOrigin": null,
+        "OriginDetails": null,
+        "CreatedUtc": "2023-04-23T14:58:02Z",
+        "UpdatedUtc": "2023-04-23T14:58:02Z",
+        "CancelledUtc": null,
+        "VoucherId": null,
+        "BusinessSegmentId": null,
+        "LinkedReservationId": "0f515589-99b4-423d-b83a-b237009f0509",
+        "Options": {
+          "OwnerCheckedIn": true,
+          "AllCompanionsCheckedIn": true,
+          "AnyCompanionCheckedIn": true,
+          "ConnectorCheckIn": true
+        }
+      }
+    ],
+    "Cursor": "9e6d4492-315b-4089-b9d6-5b1bd2eddc1b"
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "order_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/orders/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "omnichannel_order_found",
+      "message": "Omnichannel order successfully retrieved.",
+      "data": {
+        "omnichannelOrderId": "12345678",
+        "reportOrderId": 123456789,
+        "orderUuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "brandId": 100,
+        "restaurantId": 200,
+        "customerId": 5001,
+        "userId": null,
+        "dailyOrderId": 42,
+        "status": "PAID",
+        "channelId": "2",
+        "consumptionModeId": 1,
+        "deviceId": "WEB-001",
+        "deviceName": "Web Ordering",
+        "seller": null,
+        "ticketNumber": "A042",
+        "tableName": null,
+        "comment": null,
+        "numberOfGuests": 1,
+        "currency": "EUR",
+        "voucherConsumptions": [],
+        "startDate": "2026-03-25T12:30:00.000Z",
+        "lastUpdateDate": "2026-03-25T12:32:00.000Z",
+        "businessYear": 2026,
+        "businessMonth": 3,
+        "businessDay": 25,
+        "service": 0,
+        "shift": {
+          "name": "Lunch"
+        },
+        "totalPriceWithTaxIncluded": 1850,
+        "totalPriceWithTaxExcluded": 1542,
+        "totalPriceDiscountedWithTaxIncluded": 1550,
+        "totalPriceDiscountedWithTaxExcluded": 1292,
+        "totalTax": 258,
+        "totalDiscount": 300,
+        "turnover": 1550,
+        "totalAmountFree": 0,
+        "totalItemFree": 0,
+        "totalAmountCancelled": 0,
+        "totalItemCancelled": 0,
+        "items": [
+          {
+            "itemId": 5001,
+            "parentItemId": null,
+            "name": "Classic Burger",
+            "type": "PRODUCT",
+            "status": "VALIDATED",
+            "quantity": 1,
+            "totalPriceWithTaxIncluded": 1200,
+            "originalUnitPrice": 1200,
+            "itemType": "STANDARD",
+            "vatValue": 1000,
+            "skuValue": "BUR-001",
+            "free": false,
+            "tags": [
+              {
+                "value": "Burger"
+              }
+            ],
+            "categories": [
+              {
+                "value": "Main Course"
+              }
+            ],
+            "purchasePrice": null,
+            "billingCode": null,
+            "discounted": false,
+            "reduced": false,
+            "service": 0,
+            "totalItemDiscounted": 0,
+            "totalPriceDiscounted": 0,
+            "cancelReason": null,
+            "deviceName": "Web Ordering",
+            "deviceId": "WEB-001",
+            "measurementUnit": "unit",
+            "measuredQuantity": 1
+          }
+        ],
+        "payments": [
+          {
+            "type": "Card",
+            "label": "Visa",
+            "quantity": 1,
+            "value": 1550,
+            "luncheonCode": null,
+            "transactionId": null
+          }
+        ],
+        "taxes": [
+          {
+            "taxRate": 1000,
+            "totalTax": 258,
+            "totalInclTax": 1550,
+            "totalExclTax": 1292
+          }
+        ],
+        "discounts": [
+          {
+            "name": "SUMMER10",
+            "value": 300
+          }
+        ],
+        "fees": [
+          {
+            "name": "Delivery Fee",
+            "taxRate": 2000,
+            "quantity": 1,
+            "amount": 350,
+            "type": "Delivery"
+          }
+        ],
+        "grants": [
+          {
+            "labelTicket": "SUBV REPAS",
+            "amount": 50,
+            "quantity": 1,
+            "taxBreakdowns": [
+              {
+                "taxRate": 1000,
+                "totalInclTax": 30,
+                "totalExclTax": 27,
+                "totalTax": 3,
+                "discountableType": "PRODUCT",
+                "feeType": null
+              },
+              {
+                "taxRate": 10,
+                "totalInclTax": 18,
+                "totalExclTax": 18,
+                "totalTax": 0,
+                "discountableType": "FEE",
+                "feeType": "AdmissionFee"
+              },
+              {
+                "taxRate": 10,
+                "totalInclTax": 2,
+                "totalExclTax": 2,
+                "totalTax": 0,
+                "discountableType": "FEE",
+                "feeType": "RoyaltyFee"
+              }
+            ]
+          }
+        ],
+        "entranceFees": [],
+        "loyaltyPrograms": [],
+        "pricingRule": null,
+        "customer": {
+          "phone": "+33612345678",
+          "email": "jean.dupont@example.com",
+          "firstName": "Jean",
+          "lastName": "Dupont",
+          "badgeNumber": null,
+          "disabledAt": null,
+          "student": null
+        },
+        "restaurant": {
+          "name": "Chez Yann",
+          "contactPhone": "0147689047",
+          "externalId": "SITE01_REST01",
+          "address": {
+            "streetNumber": "12",
+            "route": "Rue de la Paix",
+            "postalCode": "75002",
+            "locality": "Paris"
+          }
+        },
+        "deliveryAddress": {
+          "phone": "+33612345678",
+          "route": "45 Avenue des Champs-Élysées",
+          "postalCode": "75008",
+          "locality": "Paris",
+          "streetNumber": "45",
+          "additionalInfo": "3rd floor",
+          "digicode": "4521",
+          "apartmentNumber": "12B"
+        },
+        "photos": [],
+        "isCancellable": true,
+        "isRefundable": true,
+        "cancellationReason": null,
+        "cancellationReasonDescription": null,
+        "metadata": null
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "omnichannel_order_found",
+    "message": "Omnichannel order successfully retrieved.",
+    "data": {
+      "omnichannelOrderId": "12345678",
+      "reportOrderId": 123456789,
+      "orderUuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "brandId": 100,
+      "restaurantId": 200,
+      "customerId": 5001,
+      "userId": null,
+      "dailyOrderId": 42,
+      "status": "PAID",
+      "channelId": "2",
+      "consumptionModeId": 1,
+      "deviceId": "WEB-001",
+      "deviceName": "Web Ordering",
+      "seller": null,
+      "ticketNumber": "A042",
+      "tableName": null,
+      "comment": null,
+      "numberOfGuests": 1,
+      "currency": "EUR",
+      "voucherConsumptions": [],
+      "startDate": "2026-03-25T12:30:00.000Z",
+      "lastUpdateDate": "2026-03-25T12:32:00.000Z",
+      "businessYear": 2026,
+      "businessMonth": 3,
+      "businessDay": 25,
+      "service": 0,
+      "shift": {
+        "name": "Lunch"
+      },
+      "totalPriceWithTaxIncluded": 1850,
+      "totalPriceWithTaxExcluded": 1542,
+      "totalPriceDiscountedWithTaxIncluded": 1550,
+      "totalPriceDiscountedWithTaxExcluded": 1292,
+      "totalTax": 258,
+      "totalDiscount": 300,
+      "turnover": 1550,
+      "totalAmountFree": 0,
+      "totalItemFree": 0,
+      "totalAmountCancelled": 0,
+      "totalItemCancelled": 0,
+      "items": [
+        {
+          "itemId": 5001,
+          "parentItemId": null,
+          "name": "Classic Burger",
+          "type": "PRODUCT",
+          "status": "VALIDATED",
+          "quantity": 1,
+          "totalPriceWithTaxIncluded": 1200,
+          "originalUnitPrice": 1200,
+          "itemType": "STANDARD",
+          "vatValue": 1000,
+          "skuValue": "BUR-001",
+          "free": false,
+          "tags": [
+            {
+              "value": "Burger"
+            }
+          ],
+          "categories": [
+            {
+              "value": "Main Course"
+            }
+          ],
+          "purchasePrice": null,
+          "billingCode": null,
+          "discounted": false,
+          "reduced": false,
+          "service": 0,
+          "totalItemDiscounted": 0,
+          "totalPriceDiscounted": 0,
+          "cancelReason": null,
+          "deviceName": "Web Ordering",
+          "deviceId": "WEB-001",
+          "measurementUnit": "unit",
+          "measuredQuantity": 1
+        }
+      ],
+      "payments": [
+        {
+          "type": "Card",
+          "label": "Visa",
+          "quantity": 1,
+          "value": 1550,
+          "luncheonCode": null,
+          "transactionId": null
+        }
+      ],
+      "taxes": [
+        {
+          "taxRate": 1000,
+          "totalTax": 258,
+          "totalInclTax": 1550,
+          "totalExclTax": 1292
+        }
+      ],
+      "discounts": [
+        {
+          "name": "SUMMER10",
+          "value": 300
+        }
+      ],
+      "fees": [
+        {
+          "name": "Delivery Fee",
+          "taxRate": 2000,
+          "quantity": 1,
+          "amount": 350,
+          "type": "Delivery"
+        }
+      ],
+      "grants": [
+        {
+          "labelTicket": "SUBV REPAS",
+          "amount": 50,
+          "quantity": 1,
+          "taxBreakdowns": [
+            {
+              "taxRate": 1000,
+              "totalInclTax": 30,
+              "totalExclTax": 27,
+              "totalTax": 3,
+              "discountableType": "PRODUCT",
+              "feeType": null
+            },
+            {
+              "taxRate": 10,
+              "totalInclTax": 18,
+              "totalExclTax": 18,
+              "totalTax": 0,
+              "discountableType": "FEE",
+              "feeType": "AdmissionFee"
+            },
+            {
+              "taxRate": 10,
+              "totalInclTax": 2,
+              "totalExclTax": 2,
+              "totalTax": 0,
+              "discountableType": "FEE",
+              "feeType": "RoyaltyFee"
+            }
+          ]
+        }
+      ],
+      "entranceFees": [],
+      "loyaltyPrograms": [],
+      "pricingRule": null,
+      "customer": {
+        "phone": "+33612345678",
+        "email": "jean.dupont@example.com",
+        "firstName": "Jean",
+        "lastName": "Dupont",
+        "badgeNumber": null,
+        "disabledAt": null,
+        "student": null
+      },
+      "restaurant": {
+        "name": "Chez Yann",
+        "contactPhone": "0147689047",
+        "externalId": "SITE01_REST01",
+        "address": {
+          "streetNumber": "12",
+          "route": "Rue de la Paix",
+          "postalCode": "75002",
+          "locality": "Paris"
+        }
+      },
+      "deliveryAddress": {
+        "phone": "+33612345678",
+        "route": "45 Avenue des Champs-Élysées",
+        "postalCode": "75008",
+        "locality": "Paris",
+        "streetNumber": "45",
+        "additionalInfo": "3rd floor",
+        "digicode": "4521",
+        "apartmentNumber": "12B"
+      },
+      "photos": [],
+      "isCancellable": true,
+      "isRefundable": true,
+      "cancellationReason": null,
+      "cancellationReasonDescription": null,
+      "metadata": null
+    }
+  }
+}

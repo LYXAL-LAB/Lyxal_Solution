@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/nfc",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": 321,
+          "tagNumber": 42,
+          "classroom": "S3",
+          "coordinates": {
+            "latitude": 48.8566,
+            "longitude": 2.3522
+          },
+          "signingWindows": {
+            "courseStart": [
+              {
+                "minutes": 5,
+                "relativeTo": "before"
+              },
+              {
+                "minutes": 15,
+                "relativeTo": "after"
+              }
+            ],
+            "courseEnd": [
+              {
+                "minutes": 0,
+                "relativeTo": "after"
+              },
+              {
+                "minutes": 0,
+                "relativeTo": "after"
+              }
+            ]
+          },
+          "maxDistanceMeters": 30
+        }
+      ],
+      "pagination": {
+        "total": 1,
+        "limit": 100,
+        "page": 1,
+        "offset": 0,
+        "pageCount": 1,
+        "hasPrevPage": false,
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "nfc": [
+      {
+        "id": 321,
+        "tagNumber": 42,
+        "classroom": "S3",
+        "coordinates": {
+          "latitude": 48.8566,
+          "longitude": 2.3522
+        },
+        "signingWindows": {
+          "courseStart": [
+            {
+              "minutes": 5,
+              "relativeTo": "before"
+            },
+            {
+              "minutes": 15,
+              "relativeTo": "after"
+            }
+          ],
+          "courseEnd": [
+            {
+              "minutes": 0,
+              "relativeTo": "after"
+            },
+            {
+              "minutes": 0,
+              "relativeTo": "after"
+            }
+          ]
+        },
+        "maxDistanceMeters": 30
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

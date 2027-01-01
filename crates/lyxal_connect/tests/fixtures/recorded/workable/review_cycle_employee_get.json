@@ -1,0 +1,397 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "review_cycle_id": "exemple",
+    "employee_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/review-cycles/exemple/employees/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "4d3",
+      "status": "ready",
+      "state": "in_progress",
+      "review_cycle": {
+        "id": "4d3",
+        "name": "Annual Review 2024",
+        "state": "active",
+        "customization_start_date": "2024-10-01T00:00:00.000Z",
+        "customization_end_date": "2024-10-15T00:00:00.000Z"
+      },
+      "reviewee": {
+        "id": "4d4",
+        "name": "Doe, Jane"
+      },
+      "manager": {
+        "id": "4d3",
+        "name": "Smith, John"
+      },
+      "reviews": [
+        {
+          "review": {
+            "id": "4d3",
+            "type": "self",
+            "status": "ready",
+            "master_template_id": "1000",
+            "follower_template_id": null,
+            "update_form_url": "/spi/v3/review-cycles/4d3/tasks/4d3/forms/self",
+            "state": "draft",
+            "submit_deadline": "2024-11-30T00:00:00.000Z",
+            "share_deadline": "2024-11-15T00:00:00.000Z",
+            "write_url": null
+          },
+          "questionnaire": {
+            "template_id": "1",
+            "overall_rating": 4,
+            "sections": [
+              {
+                "id": "25012984-7b5b-57df-86ce-43d640f23648",
+                "name": "<p>Job Performance</p>",
+                "rating": 4,
+                "questions": [
+                  {
+                    "id": "25012946-72fb-5069-8797-6b5ccc2912dd",
+                    "body": "<p>How do you feel you have performed in fulfilling the core responsibilities of your role?</p>",
+                    "position": 0,
+                    "section_id": "25012984-7b5b-57df-86ce-43d640f23648",
+                    "answer": "I delivered three major projects on time and improved our release process.",
+                    "type": "paragraph"
+                  },
+                  {
+                    "id": "2501297b-1920-5e4c-b21b-fc3caf56a162",
+                    "body": "<p>What are your main pillars of improvement?</p>",
+                    "position": 1,
+                    "section_id": "25012984-7b5b-57df-86ce-43d640f23648",
+                    "answer": null,
+                    "type": "multiple_choice",
+                    "metadata": {
+                      "mandatory": true,
+                      "answer_options": {
+                        "choices": {
+                          "1": "Team building",
+                          "2": "Technical skills",
+                          "3": "Interpersonal skills"
+                        }
+                      }
+                    },
+                    "choices": [
+                      "Technical skills",
+                      "Interpersonal skills"
+                    ]
+                  },
+                  {
+                    "id": "2501297b-1920-5e4c-b21b-fc3caf56b295",
+                    "body": "<p>Section Rating</p>",
+                    "position": 2,
+                    "section_id": "25012984-7b5b-57df-86ce-43d640f23648",
+                    "answer": null,
+                    "type": "numeric_rated",
+                    "metadata": {
+                      "mandatory": true,
+                      "semantic_type": "section_rating",
+                      "rating_options": {}
+                    },
+                    "choices": [
+                      "4"
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "25012984-7b5b-57df-86ce-43d640f23610",
+                "name": "<p>Overall rating</p>",
+                "rating": null,
+                "questions": [
+                  {
+                    "id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+                    "body": "<p>Overall rating</p>",
+                    "position": 0,
+                    "section_id": "25012984-7b5b-57df-86ce-43d640f23610",
+                    "answer": null,
+                    "type": "numeric_rated",
+                    "metadata": {
+                      "mandatory": true,
+                      "semantic_type": "overall_rating",
+                      "rating_options": {}
+                    },
+                    "choices": [
+                      "4"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "review": {
+            "id": "4d4",
+            "type": "manager",
+            "status": "ready",
+            "master_template_id": "1001",
+            "follower_template_id": null,
+            "update_form_url": "/spi/v3/review-cycles/4d3/tasks/4d3/forms/manager",
+            "state": "not_started",
+            "submit_deadline": "2024-11-20T00:00:00.000Z",
+            "share_deadline": "2024-11-25T00:00:00.000Z",
+            "write_url": "/spi/v3/review-cycles/4d3/reviews/4d4"
+          },
+          "questionnaire": {
+            "template_id": "3",
+            "overall_rating": null,
+            "sections": [
+              {
+                "id": "25012962-fd35-5082-aaed-dafc65bb3c29",
+                "name": "<p>Job Performance</p>",
+                "rating": null,
+                "questions": [
+                  {
+                    "id": "25012920-c56d-5b70-b968-834e49ed95d4",
+                    "body": "<p>Are there any areas where the employee's performance could improve?</p>",
+                    "position": 0,
+                    "section_id": "25012962-fd35-5082-aaed-dafc65bb3c29",
+                    "type": "paragraph"
+                  },
+                  {
+                    "id": "2501297b-1920-5e4c-b21b-fc3caf56b265",
+                    "body": "<p>Section Rating</p>",
+                    "position": 1,
+                    "section_id": "25012962-fd35-5082-aaed-dafc65bb3c29",
+                    "type": "numeric_rated",
+                    "metadata": {
+                      "mandatory": true,
+                      "semantic_type": "section_rating",
+                      "rating_options": {}
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "25012902-3adc-4a89-88a0-62a105b06fdd",
+                "name": "<p>Overall Rating</p>",
+                "rating": null,
+                "questions": [
+                  {
+                    "id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+                    "body": "<p>Overall Rating</p>",
+                    "position": 0,
+                    "section_id": "25012902-3adc-4a89-88a0-62a105b06fdd",
+                    "type": "custom_rated",
+                    "metadata": {
+                      "mandatory": true,
+                      "semantic_type": "overall_rating",
+                      "rating_options": {
+                        "1": "Meets expectations",
+                        "2": "Exceeds expectations"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "4d3",
+    "status": "ready",
+    "state": "in_progress",
+    "review_cycle": {
+      "id": "4d3",
+      "name": "Annual Review 2024",
+      "state": "active",
+      "customization_start_date": "2024-10-01T00:00:00.000Z",
+      "customization_end_date": "2024-10-15T00:00:00.000Z"
+    },
+    "reviewee": {
+      "id": "4d4",
+      "name": "Doe, Jane"
+    },
+    "manager": {
+      "id": "4d3",
+      "name": "Smith, John"
+    },
+    "reviews": [
+      {
+        "review": {
+          "id": "4d3",
+          "type": "self",
+          "status": "ready",
+          "master_template_id": "1000",
+          "follower_template_id": null,
+          "update_form_url": "/spi/v3/review-cycles/4d3/tasks/4d3/forms/self",
+          "state": "draft",
+          "submit_deadline": "2024-11-30T00:00:00.000Z",
+          "share_deadline": "2024-11-15T00:00:00.000Z",
+          "write_url": null
+        },
+        "questionnaire": {
+          "template_id": "1",
+          "overall_rating": 4,
+          "sections": [
+            {
+              "id": "25012984-7b5b-57df-86ce-43d640f23648",
+              "name": "<p>Job Performance</p>",
+              "rating": 4,
+              "questions": [
+                {
+                  "id": "25012946-72fb-5069-8797-6b5ccc2912dd",
+                  "body": "<p>How do you feel you have performed in fulfilling the core responsibilities of your role?</p>",
+                  "position": 0,
+                  "section_id": "25012984-7b5b-57df-86ce-43d640f23648",
+                  "answer": "I delivered three major projects on time and improved our release process.",
+                  "type": "paragraph"
+                },
+                {
+                  "id": "2501297b-1920-5e4c-b21b-fc3caf56a162",
+                  "body": "<p>What are your main pillars of improvement?</p>",
+                  "position": 1,
+                  "section_id": "25012984-7b5b-57df-86ce-43d640f23648",
+                  "answer": null,
+                  "type": "multiple_choice",
+                  "metadata": {
+                    "mandatory": true,
+                    "answer_options": {
+                      "choices": {
+                        "1": "Team building",
+                        "2": "Technical skills",
+                        "3": "Interpersonal skills"
+                      }
+                    }
+                  },
+                  "choices": [
+                    "Technical skills",
+                    "Interpersonal skills"
+                  ]
+                },
+                {
+                  "id": "2501297b-1920-5e4c-b21b-fc3caf56b295",
+                  "body": "<p>Section Rating</p>",
+                  "position": 2,
+                  "section_id": "25012984-7b5b-57df-86ce-43d640f23648",
+                  "answer": null,
+                  "type": "numeric_rated",
+                  "metadata": {
+                    "mandatory": true,
+                    "semantic_type": "section_rating",
+                    "rating_options": {}
+                  },
+                  "choices": [
+                    "4"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "25012984-7b5b-57df-86ce-43d640f23610",
+              "name": "<p>Overall rating</p>",
+              "rating": null,
+              "questions": [
+                {
+                  "id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+                  "body": "<p>Overall rating</p>",
+                  "position": 0,
+                  "section_id": "25012984-7b5b-57df-86ce-43d640f23610",
+                  "answer": null,
+                  "type": "numeric_rated",
+                  "metadata": {
+                    "mandatory": true,
+                    "semantic_type": "overall_rating",
+                    "rating_options": {}
+                  },
+                  "choices": [
+                    "4"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "review": {
+          "id": "4d4",
+          "type": "manager",
+          "status": "ready",
+          "master_template_id": "1001",
+          "follower_template_id": null,
+          "update_form_url": "/spi/v3/review-cycles/4d3/tasks/4d3/forms/manager",
+          "state": "not_started",
+          "submit_deadline": "2024-11-20T00:00:00.000Z",
+          "share_deadline": "2024-11-25T00:00:00.000Z",
+          "write_url": "/spi/v3/review-cycles/4d3/reviews/4d4"
+        },
+        "questionnaire": {
+          "template_id": "3",
+          "overall_rating": null,
+          "sections": [
+            {
+              "id": "25012962-fd35-5082-aaed-dafc65bb3c29",
+              "name": "<p>Job Performance</p>",
+              "rating": null,
+              "questions": [
+                {
+                  "id": "25012920-c56d-5b70-b968-834e49ed95d4",
+                  "body": "<p>Are there any areas where the employee's performance could improve?</p>",
+                  "position": 0,
+                  "section_id": "25012962-fd35-5082-aaed-dafc65bb3c29",
+                  "type": "paragraph"
+                },
+                {
+                  "id": "2501297b-1920-5e4c-b21b-fc3caf56b265",
+                  "body": "<p>Section Rating</p>",
+                  "position": 1,
+                  "section_id": "25012962-fd35-5082-aaed-dafc65bb3c29",
+                  "type": "numeric_rated",
+                  "metadata": {
+                    "mandatory": true,
+                    "semantic_type": "section_rating",
+                    "rating_options": {}
+                  }
+                }
+              ]
+            },
+            {
+              "id": "25012902-3adc-4a89-88a0-62a105b06fdd",
+              "name": "<p>Overall Rating</p>",
+              "rating": null,
+              "questions": [
+                {
+                  "id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+                  "body": "<p>Overall Rating</p>",
+                  "position": 0,
+                  "section_id": "25012902-3adc-4a89-88a0-62a105b06fdd",
+                  "type": "custom_rated",
+                  "metadata": {
+                    "mandatory": true,
+                    "semantic_type": "overall_rating",
+                    "rating_options": {
+                      "1": "Meets expectations",
+                      "2": "Exceeds expectations"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

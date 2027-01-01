@@ -1,5 +1,5 @@
 //! Catalogue publié et installation des paquets (`PackageRegistry`, `DefinitionInstaller`,
-//! hook `install`) : enregistrement sans installation, installation à l'activation, rejeu,
+//! hook `install`) : annonce, enregistrement sans installation, installation à l'activation, rejeu,
 //! publication à chaud, réinstallation d'un paquet changé, refus qui laissent la version
 //! précédente en place.
 
@@ -13,6 +13,7 @@ use lyxal_connect::package::{files_from_bundle, files_from_bundle_base64};
 use lyxal_connect::{
     ConnectModule, ConnectStore, ConnectorPackage, DefinitionInstaller, TEST_ECHO,
 };
+use lyxal_outbound::CancellationToken;
 use lyxal_runtime::{LyxalModule, ModuleContext};
 
 use crate::support::{bench, person, value, values};
@@ -50,13 +51,30 @@ async fn own_functions(client: &surrealdb::Surreal<surrealdb::engine::any::Any>)
 #[tokio::test]
 async fn the_release_registers_without_installing_and_activation_installs() {
     let bench = bench().await;
-    // Hook install du module : enregistrement seulement, rejouable
+    // Hook install du module : annonce seulement, rejouable ; enregistrement par la tâche
     let module = ConnectModule::new(bench.client.clone()).with_packages(&[TEST_ECHO]);
     for _ in 0..2 {
         module
             .install(&ModuleContext::new("lyxal_connect"))
             .await
             .expect("hook install");
+    }
+    let installer = DefinitionInstaller::new(bench.client.clone()).with_embedded(&[TEST_ECHO]);
+    let status = installer.registry().status().await.expect("annonce");
+    assert_eq!(status.pending.len(), 1);
+    let absent: i64 = value(
+        &bench.client,
+        "RETURN count(SELECT id FROM connect_package);",
+    )
+    .await;
+    assert_eq!(absent, 0);
+    for expected in [1, 0] {
+        let counts = installer
+            .registry()
+            .register_pending(&CancellationToken::new())
+            .await
+            .expect("enregistrement");
+        assert_eq!(counts.registered, expected);
     }
     let (packages, definitions, operations): (i64, i64, i64) = (
         value(
@@ -79,7 +97,6 @@ async fn the_release_registers_without_installing_and_activation_installs() {
     assert!(own_functions(&bench.client).await.is_empty());
 
     // Activation : installation du paquet enregistré, une fois
-    let installer = DefinitionInstaller::new(bench.client.clone());
     let installed = installer
         .ensure_installed("test_echo", None)
         .await
@@ -113,7 +130,6 @@ async fn the_release_registers_without_installing_and_activation_installs() {
         .await
         .expect("enregistrement");
     assert_eq!(registered.action, PackageAction::Registered);
-    assert!(registered.reinstall_needed);
     let counts = installer.reinstall_stale().await.expect("réinstallation");
     assert_eq!((counts.installed, counts.failed), (1, 0));
     let current: String = value(

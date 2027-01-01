@@ -32,9 +32,10 @@ use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_i18n::{I18nStore, Translator};
 use lyxal_mail::auth::EmbeddedSuffixList;
+use lyxal_mail::changes::{ChangeHub, ChangesWorker};
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
 use lyxal_mail::dns::{DnssecMode, DnssecProbeWorker, HickoryResolver, MailResolver};
-use lyxal_mail::imap::{ChangeHub, ImapChangesWorker, ImapHandler, ImapServices};
+use lyxal_mail::imap::{ImapHandler, ImapServices};
 use lyxal_mail::managesieve::{ManageSieveHandler, ManageSieveServices};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices};
@@ -72,8 +73,11 @@ use surrealdb::types::{Object, SurrealValue};
 /// Hôte qui exécute, sur la base partagée, le nettoyage du stockage et la maintenance du
 /// coffre-fort (octets des messages effacés, rescellement des clés des fichiers).
 pub const SERVER_HOST_ID: &str = "lyxal_server";
-/// Éléments traités par paquet par la maintenance du courrier.
+/// Éléments traités par paquet par la maintenance des agendas, des contacts et des clés DKIM.
 const MAINTENANCE_BATCH: u32 = 200;
+/// Éléments traités par paquet par la maintenance du courrier : chaque suppression coûte de 4 à
+/// 30 ms sur disque, un paquet reste une transaction courte.
+const MAIL_MAINTENANCE_BATCH: u32 = 100;
 
 /// Tâche de fond de l'hôte : maintenance de `lyxal_mail`.
 pub const MAIL_MAINTENANCE_TASK: &str = "mail.maintenance";
@@ -131,6 +135,8 @@ pub struct MailHost {
     pub imap: Option<ImapHandler>,
     /// POP3 du nœud (écoutes `pop3`), si une écoute `pop3` est déclarée.
     pub pop3: Option<Pop3Handler>,
+    /// Antivirus des messages déposés par JMAP, s'il est configuré.
+    pub scanner: Option<Arc<dyn lyxal_storage::ContentScanner>>,
     /// ManageSieve du nœud (écoutes `managesieve`), si une écoute `managesieve` est déclarée.
     pub managesieve: Option<ManageSieveHandler>,
     /// Liste de blocage du nœud, relue toutes les 30 s ; appliquée à l'acceptation de toutes
@@ -144,6 +150,8 @@ pub struct MailHost {
     /// Envoi des rapports émis (tâche `mail.report_send`), pour ses mesures, si `[reports]
     /// enabled` et que ce nœud a le DNS.
     pub report_sender: Option<ReportSender>,
+    /// Changements des comptes, pour IMAP et JMAP.
+    pub changes: ChangeHub,
     /// Mots de passe d'application (DAV), si un protocole du nœud en demande.
     pub logins: Option<AppLogins>,
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
@@ -390,17 +398,18 @@ pub fn register_services(
         &blocks,
         authenticator.as_ref(),
     )?;
-    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur ; notifications des
-    // changements par une requête LIVE du nœud (connexion fixe), répartie en mémoire
+    // Changements des comptes pour IMAP et JMAP : deux requêtes LIVE du nœud (connexion fixe),
+    // réparties en mémoire
+    let changes = ChangeHub::default();
+    if authenticator.is_some() && (config.has_imap_listener() || config.jmap.enabled) {
+        let worker = ChangesWorker::new(changes.clone(), database.fixed().clone())?;
+        runtime.register_worker(Arc::new(worker))?;
+        probe = probe.with_changes(changes.clone());
+    }
+    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur
     let content = MailContent::new(storage.clone());
     let imap = match &authenticator {
         Some(authenticator) if config.has_imap_listener() => {
-            let changes = ChangeHub::default();
-            runtime.register_worker(Arc::new(ImapChangesWorker::new(
-                changes.clone(),
-                database.fixed().clone(),
-            )?))?;
-            probe = probe.with_imap_changes(changes.clone());
             let handler = ImapHandler::new(
                 config.imap.imap_config(),
                 ImapServices {
@@ -408,7 +417,7 @@ pub fn register_services(
                     ingest: ingest.clone(),
                     budget: budget.clone(),
                     authenticator: authenticator.clone(),
-                    changes,
+                    changes: changes.clone(),
                     search: search.clone(),
                 },
             )
@@ -416,7 +425,7 @@ pub fn register_services(
                 message: error.to_string(),
             })?;
             tracing::info!(
-                "IMAP actif (permission mail.mailbox.access ; notifications : worker lyxal_mail:mail.imap_changes)"
+                "IMAP actif (permission mail.mailbox.access ; notifications : worker lyxal_mail:mail.changes)"
             );
             Some(handler)
         }
@@ -601,8 +610,9 @@ pub fn register_services(
         storage,
         imap,
         pop3,
+        scanner,
         managesieve,
-        maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH)
+        maintenance: MailMaintenance::new(system.clone(), MAIL_MAINTENANCE_BATCH)
             .with_file_keys(file_keys.clone()),
         system: system.clone(),
         smtp,
@@ -610,6 +620,7 @@ pub fn register_services(
         outbound,
         report_ledger: report_ledger.clone(),
         report_sender: report_sender.clone(),
+        changes,
         logins,
         spam,
     };

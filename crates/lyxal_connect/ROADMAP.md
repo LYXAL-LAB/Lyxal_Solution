@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P6 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P6 »).
+lots C ci-dessous y sont repris. P1 à P10 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P10 »), Digiforma et Smoobu exceptés.
 
 Compléments du lot P1 :
 
@@ -245,6 +245,44 @@ Compléments du lot P6 :
 * **Yuman** : alertes, annoncées par le site mais non documentées.
 * **Dashdoc** : envoi d'un document en plusieurs parties ; comptes américains (autre adresse).
 * **Mapotempo** : administration de plateforme, si un revendeur la demande.
+
+Compléments du lot P7 :
+
+* **Digiforma** : lire le schéma GraphQL avec un compte, puis générer.
+* **Moodle** : API REST de Moodle 5.3, quand elle couvrira ces
+  fonctions ; envoi de fichiers.
+* **Dendreo** : contacts, créneaux, inscriptions et règlements, quand la V2 les offrira ; webhooks, quand le calcul de leur
+  signature sera publié.
+* **Wedof** : webhooks, même condition.
+* **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
+
+Compléments du lot P10 :
+
+* **HubRise** : changements d'état des commandes, si le service offre un filtre sur la date de modification ou signe ses alertes
+  sous une forme que Lyxal vérifie ; connexion au niveau du compte ; envoi d'images.
+* **Lightspeed Retail** : images de produits en plusieurs parties (ajout A2) ; alertes signées.
+* **Lightspeed Restaurant** : alertes, protégées par un identifiant et un mot de passe `Basic` ; réservations, pour les plateformes agréées.
+* **TheFork** : alertes, et opérations de caisse (API distincte).
+* **Innovorder** : description à reprendre si l'éditeur publie un fichier OpenAPI.
+
+Compléments du lot P9 :
+
+* **Smoobu** (non réalisé) : chaque requête porte une signature HMAC-SHA256. La primitive existe dans `lyxal_crypto` ; composer
+  une nouvelle signature de requête demande la décision du CTO, comme pour l'API v1 d'OVHcloud et Outscale (ajout A8).
+* **Guesty** : jeton gardé entre deux redémarrages, si la limite de cinq demandes par 24 heures gêne en réel.
+* **Hostaway** : webhooks, quand un identifiant et un mot de passe `Basic` pourront être vérifiés à la réception.
+* **Mews, Beds24** : webhooks, si l'éditeur les signe.
+* **Cloudbeds** : envoi de fichiers, dont la forme n'est pas décrite ; page suivante dans le corps des recherches comptables ;
+  OAuth 2.0, si Lyxal devient partenaire.
+
+Compléments du lot P8 :
+
+* **Hibob** : webhooks, quand HMAC-SHA512 sera admis en vérification (ajout A7) ; curseur imbriqué (`pagination.cursor`) des listes
+  rendues page par page à l'appelant ; envoi de documents en plusieurs parties.
+* **Personio** : deux signatures dans un même en-tête pendant une rotation du secret ; envoi d'un document de candidature.
+* **Recruitee** : CV, lettres et images en plusieurs parties, quand leur forme sera documentée.
+* **Workable** : webhooks, si l'éditeur les signe ; OAuth 2.0, réservé aux applications inscrites chez lui.
+* **Welcome to the Jungle** : opérations des partenaires, si un accord est signé.
 
 ## Lots C
 
@@ -412,9 +450,6 @@ Compléments du lot C5 :
   réels.
 * Silae (reporté) : documentation `silae-api.document360.io` derrière une connexion ; aucune
   description servie sans compte ; API réservée aux partenaires (souscription à un produit).
-* Welcome to the Jungle, Welcome Kit (reporté) : documentation en pages
-  (`developers.welcomekit.co`), jeton demandé par formulaire ; aucune description lisible par
-  machine.
 * Edenred (reporté) : portail `developer.edenred.com` injoignable le 2026-12-22 ; catalogue
   d'API à accès sur demande, descriptions servies à un compte partenaire.
 * Swile (reporté) : aucune description publique de l'API du produit français ; la seule
@@ -957,7 +992,7 @@ d'instruction non publiés sauf mention contraire).
 3. **C5 — social et paie** : réalisé en partie (README, « Connecteurs du lot C5 » : Factorial,
    Taleez, Urssaf Tiers de prestation). Reste, listé ci-dessus (« Compléments du lot C5 ») :
    Urssaf Tierce déclaration (Pajemploi, Cesu, auto-entrepreneur : descriptions et adresses
-   d'autorisation par le portail, compte habilité), Silae, Welcome to the Jungle, Combo, Edenred,
+   d'autorisation par le portail, compte habilité), Silae, Combo, Edenred,
    Expensya, N2F, Skello, Swile (descriptions non publiées : accès partenaire). À demander :
    habilitation Urssaf (souscription sur `portailapi.urssaf.fr`, `habilitation-api@urssaf.fr`,
    CGU de l'API) par l'entreprise ou le tiers déclarant ; accès partenaires des éditeurs (Silae,

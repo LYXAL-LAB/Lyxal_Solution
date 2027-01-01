@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/countries/getAll",
+    "query": {},
+    "body_json": {
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Countries": [
+        {
+          "Code": "GB",
+          "EnglishName": "United Kingdom of Great Britain and Northern Ireland"
+        },
+        {
+          "Code": "US",
+          "EnglishName": "United States of America"
+        }
+      ],
+      "CountrySubdivisions": [
+        {
+          "Code": "AU-NSW",
+          "CountryCode": "AU",
+          "EnglishName": "New South Wales"
+        },
+        {
+          "Code": "AU-QLD",
+          "CountryCode": "AU",
+          "EnglishName": "Queensland"
+        }
+      ],
+      "CountryAlliances": [
+        {
+          "Code": "SCHENGEN",
+          "EnglishName": "Schengen Area",
+          "CountryCodes": [
+            "AT",
+            "BE",
+            "CZ",
+            "..."
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "Countries": [
+      {
+        "Code": "GB",
+        "EnglishName": "United Kingdom of Great Britain and Northern Ireland"
+      },
+      {
+        "Code": "US",
+        "EnglishName": "United States of America"
+      }
+    ],
+    "CountrySubdivisions": [
+      {
+        "Code": "AU-NSW",
+        "CountryCode": "AU",
+        "EnglishName": "New South Wales"
+      },
+      {
+        "Code": "AU-QLD",
+        "CountryCode": "AU",
+        "EnglishName": "Queensland"
+      }
+    ],
+    "CountryAlliances": [
+      {
+        "Code": "SCHENGEN",
+        "EnglishName": "Schengen Area",
+        "CountryCodes": [
+          "AT",
+          "BE",
+          "CZ",
+          "..."
+        ]
+      }
+    ]
+  }
+}

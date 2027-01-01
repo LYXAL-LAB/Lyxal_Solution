@@ -1,0 +1,529 @@
+{
+  "operations": [
+    {
+      "id": "review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis",
+        "en": "List reviews"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bookingCom",
+                    "airbnb2",
+                    "homeaway2",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_channel_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "external_review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_custom_channels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews"
+        ],
+        "query": {
+          "channelId": "input.channel_id",
+          "customChannelName": "input.custom_channel_name",
+          "listingId": "input.listing_id",
+          "reservationId": "input.reservation_id",
+          "externalReservationId": "input.external_reservation_id",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "limit": "input.limit",
+          "skip": "input.skip",
+          "externalReviewId": "input.external_review_id",
+          "includeCustomChannels": "input.include_custom_channels"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "review_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier un avis sur un canal propre",
+        "en": "Publish a custom channel review"
+      },
+      "input": {
+        "fields": {
+          "custom_channel_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "internal_reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "body_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reviewer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_ratings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reviews",
+          "custom-channel-reviews"
+        ],
+        "body": {
+          "json": {
+            "customChannelName": "input.custom_channel_name",
+            "internalReservationId": "input.internal_reservation_id",
+            "externalReviewId": "input.external_review_id",
+            "createdAt": "input.created_at",
+            "updatedAt": "input.updated_at",
+            "rating": "input.rating",
+            "bodyText": "input.body_text",
+            "reviewerName": "input.reviewer_name",
+            "titleText": "input.title_text",
+            "locale": "input.locale",
+            "categoryRatings": "input.category_ratings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "review_channel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux d'avis",
+        "en": "List review channels"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "custom-channels"
+        ]
+      },
+      "output": {
+        "pointer": "/customChannelNames",
+        "key": "custom_channels"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "review_channel_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un canal d'avis",
+        "en": "Create a review channel"
+      },
+      "input": {
+        "fields": {
+          "custom_channel_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reviews",
+          "custom-channels"
+        ],
+        "body": {
+          "json": {
+            "customChannelName": "input.custom_channel_name"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "review_average_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes moyennes des logements",
+        "en": "List the average review scores of listings"
+      },
+      "input": {
+        "fields": {
+          "listing_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_custom_channels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "listings-average"
+        ],
+        "query": {
+          "listingIds": "input.listing_ids",
+          "includeCustomChannels": "input.include_custom_channels"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis",
+        "en": "Get a review"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "input.review_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "review_reply",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier une réponse à un avis",
+        "en": "Publish a review reply"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "review_reply": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "reviews",
+          "input.review_id",
+          "reply"
+        ],
+        "body": {
+          "json": {
+            "reviewReply": "input.review_reply"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

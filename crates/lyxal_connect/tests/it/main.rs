@@ -2,6 +2,7 @@
 
 mod addresses;
 mod app_close;
+mod catalog;
 mod catalog_auth;
 mod cleanup;
 mod environments;

@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "cashier_transaction_ids": [
+      "177740c3-fec9-4338-a224-a3b03a35b3e1"
+    ],
+    "created_utc": {
+      "StartUtc": "2020-01-05T00:00:00Z",
+      "EndUtc": "2020-01-10T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/cashierTransactions/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "CashierTransactionIds": [
+        "177740c3-fec9-4338-a224-a3b03a35b3e1"
+      ],
+      "CreatedUtc": {
+        "StartUtc": "2020-01-05T00:00:00Z",
+        "EndUtc": "2020-01-10T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CashierTransactions": [
+        {
+          "Amount": {
+            "Currency": "EUR",
+            "Value": 100
+          },
+          "CashierId": "9a36e3fa-2299-474b-a8a2-5ea4da317abc",
+          "CreatedUtc": "2017-01-10T00:00:00Z",
+          "Id": "177740c3-fec9-4338-a224-a3b03a35b3e1",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Notes": "Cash payment EUR",
+          "Number": "47",
+          "PaymentId": "a68ef257-2fbc-4a4f-85de-59d808cef657"
+        }
+      ],
+      "Cursor": "177740c3-fec9-4338-a224-a3b03a35b3e1"
+    }
+  },
+  "output": {
+    "CashierTransactions": [
+      {
+        "Amount": {
+          "Currency": "EUR",
+          "Value": 100
+        },
+        "CashierId": "9a36e3fa-2299-474b-a8a2-5ea4da317abc",
+        "CreatedUtc": "2017-01-10T00:00:00Z",
+        "Id": "177740c3-fec9-4338-a224-a3b03a35b3e1",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Notes": "Cash payment EUR",
+        "Number": "47",
+        "PaymentId": "a68ef257-2fbc-4a4f-85de-59d808cef657"
+      }
+    ],
+    "Cursor": "177740c3-fec9-4338-a224-a3b03a35b3e1"
+  }
+}

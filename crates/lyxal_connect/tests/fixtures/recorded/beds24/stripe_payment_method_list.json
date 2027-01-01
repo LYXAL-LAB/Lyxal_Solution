@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "booking_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/channels/stripe/paymentMethods",
+    "query": {
+      "bookingId": "1"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "stripePaymentMethod",
+      "count": 1,
+      "pages": {
+        "nextPageExists": false,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "stripePaymentMethod": {
+            "id": "exemple",
+            "object": "payment_method",
+            "billing_details": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "type": "stripePaymentMethod",
+    "count": 1,
+    "pages": {
+      "nextPageExists": false,
+      "nextPageLink": "example.com/api/example?page=2"
+    },
+    "data": [
+      {
+        "stripePaymentMethod": {
+          "id": "exemple",
+          "object": "payment_method",
+          "billing_details": {}
+        }
+      }
+    ]
+  }
+}

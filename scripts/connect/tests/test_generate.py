@@ -312,6 +312,10 @@ class Pages(unittest.TestCase):
                                                 {"next": "c2"}, {}, None, {}), {"cursor": "c2"})
         self.assertIsNone(generate.expected_next({"style": "cursor_param", "param": "cursor", "next": "/next"},
                                                  {"next": ""}, {}, None, {}))
+        # Curseur rendu dans un en-tête (next_header)
+        header = {"style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next"}
+        self.assertEqual(generate.expected_next(header, [1], {"x-cursor-next": "c2"}, None, {}), {"cursor": "c2"})
+        self.assertIsNone(generate.expected_next(header, [1], {}, None, {}))
         link = '<https://api.essai.lyxal.test/v1/items?page=2>; rel="next"'
         self.assertEqual(generate.expected_next({"style": "link_header"}, {}, {"link": link}, None, {}),
                          {"url": "https://api.essai.lyxal.test/v1/items?page=2"})
@@ -340,6 +344,9 @@ class Pages(unittest.TestCase):
         self.assertIsNone(generate.expected_next(page, {"data": [1, 2]}, {}, [1, 2], {"page_size": 2}))
         self.assertIsNone(generate.expected_next(page, body(5), {}, [1, 2], {}))
         # Décalage : éléments lus comparés au total, sans taille
+        steps = {"style": "offset_limit", "param": "offset", "size": 100, "total": "/meta/total", "step_by_size": True}
+        self.assertEqual(generate.expected_next(steps, {"data": [], "meta": {"total": 101}}, {}, [], {}), {"offset": 100})
+        self.assertIsNone(generate.expected_next(steps, {"data": [1], "meta": {"total": 100}}, {}, [], {}))
         offset = {"style": "offset_limit", "param": "offset", "total": "/meta/total"}
         self.assertEqual(generate.expected_next(offset, body(5), {}, [1, 2], {}), {"offset": 2})
         self.assertIsNone(generate.expected_next(offset, body(4), {}, [1, 2], {"offset": 2}, {"offset": "offset"}))
@@ -1042,6 +1049,60 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_parameter_inside_a_path_segment(self):
+        # Paramètre au milieu d'un segment ({contentType}-ids de 360Learning) : segment composé,
+        # jamais un texte envoyé tel quel ; deux paramètres dans un segment arrêtent la génération
+        self.assertEqual(generate.path_segments("/catalog/{contentType}-ids", ""), [("lit", "catalog"), ("param", "contentType"), ("suffix", "-ids")])
+        self.assertEqual(generate.path_segments("/by-{kind}", ""), [("prefix", "by-"), ("param", "kind"), ("suffix", "")])
+
+        def spec_with(path, names):
+            spec = copy.deepcopy(MINIMAL)
+            spec["paths"][path] = {"post": {
+                "operationId": "glued", "tags": ["widgets"],
+                "parameters": [{"name": n, "in": "path", "required": True, "schema": {"type": "string"}, "example": n} for n in names],
+                "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}
+            return spec
+
+        for segment, joined, sent in (("{kind}-ids", ["input.kind", "-ids"], "kind-ids"), ("by-{kind}", ["by-", "input.kind"], "by-kind"),
+                                      ("by-{kind}-ids", ["by-", "input.kind", "-ids"], "by-kind-ids")):
+            workspace = Workspace(spec_with(f"/v1/widgets/{segment}", ["kind"]), SETTINGS)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                found = [op for op in workspace.operations().values() if op["http"]["path"] and isinstance(op["http"]["path"][-1], dict)]
+                self.assertEqual([op["http"]["path"][-1] for op in found], [{"join": joined}])
+                case = json.loads((workspace.cases / f"{found[0]['id']}.json").read_text(encoding="utf-8"))
+                self.assertTrue(case["request"]["path"].endswith(f"/widgets/{sent}"), case["request"]["path"])
+            finally:
+                workspace.close()
+        workspace = Workspace(spec_with("/v1/widgets/{first}-{second}", ["first", "second"]), SETTINGS)
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_path_parameter_absent_from_the_path(self):
+        # Paramètre de chemin que le chemin ne porte pas : retiré et noté ; écrit autrement que
+        # l'étiquette (« Widget ID » pour {widget_id}, Yuman) : c'est elle, et une seule entrée
+        described = {"in": "path", "required": True, "schema": {"type": "integer"}, "example": 7}
+        self.assertEqual(generate.path_names("/widgets/{code}", [{**described, "name": "id"}, {**described, "name": "code"}]),
+                         ([{**described, "name": "code"}], ["id"]))
+        self.assertEqual(generate.path_names("/widgets/{widget_id}", [{**described, "name": "Widget ID"}, {"name": "widget_id", "in": "path", "required": True}]),
+                         ([{**described, "name": "widget_id"}], []))
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}/lock"] = {"post": {
+            "operationId": "lockWidget", "tags": ["widgets"],
+            "parameters": [{**described, "name": "Widget ID"}, {**described, "name": "tenant"}],
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            found = [op for op in workspace.operations().values() if "input.widget_id" in op["http"]["path"] and op["http"]["path"][-1] == "lock"]
+            self.assertEqual(len(found), 1)
+            self.assertEqual(list(found[0]["input"]["fields"]), ["widget_id"])
+            self.assertIn(f"{found[0]['id']} : paramètre de chemin tenant absent du chemin, non repris", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+
     def test_empty_strings_and_query_omitted(self):
         # [inputs] empty_strings : texte vide accepté dans un champ facultatif d'un corps
         # d'écriture (jamais dans un champ exigé, un élément de liste ni hors d'un corps)
@@ -1705,7 +1766,7 @@ class LotC2(unittest.TestCase):
     def test_extension_after_a_path_parameter_is_joined(self):
         self.assertEqual(generate.path_segments("/{zone}/{annee}.json", ""), [("param", "zone"), ("param", "annee"), ("suffix", ".json")])
         self.assertEqual(generate.path_segments("/{name}:batchUpdate", ""), [("param", "name"), ("suffix", ":batchUpdate")])
-        self.assertEqual(generate.path_segments("/{a}-b", ""), [("lit", "{a}-b")])
+        self.assertEqual(generate.path_segments("/{a}-{b}", ""), [("lit", "{a}-{b}")])
 
     def test_input_defaults_make_parameters_optional(self):
         spec = copy.deepcopy(MINIMAL)
@@ -2074,6 +2135,22 @@ class LotCM1(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_oauth_token_in_its_own_header(self):
+        """Jeton OAuth 2.0 posé dans un en-tête propre (HubRise) : le cas attend le jeton, pas une clé."""
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "oauth2_code", apply = "api_key_header", header = "x-access-token", '
+            'authorize_url = "https://api.essai.lyxal.test/authorize", token_url = "https://api.essai.lyxal.test/token", '
+            'client_auth = "client_secret_basic", pkce = "none", scope_separator = " ", default_scopes = [], offered_scopes = [] },\n]\n\n'
+            '[cases]\nauth = "oauth2_code"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["connection"], "oauth")
+            self.assertEqual(case["request"]["headers"]["x-access-token"], "jeton-essai")
+        finally:
+            workspace.close()
+
     def test_session_cases_carry_parts_and_the_login_call(self):
         body = 'body = { json = { public_key = "secret.public_key", secret = { key = "secret.secret_key", account = "config.account", kind = { "$value" = "api" } } } }'
         workspace = Workspace(MINIMAL, self.session_settings(body, 'expires_at = "/data/expires_at"'))
@@ -2239,6 +2316,15 @@ class LotCM2(unittest.TestCase):
             self.assertEqual(workspace.run(), 0)
             case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
             self.assertIn("app_id=fixe-1", case["token"]["request"]["body_contains"])
+        finally:
+            workspace.close()
+
+    def test_token_params_accept_a_fixed_address_encoded_in_the_form(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED.replace('source = "client_id"', 'value = "https://api.essai.lyxal.test"')))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertIn("app_id=https%3A%2F%2Fapi.essai.lyxal.test", case["token"]["request"]["body_contains"])
         finally:
             workspace.close()
 
@@ -2825,6 +2911,51 @@ class LotC7Sexies(unittest.TestCase):
                 self.assertEqual(case["request"]["headers"]["x-essai-key"], "api-key-essai", path.name)
                 self.assertNotIn("authorization", case["request"]["headers"], path.name)
             self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_body_key_fields_are_never_inputs(self):
+        """Moyen `body_key` : champs secrets retirés des entrées, posés au premier niveau du corps
+        attendu ; membre fixé sous la clé « * » dans l'opération qui le décrit."""
+        spec = copy.deepcopy(MINIMAL)
+        post = spec["paths"]["/v1/widgets"]["post"]
+        spec["paths"] = {"/v1/widgets": {"post": post}}
+        schema = {"type": "object", "required": ["Jeton", "name"], "properties": {
+            "Jeton": {"type": "string"}, "Client": {"type": "string"}, "name": {"type": "string"}}}
+        post["requestBody"] = {"content": {"application/json": {"schema": schema, "example": {
+            "Jeton": "a-ne-pas-reprendre", "Client": "exemple", "name": "Vis"}}}}
+        settings = SETTINGS.replace('widget_list = "Lister les widgets"\n', "").replace('widget_get = "Lire un widget"\n', "").replace(
+            "widget_list", "widget_create").replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "body_key", apply = "body_key", parts = ["token"], '
+            'body_key = { format = "json", fields = { Jeton = "token" } } },\n]\n\n'
+            '[inputs.fixed."*"]\nClient = "Lyxal OS"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_create"]
+            self.assertEqual(sorted(operation["input"]["fields"]), ["name"])
+            text = (workspace.cases / "widget_create.json").read_text(encoding="utf-8")
+            self.assertNotIn("a-ne-pas-reprendre", text)
+            case = json.loads(text)
+            self.assertEqual(case["credentials"], {"parts": {"token": "token-essai"}})
+            self.assertEqual(case["request"]["body_json"], {"Jeton": "token-essai", "Client": "Lyxal OS", "name": case["input"]["name"]})
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_get_login_has_no_body(self):
+        """Moyen `session` connecté en `GET` et jeton posé dans un en-tête propre (Beds24)."""
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "session", apply = "api_key_header", header = "token", parts = ["refresh_token"], '
+            'login = { method = "GET", url = "https://api.exemple.test/login", headers = [{ name = "refreshtoken", template = "{refresh_token}" }], '
+            'token = "/token", ttl_seconds = 1200 } },\n]\n\n[cases]\nauth = "session"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for path in sorted(workspace.cases.glob("*.json")):
+                case = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(case["login"]["request"], {"method": "GET", "path": "/login", "headers": {"refreshtoken": "refresh-token-essai"}}, path.name)
+                self.assertEqual(case["request"]["headers"]["token"], "jeton-session-essai", path.name)
         finally:
             workspace.close()
 
@@ -3422,6 +3553,20 @@ class LotC10B(unittest.TestCase):
         self.assertEqual((case["input"]["data"], case["request"]["body_json"]["data"]), ({"nom": "un"}, [{"nom": "un"}]))
         self.assertIn("lignes", self.refused(spec, self.with_settings('[inputs]\nsingle_items = ["data", "lignes"]')))
 
+    def test_one_item_of_a_root_list(self):
+        """[inputs] single_root (Beds24) : propriétés de l'élément en entrées, liste d'un élément
+        dans le corps, refus de l'élément lu par success_code ; réglage sans effet refusé."""
+        item = {"type": "object", "properties": {"nom": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": {"type": "array", "items": item}, "example": [{"nom": "un"}, {"nom": "deux"}]}})
+        spec["paths"]["/v1/widgets"]["post"]["responses"] = {"200": {"description": "ok", "content": {"application/json": {
+            "schema": {"type": "array", "items": {"type": "object", "properties": {"success": {"type": "boolean"}}}}}}}}
+        errors = '[errors.operations]\nwidget_create = { style = "success_code", code = "/0/success", success = true }\n\n'
+        _, operations, cases = self.generated(spec, self.with_settings(errors + "[inputs]\nsingle_root = true"))
+        create, case = operations["widget_create"], cases["widget_create.json"]
+        self.assertEqual((create["http"]["body"]["json"], list(create["input"]["fields"])), ([{"nom": "input.nom"}], ["nom"]))
+        self.assertEqual((case["input"], case["request"]["body_json"], case["response"]["body"]), ({"nom": "un"}, [{"nom": "un"}], [{"success": True}]))
+        self.assertIn("single_root", self.refused(copy.deepcopy(MINIMAL), self.with_settings("[inputs]\nsingle_root = true")))
+
     def test_query_parameter_omitted_from_one_operation(self):
         """[inputs] query_omitted « opération:nom » : le nom revient à la propriété du corps ; membre
         d'un filtre deepObject ; opération inconnue refusée."""
@@ -3445,6 +3590,22 @@ class LotC10B(unittest.TestCase):
         spec = self.with_body({"application/x-www-form-urlencoded": {"schema": {"type": "object", "properties": {}}}})
         _, operations, _ = self.generated(spec)
         self.assertNotIn("body", operations["widget_create"]["http"])
+
+    def test_json_example_written_as_text_is_decoded(self):
+        """Exemple de réponse écrit en texte JSON (Jira) : décodé quand le schéma décrit un objet ou
+        une liste, synthétisé s'il est illisible, gardé quand la réponse est un texte (p8-corr)."""
+        def body(schema, example):
+            spec = copy.deepcopy(MINIMAL)
+            spec["paths"]["/v1/widgets"]["post"]["responses"] = {"200": {"description": "ok", "content": {
+                "application/json": {"schema": schema, "example": example}}}}
+            _, _, cases = self.generated(spec)
+            return cases["widget_create.json"]["response"]["body"]
+
+        shape = {"type": "object", "properties": {"count": {"type": "integer"}}}
+        self.assertEqual(body(shape, '{"count": 23}'), {"count": 23})
+        self.assertEqual(body({"type": "array", "items": shape}, '[{"count": 1}]'), [{"count": 1}])
+        self.assertEqual(set(body(shape, '{"count": 23')), {"count"})
+        self.assertEqual(body({"type": "string"}, '{"count": 23}'), '{"count": 23}')
 
     def test_lot_f6_inputs(self):
         """Entrées exigées, ajoutées, fixées ou liées entre elles ; en-têtes que la description tait."""

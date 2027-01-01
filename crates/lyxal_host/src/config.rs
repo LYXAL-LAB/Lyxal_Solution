@@ -30,6 +30,41 @@ pub struct DatabaseConfig {
     /// plus. Sans effet sur une base embarquée (`mem://`), qui n'a qu'un client.
     #[serde(default = "default_connections")]
     pub connections: NonZeroUsize,
+    /// Connexions ouvertes au plus pour les sessions des personnes (`crate::persons`), la
+    /// première au démarrage et les autres au besoin. Sans effet sur une base embarquée.
+    #[serde(default = "default_person_connections")]
+    pub person_connections: NonZeroUsize,
+    /// Sessions de personnes au plus par connexion, 255 au plus : SurrealDB en accepte 256, celle
+    /// de la connexion comprise. L'écart avec 255 couvre les sessions en cours de fermeture.
+    #[serde(
+        default = "default_person_sessions",
+        deserialize_with = "person_sessions"
+    )]
+    pub person_sessions: NonZeroUsize,
+}
+
+/// Sessions d'une connexion que SurrealDB laisse aux personnes, au plus.
+const PERSON_SESSIONS_CEILING: usize = 255;
+
+/// Connexions des personnes par défaut : 6 400 sessions, au-dessus des 4 096 connexions qu'un
+/// nœud accepte par défaut sur ses ports du courrier.
+pub fn default_person_connections() -> NonZeroUsize {
+    NonZeroUsize::new(32).unwrap_or(NonZeroUsize::MIN)
+}
+
+/// Sessions de personnes par connexion, par défaut.
+pub fn default_person_sessions() -> NonZeroUsize {
+    NonZeroUsize::new(200).unwrap_or(NonZeroUsize::MIN)
+}
+
+fn person_sessions<'de, D: Deserializer<'de>>(deserializer: D) -> Result<NonZeroUsize, D::Error> {
+    let sessions = NonZeroUsize::deserialize(deserializer)?;
+    if sessions.get() > PERSON_SESSIONS_CEILING {
+        return Err(serde::de::Error::custom(format!(
+            "database.person_sessions : {PERSON_SESSIONS_CEILING} au plus"
+        )));
+    }
+    Ok(sessions)
 }
 
 /// Connexions par défaut : le nombre de cœurs offerts au processus, 16 au plus ; 1 si ce nombre
@@ -333,6 +368,26 @@ mod tests {
                 .get(),
             8
         );
+    }
+
+    /// SurrealDB refuse la 256e session d'une connexion, celle d'origine comprise.
+    #[test]
+    fn person_sessions_stay_under_the_limit_of_the_database() {
+        let read = |count: &str| {
+            let sessions = [("ESSAI__DATABASE__PERSON_SESSIONS", count)];
+            database(DATABASE, &sessions).map(|database| database.person_sessions.get())
+        };
+        assert_eq!(
+            database(DATABASE, &[])
+                .expect("défaut")
+                .person_sessions
+                .get(),
+            200
+        );
+        assert_eq!(read("255").expect("limite"), 255);
+        for refused in ["0", "256"] {
+            read(refused).expect_err("hors bornes");
+        }
     }
 
     #[test]

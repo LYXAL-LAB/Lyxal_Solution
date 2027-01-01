@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/application/id",
+      "/application/candidateId",
+      "/application/jobOpeningId",
+      "/application/status",
+      "/application/stageId",
+      "/application/createdAt"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/applications/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/application/id",
+        "/application/candidateId",
+        "/application/jobOpeningId",
+        "/application/status",
+        "/application/stageId",
+        "/application/createdAt"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/application/id": 7247348,
+          "/application/status": "in_progress",
+          "/application/candidateId": 7247347,
+          "/application/jobOpeningId": 7247345,
+          "/application/stageId": 42048,
+          "/application/sourcedBy": "system",
+          "/application/sourceType": "manual_upload",
+          "/application/dateApplied": "2024-07-03",
+          "/application/createdAt": "2024-07-03T12:00:19.272728040Z",
+          "/application/lastActivityTimestamp": "2024-07-03T12:00:20.481322049Z",
+          "/application/timeToHire": 0
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "applications": [
+      {
+        "/application/id": 7247348,
+        "/application/status": "in_progress",
+        "/application/candidateId": 7247347,
+        "/application/jobOpeningId": 7247345,
+        "/application/stageId": 42048,
+        "/application/sourcedBy": "system",
+        "/application/sourceType": "manual_upload",
+        "/application/dateApplied": "2024-07-03",
+        "/application/createdAt": "2024-07-03T12:00:19.272728040Z",
+        "/application/lastActivityTimestamp": "2024-07-03T12:00:20.481322049Z",
+        "/application/timeToHire": 0
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

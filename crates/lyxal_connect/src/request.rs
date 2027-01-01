@@ -15,6 +15,7 @@ use base64::engine::general_purpose::STANDARD_NO_PAD;
 use base64::Engine;
 use serde_json::Value;
 
+use crate::body_key::BodyKey;
 use crate::error::{ConnectError, ConnectResult, REQUEST_INVALID};
 use crate::schemes;
 
@@ -85,6 +86,9 @@ pub struct RequestRules<'a> {
     /// En-têtes où le moyen d'authentification met le secret (`api_key_header`,
     /// `composite_key`, `aws_sigv4`), refusés à la fonction de requête.
     pub secret_headers: &'a [&'a str],
+    /// Champs du corps où Rust pose les parties saisies (`body_key`) : la requête authentifiée a
+    /// un corps de la forme déclarée, et aucune ne porte ces noms dans son adresse ni son corps.
+    pub body_key: Option<&'a BodyKey>,
 }
 
 /// Description de requête contrôlée.
@@ -215,6 +219,9 @@ impl RequestDescription {
             named if named == rules.apply => true,
             _ => return Err(invalid("auth : default, none ou le moyen de la connexion")),
         };
+        if let Some(key) = rules.body_key {
+            Self::body_key(key, authenticated, url.as_deref(), &query, body.as_ref())?;
+        }
         Ok(Self {
             method: method.to_string(),
             path,
@@ -226,6 +233,51 @@ impl RequestDescription {
             body,
             authenticated,
         })
+    }
+
+    /// Requête d'un moyen `body_key` : corps de la forme déclarée, sans les noms réservés aux
+    /// parties saisies (membres à crochets compris). Une requête sans authentification n'est tenue
+    /// qu'aux noms réservés.
+    fn body_key(
+        key: &BodyKey,
+        authenticated: bool,
+        url: Option<&str>,
+        query: &[(String, String)],
+        body: Option<&RequestBody>,
+    ) -> ConnectResult<()> {
+        let taken = |field: &str| key.reserves(field);
+        let members = |value: &Value| {
+            value
+                .as_object()
+                .map(|m| m.keys().any(|field| taken(field)))
+        };
+        // Corps de la forme attendue ; nom réservé porté par le corps
+        let (shaped, named) = match body {
+            Some(RequestBody::Form(fields)) => (!key.json, fields.keys().any(|field| taken(field))),
+            Some(RequestBody::Encoded { encoder, value }) => (
+                !key.json && encoder == "form_brackets",
+                members(value).unwrap_or(false),
+            ),
+            Some(RequestBody::Json(value)) => {
+                let found = members(value);
+                (key.json && found.is_some(), found.unwrap_or(false))
+            }
+            _ => (false, false),
+        };
+        let in_url = url
+            .and_then(|url| url.split_once('?'))
+            .is_some_and(|(_, pairs)| {
+                form_urlencoded::parse(pairs.as_bytes()).any(|(field, _)| taken(&field))
+            });
+        if named || in_url || query.iter().any(|(field, _)| taken(field)) {
+            return Err(invalid("champ réservé à la clé de la connexion"));
+        }
+        if authenticated && !shaped {
+            return Err(invalid(
+                "body : formulaire ou objet JSON attendu par le moyen body_key",
+            ));
+        }
+        Ok(())
     }
 
     /// Vrai si l'adresse de la page suivante est un chemin absolu, à rendre complet sur
@@ -479,7 +531,80 @@ mod tests {
     const RULES: RequestRules<'static> = RequestRules {
         apply: "api_key_header",
         secret_headers: &["x-echo-key"],
+        body_key: None,
     };
+
+    #[test]
+    fn body_keys_need_their_body_and_reserve_their_names() {
+        let key = |json: bool| BodyKey {
+            json,
+            fields: BTreeMap::from([("AccessToken".to_string(), "access_token".to_string())]),
+        };
+        let (form, json) = (key(false), key(true));
+        let parse = |value: Value, key: &BodyKey| {
+            RequestDescription::parse(
+                &value,
+                &RequestRules {
+                    apply: "body_key",
+                    secret_headers: &[],
+                    body_key: Some(key),
+                },
+            )
+        };
+        let post = |body: Value| json!({ "method": "POST", "path": ["x"], "auth": "default", "body": body });
+        for (body, key) in [
+            (json!({ "form": {} }), &form),
+            (json!({ "form": { "cours": "1" } }), &form),
+            (
+                json!({ "encoder": "form_brackets", "value": { "cours": [1] } }),
+                &form,
+            ),
+            (json!({ "json": {} }), &json),
+            (json!({ "json": { "Page": { "AccessToken": 1 } } }), &json),
+        ] {
+            assert!(parse(post(body), key).is_ok());
+        }
+        assert!(parse(
+            json!({ "method": "GET", "path": ["x"], "auth": "none" }),
+            &json
+        )
+        .is_ok());
+        for (refused, key) in [
+            (
+                json!({ "method": "GET", "path": ["x"], "auth": "default" }),
+                &form,
+            ),
+            (
+                json!({ "method": "POST", "path": ["x"], "auth": "body_key" }),
+                &json,
+            ),
+            (post(json!({ "json": { "cours": 1 } })), &form),
+            (post(json!({ "form": { "cours": "1" } })), &json),
+            (post(json!({ "json": [1] })), &json),
+            (post(json!({ "json": { "AccessToken": "x" } })), &json),
+            (post(json!({ "form": { "AccessToken": "x" } })), &form),
+            (
+                post(json!({ "encoder": "form_brackets", "value": { "AccessToken": ["x"] } })),
+                &form,
+            ),
+            (
+                json!({ "method": "POST", "path": ["x"], "auth": "default",
+                        "query": { "AccessToken": "x" }, "body": { "json": {} } }),
+                &json,
+            ),
+            (
+                json!({ "method": "POST", "url": "https://api.test/x?a=1&Access%54oken=x",
+                        "auth": "default", "body": { "json": {} } }),
+                &json,
+            ),
+            (
+                json!({ "method": "GET", "path": ["x"], "auth": "none", "query": { "AccessToken": "x" } }),
+                &form,
+            ),
+        ] {
+            assert!(parse(refused.clone(), key).is_err(), "{refused}");
+        }
+    }
 
     fn refused(value: Value) -> String {
         match RequestDescription::parse(&value, &RULES) {

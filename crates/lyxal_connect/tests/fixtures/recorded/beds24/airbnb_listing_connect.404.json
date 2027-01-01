@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "airbnb_user_id": "123456",
+    "airbnb_listing_id": "789012",
+    "action": "importAsNewProperty",
+    "connect": "full"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/channels/airbnb",
+    "query": {},
+    "body_json": [
+      {
+        "airbnbUserId": "123456",
+        "airbnbListingId": "789012",
+        "action": "importAsNewProperty",
+        "connect": "full"
+      }
+    ],
+    "headers": {
+      "token": "jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -54,17 +54,25 @@
       "content-type": "application/json"
     },
     "body": {
-      "isLast": false,
-      "maxResults": 1,
-      "nextPage": "https://exemple.test/a",
-      "self": "https://exemple.test/a",
-      "startAt": 1,
-      "total": 1,
+      "isLast": true,
+      "maxResults": 50,
+      "startAt": 0,
+      "total": 3,
       "values": [
         {
-          "contextId": "exemple",
-          "issueTypeId": "exemple",
-          "projectId": "exemple"
+          "projectId": "10000",
+          "issueTypeId": "10000",
+          "contextId": "10000"
+        },
+        {
+          "projectId": "10000",
+          "issueTypeId": "10001",
+          "contextId": null
+        },
+        {
+          "projectId": "10001",
+          "issueTypeId": "10002",
+          "contextId": "10003"
         }
       ]
     }
@@ -72,13 +80,23 @@
   "output": {
     "contexts": [
       {
-        "contextId": "exemple",
-        "issueTypeId": "exemple",
-        "projectId": "exemple"
+        "projectId": "10000",
+        "issueTypeId": "10000",
+        "contextId": "10000"
+      },
+      {
+        "projectId": "10000",
+        "issueTypeId": "10001",
+        "contextId": null
+      },
+      {
+        "projectId": "10001",
+        "issueTypeId": "10002",
+        "contextId": "10003"
       }
     ]
   },
   "next": {
-    "startAt": 1
+    "startAt": 3
   }
 }

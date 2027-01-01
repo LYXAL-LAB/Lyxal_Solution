@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "limit": 100,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "candidate_email": "john.doe@example.com"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/recruiting/applications",
+    "query": {
+      "limit": "100",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "candidate.email": "john.doe@example.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "title": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

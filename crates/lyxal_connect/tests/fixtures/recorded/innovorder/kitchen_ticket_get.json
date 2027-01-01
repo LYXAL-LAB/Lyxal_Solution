@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1,
+    "order_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/restaurants/1/tickets/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "OK",
+      "message": "Success",
+      "data": {
+        "orderId": "1927060",
+        "ticketNumber": "42",
+        "status": "TO_DO"
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "OK",
+    "message": "Success",
+    "data": {
+      "orderId": "1927060",
+      "ticketNumber": "42",
+      "status": "TO_DO"
+    }
+  }
+}

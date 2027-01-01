@@ -8,10 +8,10 @@ use std::fmt;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::jmap::core::error::{MethodError, MethodErrorKind};
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::request::CoreLimits;
-use crate::jmap::core::types::Id;
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::request::CoreLimits;
+use lyxal_jmap::types::Id;
 
 /// Taille d'un extrait, en octets, au plus.
 pub const MAX_PREVIEW_BYTES: usize = 255;
@@ -88,7 +88,7 @@ pub struct SnippetResponse {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
+    use lyxal_jmap::fields::FromJson;
     use serde_json::json;
 
     #[test]

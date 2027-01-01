@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/authentication/details",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "validToken": true,
+      "token": {
+        "ownerId": 123456,
+        "expiresIn": 82000,
+        "created": "2026-01-02T10:00:00Z",
+        "scopes": [
+          "read:bookings"
+        ],
+        "deviceName": "exemple",
+        "linkedProperties": false,
+        "onlyPropertyId": null,
+        "whiteListOnly": false,
+        "whiteList": []
+      },
+      "diagnostics": {
+        "requestIp": "192.0.2.1"
+      }
+    }
+  },
+  "output": {
+    "account_id": "123456",
+    "account_label": "123456",
+    "scopes": [
+      "read:bookings"
+    ],
+    "only_property_id": null
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "classroom_id": "507f1f77bcf86cd799439011"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/classrooms/507f1f77bcf86cd799439011/slots",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://app.360learning.com/api/v2/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "startDate": "2026-01-15T10:00:00Z",
+        "endDate": "2026-01-15T10:00:00Z",
+        "reportedDuration": 1,
+        "selfRegistration": {},
+        "virtual": false,
+        "maxCapacity": 10,
+        "_id": "507f1f77bcf86cd799439011",
+        "classroomId": "507f1f77bcf86cd799439011",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "name": "My awesome classroom slot",
+        "location": "https://meet.google.com/kdf-zkfz-hje",
+        "trainerIds": [
+          "507f1f77bcf86cd799439011"
+        ],
+        "mediaIds": [
+          "507f1f77bcf86cd799439011"
+        ],
+        "modifiedAt": "2026-01-15T10:00:00Z",
+        "timezone": "Europe/Paris",
+        "webinarProvider": "Microsoft Teams",
+        "hideAttendees": false,
+        "context": {}
+      }
+    ]
+  },
+  "output": [
+    {
+      "startDate": "2026-01-15T10:00:00Z",
+      "endDate": "2026-01-15T10:00:00Z",
+      "reportedDuration": 1,
+      "selfRegistration": {},
+      "virtual": false,
+      "maxCapacity": 10,
+      "_id": "507f1f77bcf86cd799439011",
+      "classroomId": "507f1f77bcf86cd799439011",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "name": "My awesome classroom slot",
+      "location": "https://meet.google.com/kdf-zkfz-hje",
+      "trainerIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "mediaIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "modifiedAt": "2026-01-15T10:00:00Z",
+      "timezone": "Europe/Paris",
+      "webinarProvider": "Microsoft Teams",
+      "hideAttendees": false,
+      "context": {}
+    }
+  ],
+  "next": {
+    "url": "https://app.360learning.com/api/v2/page-2"
+  }
+}

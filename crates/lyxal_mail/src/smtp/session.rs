@@ -705,6 +705,7 @@ impl SmtpSession {
                     .map(|account| TargetAccount {
                         account: account.account,
                         sieve: account.sieve,
+                        vacation: account.vacation,
                     })
                     .collect(),
             });

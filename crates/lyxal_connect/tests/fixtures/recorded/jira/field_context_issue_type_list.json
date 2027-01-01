@@ -23,17 +23,22 @@
       "content-type": "application/json"
     },
     "body": {
-      "isLast": false,
-      "maxResults": 1,
-      "nextPage": "https://exemple.test/a",
-      "self": "https://exemple.test/a",
-      "startAt": 1,
-      "total": 1,
+      "isLast": true,
+      "maxResults": 100,
+      "startAt": 0,
+      "total": 3,
       "values": [
         {
-          "contextId": "exemple",
-          "isAnyIssueType": false,
-          "issueTypeId": "exemple"
+          "contextId": "10001",
+          "issueTypeId": "10010"
+        },
+        {
+          "contextId": "10001",
+          "issueTypeId": "10011"
+        },
+        {
+          "contextId": "10002",
+          "isAnyIssueType": true
         }
       ]
     }
@@ -41,13 +46,20 @@
   "output": {
     "mappings": [
       {
-        "contextId": "exemple",
-        "isAnyIssueType": false,
-        "issueTypeId": "exemple"
+        "contextId": "10001",
+        "issueTypeId": "10010"
+      },
+      {
+        "contextId": "10001",
+        "issueTypeId": "10011"
+      },
+      {
+        "contextId": "10002",
+        "isAnyIssueType": true
       }
     ]
   },
   "next": {
-    "startAt": 1
+    "startAt": 3
   }
 }

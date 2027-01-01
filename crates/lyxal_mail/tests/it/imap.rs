@@ -13,7 +13,8 @@ use async_trait::async_trait;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use bytes::Bytes;
-use lyxal_mail::imap::{ChangeHub, ImapConfig, ImapHandler, ImapServices};
+use lyxal_mail::changes::ChangeHub;
+use lyxal_mail::imap::{ImapConfig, ImapHandler, ImapServices};
 use lyxal_mail::login::{LoginAttempt, LoginRefusal, MailAuthenticator, MailUser};
 use lyxal_mail::models::{ExpungeParams, FlagsSetParams, Message, MessageTarget};
 use lyxal_mail::net::{

@@ -25,7 +25,7 @@ d'API n'a encore été fait pour ces services.
 | Nango | 65fa432 | 1 931 |
 
 - Réunion avec l'inventaire : 5 670 noms, avec quelques doublons d'écriture. 1 364 sont dans au moins deux des cinq projets, 427 dans trois, 106 dans quatre, 68 dans les cinq.
-- Chez nous : 158 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P6 compris, non reproposés.
+- Chez nous : 179 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P10 compris, non reproposés.
 - Manquants présents dans au moins 4 des 7 sources : **517**, ces 5 compris. Liste en annexe A.
 - Présents dans les 7 sources et manquants : OpenAI, LinkedIn, Wufoo, Clockify, Customer.io, PagerDuty, Copper, Harvest, Okta, Reddit.
 - 179 services présents dans au moins deux projets ouverts manquaient à notre inventaire ; notables : Akeneo, TikTok Ads, Lightspeed Retail, Sage HR, Zoho Expense, Fleetio, Plaid, Pretix, Threads, Saleor, BigQuery.
@@ -44,59 +44,23 @@ d'API n'a encore été fait pour ces services.
 
 ## 3. Lots proposés, dans l'ordre
 
-Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ». Le lot P5 (Jira, Confluence, GitLab, Bitbucket, Miro, Smartsheet) aussi : « Connecteurs du lot P5 ». Le lot P6 (Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo, Samsara) aussi : « Connecteurs du lot P6 ».
+Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ». Le lot P5 (Jira, Confluence, GitLab, Bitbucket, Miro, Smartsheet) aussi : « Connecteurs du lot P5 ». Le lot P6 (Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo, Samsara) aussi : « Connecteurs du lot P6 ». Le lot P7 (360Learning, Edusign, Wedof, Dendreo, Moodle) aussi, Digiforma excepté : « Connecteurs du lot P7 ». Le lot P8 (Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee, Workable) aussi : « Connecteurs du lot P8 ». Le lot P9 (Mews, Cloudbeds, Guesty, Hostaway, Beds24) aussi, Smoobu excepté : « Connecteurs du lot P9 ». Le lot P10 (Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder, HubRise) aussi : « Connecteurs du lot P10 ».
 
 Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P7 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
 
-### Lot P7 — Formation
+### Lot P7 — Formation (reste à faire)
 
 
 | Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
 |---|---|---|---|---|---|---|
-| **Digiforma** | absent des sources | Organismes de formation, français | [V] adresse GraphQL `app.digiforma.com/api/v1/graphql` répond ; schéma non lu | [S] Bearer | à mesurer | Introspection sans compte non essayée ; jeton délivré par leur support |
-| **Dendreo** | absent des sources | Organismes de formation, français | [V] `developers.dendreo.com` (HTML, ~262 appels cités) | [S] clé, sous-domaine | ~200 op. | Description à écrire |
-| **Edusign** | 3/7 (MK PD Z) Z2881 | Émargement, français | [V] `developers.edusign.com/llms.txt` : 362 pages à bloc OpenAPI ; Pipedream (16) | [V] jeton (refus « no token ») | [S] ~300 op. | — |
-| **360Learning** | absent des sources | Formation en entreprise, français | [V] `360learning.readme.io/reference/llms.txt` : 226 pages à bloc OpenAPI | [S] client_credentials | ~200 op. | — |
-| **Moodle** | 3/7 (MK PD Z) Z2001 | Plateforme libre d'enseignement | [S] services web de l'instance ; doc officielle non lisible (403) | [S] jeton | à mesurer | Jeton passé en paramètre d'adresse [S] |
+| **Digiforma** | absent des sources | Organismes de formation, français | [V] adresse GraphQL `app.digiforma.com/api/v1/graphql` ; l'introspection sans compte répond « Introspection is not allowed without authentication » (2026-12-30) | [S] Bearer | à mesurer | **Un compte** : jeton délivré par leur support. Rien n'est deviné |
 
 
-### Lot P8 — RH et recrutement
-
+### Reste du lot P9 — Hôtellerie et location saisonnière
 
 | Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
 |---|---|---|---|---|---|---|
-| **Welcome to the Jungle** | absent des sources | Recrutement, français | [V] `developers.welcomekit.co/llms.txt` (Markdown, sans bloc OpenAPI) | [S] jeton | [S] ~40 op. | Description à écrire |
-| **Teamtailor** | 4/7 (AB MK NG Z) Z895 | Recrutement | [V] collection Postman officielle, 197 requêtes | [S] jeton, en-tête de version, corps JSON:API (déjà géré) | 197 op. | Conversion Postman |
-| **Personio** | 4/7 (MK NG PD Z) Z552 | SIRH européen | [V] `personio/api-docs` `personio-personnel-data-api-oa3.yaml` | [S] appel de connexion | 29 op. (+ API v2) | — |
-| **Hibob** | 4/7 (AB MK NG Z) Z496 | SIRH | [V] `apidocs.hibob.com/reference/llms.txt` : 322 pages à bloc OpenAPI | [S] Basic | ~250 op. | — |
-| **Recruitee** | 4/7 (AB NG PD Z) Z426 | Recrutement | [V] pages à bloc OpenAPI (14 listées) | [S] Bearer | à mesurer | Liste des pages incomplète |
-| **Workable** | 6/7 (AB AP MK n8n NG Z) Z837 | Recrutement | [V] 110 pages à bloc OpenAPI | [S] Bearer, sous-domaine | ~100 op. | — |
-
-
-### Lot P9 — Hôtellerie et location saisonnière
-
-
-| Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
-|---|---|---|---|---|---|---|
-| **Mews** | 2/7 (PD Z) Z579 | PMS hôtelier très présent en Europe | [V] `api.mews.com/Swagger/connector/swagger.json` ; Pipedream (30) | [S] deux jetons dans le corps de chaque appel | 225 op. | Secrets dans le corps : à vérifier contre notre format (voir ajout A1) |
-| **Cloudbeds** | 5/7 (AB MK NG PD Z) Z547 | PMS | [V] `llms.txt` : 710 pages à bloc OpenAPI | [S] OAuth 2.0 ou clé | [S] 300+ op. | — |
-| **Guesty** | 2/7 (MK Z) Z471 | Location saisonnière | [V] 391 pages à bloc OpenAPI | [S] client_credentials | ~350 op. | — |
-| **Smoobu** | absent des sources | Location saisonnière | [V] `docs.smoobu.com` (HTML, ~41 appels) | [S] clé en en-tête | ~40 op. | Description à écrire |
-| **Beds24** | absent des sources | Location saisonnière | [V] `api.beds24.com/v2/apiV2.yaml` | [S] jeton renouvelé par appel | 38 op. | — |
-| **Hostaway** | 3/7 (MK PD Z) Z370 | Location saisonnière | [V] `api.hostaway.com/documentation` (HTML, ~137 appels) | [S] client_credentials | ~130 op. | Description à écrire |
-
-
-### Lot P10 — Caisse et restauration
-
-
-| Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
-|---|---|---|---|---|---|---|
-| **Lightspeed (X-Series)** | 2/7 (AB NG) | Caisse commerce | [V] `llms.txt` : 219 pages à bloc OpenAPI ; Airbyte `source-lightspeed-retail` (24 flux) | [S] OAuth 2.0 ou jeton, sous-domaine | ~200 op. | — |
-| **Lightspeed Restaurant (K-Series)** | 1/7 (NG) | Caisse restaurant, plusieurs milliers de clients en France (éditeur) | [V] `api-portal.lsk.lightspeed.app/llms.txt` | [S] OAuth 2.0 | à mesurer | Pas de bloc OpenAPI dans la page lue |
-| **Innovorder** | absent des sources | Caisse restaurant, français | [V] `developers.innovorder.io/llms-full.txt` | [V] Bearer ou X-API-Key selon les appels | [S] ~400 op. (528 chemins cités) | Description à écrire |
-| **HubRise** | 1/7 (NG) | Relie caisses françaises et plateformes de livraison | [V] `hubrise.com/developers/api/…` (HTML) | [S] OAuth 2.0, jeton en en-tête | [S] ~60 op. | Description à écrire |
-| **TheFork** | absent des sources | Réservation de restaurant | [V] `docs.thefork.io/B2B-API/` | [S] client_credentials | à mesurer | Accès partenaire probable |
-
+| **Smoobu** | absent des sources | Location saisonnière | [V] `docs.smoobu.com` (HTML, ~41 appels) | [V] clé et signature HMAC-SHA256 de chaque requête | ~40 op. | Ajout A8, à décider par le CTO |
 
 ### Lot P11 — Expédition et places de marché
 
@@ -282,15 +246,15 @@ Ordre conseillé : A2 et A5 d'abord, car ils débloquent le plus. Chaque ajout r
 
 | Ajout | Débloque | Preuve du besoin |
 |---|---|---|
-| **A1** — valeur de la configuration posée dans un en-tête ; secret posé dans le corps | Harvest (`Harvest-Account-Id`), Copper si `composite_key` ne suffit pas, Mews (deux jetons dans le corps) | `ROADMAP.md` ; Airbyte `source-harvest`, `source-copper` ; corps de Mews [S] |
+| **A1** — valeur de la configuration posée dans un en-tête | Harvest (`Harvest-Account-Id`), Copper si `composite_key` ne suffit pas | `ROADMAP.md` ; Airbyte `source-harvest`, `source-copper` |
 | **A2** — envoi de fichier en plusieurs parties, fichiers de plus de 4 Mio, GET à corps | Docage (1 152 op., `api.docage.com/openapi/v2-fr.json`), Universign, Goodflag, Dropbox Sign complet, Mindee, Canva, DeepL fichiers, médias WordPress ; complète aussi des connecteurs livrés (Sellsy, Factorial, Procore, Evoliz) | `ROADMAP.md`, descriptions lues |
-| **A3** — page suivante lue dans des en-têtes de réponse | Fieldwire (`X-Has-More`), OVHcloud API v2 | `ROADMAP.md` ; `developers.fieldwire.com/llms.txt` |
+| **A3** — page suivante lue dans des en-têtes de réponse | **Fait au lot P10** (`next_header` de `cursor_param`). Fieldwire devient faisable : curseur lu dans `X-Last-Synced-At` ; `X-Has-More` n'est pas lu, la fin de liste se reconnaît à une page vide (`stop_on_empty`), à vérifier. OVHcloud API v2 : à étudier avec ce style | `developers.fieldwire.com/llms.txt` ; `CONNECTORS.md` §5 |
 | **A4** — secret dans le chemin de l'adresse | Telegram (rang Zapier 57, 6 sources sur 7) | description non officielle `PaulSonOfLars/telegram-bot-api-spec` `api.json` ; n8n, Activepieces (48) |
 | **A5** — réseaux sociaux : identifiant rendu dans un en-tête, en-tête de version, jeton de page tiré du jeton d'utilisateur | LinkedIn (7 sources sur 7), Facebook Pages (rang 60), Instagram (80), Facebook Lead Ads (rang 14), Meta Ads, TikTok | `ROADMAP.md` pour LinkedIn ; jeton de page [S]. Agrément de l'éditeur aussi nécessaire (§5) |
 | **A6** — corps et réponses XML, SOAP | Mondial Relay (API 2 en XML sur HTTP, recherche de point relais encore en SOAP), Chronopost, écriture PrestaShop avant la version 9, Amazon S3 | PDF Mondial Relay `storage.mondialrelay.fr/Présentation des WebServices V1.2-1.pdf` (lu par la recherche web) ; Chronopost non vérifié. Contournement déjà livré : Sendcloud et Boxtal |
-| **A7** — variantes de signature des webhooks (date ISO, corps + date, corps + adresse, HMAC-SHA512, ECDSA, PBKDF2) | déclencheurs de connecteurs livrés : Zendesk, Webflow, Klaviyo, BambooHR, Trello, SendGrid, Weezevent | `ROADMAP.md`. Les trois dernières variantes relèvent de `lyxal_crypto` |
-| **A8** — signature HMAC propre de chaque requête | Worldline Direct, ancienne API d'OVHcloud, Outscale | schéma Worldline [S]. Besoin `lyxal_crypto` à étudier |
-| **A9** — conversion de collections Postman | Teamtailor (197) | collection lue. Outil de génération seulement |
+| **A7** — variantes de signature des webhooks (date ISO, corps + date, corps + adresse, HMAC-SHA512, ECDSA, PBKDF2) | déclencheurs de connecteurs livrés : Zendesk, Webflow, Klaviyo, BambooHR, Trello, SendGrid, Weezevent, Hibob | `ROADMAP.md`. Les trois dernières variantes relèvent de `lyxal_crypto` |
+| **A8** — signature HMAC propre de chaque requête | Worldline Direct, ancienne API d'OVHcloud, Outscale, Smoobu | schéma Worldline [S] ; `docs.smoobu.com` [V]. Besoin `lyxal_crypto` à étudier |
+| **A9** — conversion de collections Postman | Teamtailor livré au lot P8, sa collection ayant été convertie hors du dépôt ; Rise Up et les autres éditeurs qui ne publient qu'une collection | outil de génération seulement, à écrire |
 
 **Hors du modèle HTTP, décision à part** : bases de données (PostgreSQL, MySQL, SQL Server, MongoDB), SFTP / FTP, IMAP et SMTP génériques. Elles sont très utilisées dans n8n et demandées par les ETI (export Sage ou EBP par fichier), mais relèvent d'autres briques que `lyxal_connect`.
 
@@ -313,7 +277,7 @@ Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de
 | La Poste (portail développeurs), France Travail, Météo-France | Compte gratuit | Descriptions servies à un compte |
 | Swile, Edenred, Skello, Combo, Eurecia, Nibelis, Kelio | Accès partenaire RH et titres-restaurant | Injoignable d'ici ou derrière connexion |
 | Agicap, Mangopay, Lyra, Monext, Shine | Accès développeur | Mangopay : fichier refusé sans connexion [V] |
-| Zelty, Zenchef, L'Addition, Hiboutik, Cashpad, TheFork | Accès partenaire caisse et réservation | Hiboutik : vraie description servie par compte [V] |
+| Zelty, Zenchef, L'Addition, Hiboutik, Cashpad | Accès partenaire caisse et réservation | Hiboutik : vraie description servie par compte [V] |
 | Mirakl, Cdiscount (Octopia), leboncoin, ManoMano | Accès partenaire place de marché | Descriptions non servies ou injoignables |
 | Hektor (La Boîte Immo), Modelo / Netty, Périclès, Apimo | Accès passerelle immobilier | Seul Apimo a une page publique |
 | Pappers | Clé d'essai | Refus depuis cet environnement (403) |
@@ -327,9 +291,9 @@ Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de
 | Verdict | Services | Preuve |
 |---|---|---|
 | **Faisable maintenant** (description lisible trouvée depuis) | HiPay, Lemonway, Colissimo, Clever Cloud, Mattermost, Okta, Discourse, NocoDB, 5 services Zoho | adresses en partie 3 |
-| **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | Copper, Welcome to the Jungle, Powens, Batch, Universign, Goodflag, Lightspeed, Mention (lectures) | partie 3 |
+| **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | Copper, Powens, Batch, Universign, Goodflag, Mention (lectures) ; Fieldwire (ajout A3 fait) | partie 3 |
 | **Faisable, intérêt à décider** | Societe.com (référence HTML de 1 Mo, API payante), Didomi (`api.didomi.io/docs`, description inexacte à corriger à la main) | vérifié |
-| **Petit ajout nécessaire** | Telegram (A4), Harvest (A1), Fieldwire (A3), Docage (A2), LinkedIn (A5), Mondial Relay et Chronopost (A6), Outscale (A8) | partie 4 |
+| **Petit ajout nécessaire** | Telegram (A4), Harvest (A1), Docage (A2), LinkedIn (A5), Mondial Relay et Chronopost (A6), Outscale (A8) | partie 4 |
 | **Accès de l'éditeur nécessaire** | Cegid, EBP, Sage 50 et 100, Silae, Tiime, Iopole, Libeo, Esker, Generix, Docoon, iPaidThat, Edenred, Swile, Combo, Skello, Mangopay, Lyra, Monext, Shine, Agicap, Mirakl, Cdiscount, leboncoin, Hiboutik, Zelty, Zenchef, PlanRadar, Finalcad, Archireport, Divalto, Diabolocom, Sarbacane, Plezi, Kaspr, Pappers, La Poste (hors Colissimo), France Travail, Météo-France, Urssaf, XP Z12-013, autres API de Chorus Pro | partie 5 |
 | **Rien de neuf trouvé ou non réexaminé en détail** | Expensya, N2F, WiziShop, Oodrive Sign, Contralia, Axeptio, Gandi (HTML), IONOS (401), Sitadel, Gels des avoirs | — |
 | **Écarté, inchangé** | Treezor (certificat client), DSN et DPAE (plan propre) | `ROADMAP.md` |

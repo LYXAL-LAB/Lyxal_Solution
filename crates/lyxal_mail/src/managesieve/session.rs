@@ -16,7 +16,6 @@ use lyxal_mail_proto::managesieve::{
     Received, Receiver, Request, ResponseCode, Status,
 };
 use lyxal_mail_proto::sasl::{read_plain, Credentials, SaslData, SaslError};
-use lyxal_mail_proto::sieve::{CompileError, CompileLimits, Compiler, ScriptSummary};
 use lyxal_surreal::ToSql;
 use std::net::IpAddr;
 use std::sync::Arc;
@@ -28,13 +27,14 @@ use super::config::MAX_AUTH_FAILURES;
 use super::errors::response_for;
 use super::Shared;
 use crate::error::MailError;
-use crate::login::{LoginAttempt, LoginRefusal, MailUser};
+use crate::login::{LoginAttempt, LoginRefusal, MailUser, TOO_MANY_SESSIONS};
 use crate::models::{
     AccountGetParams, SettingsGetParams, SieveActivateParams, SieveRenameParams,
     SieveScriptGetParams, SieveScriptListParams, SieveScriptPutParams, SieveScriptRefParams,
     SieveSpaceParams, SieveSummary,
 };
 use crate::net::{AccountGuard, MailProtocol, NetError, Session, SessionEnd};
+use crate::sieve::check_script;
 use crate::smtp::Network;
 use crate::store::MailStore;
 
@@ -122,21 +122,8 @@ pub(crate) struct ManageSieveSession {
     literal_memory_refused: bool,
 }
 
-/// Résumé de la compilation au format de la base.
-fn stored_summary(summary: ScriptSummary) -> SieveSummary {
-    SieveSummary {
-        requires: summary.requires,
-        redirect: summary.redirect,
-        redirect_dynamic: summary.redirect_dynamic,
-        vacation: summary.vacation,
-        reject: summary.reject,
-        editheader: summary.editheader,
-        include: summary.include,
-    }
-}
-
 /// Nom de script reçu : chaîne UTF-8 mise en forme NFC (plan §4.6, comme `CREATE` d'IMAP) ;
-/// les autres règles (longueur, caractères de contrôle, `vacation`) sont celles de la base.
+/// les autres règles (longueur, caractères de contrôle) sont celles de la base.
 fn script_name(argument: &Argument) -> Option<String> {
     if !argument.is_string() {
         return None;
@@ -848,6 +835,11 @@ impl ManageSieveSession {
                 );
                 Flow::Continue
             }
+            LoginRefusal::Full => {
+                self.auth_log(refusal.as_str());
+                self.reply_no(Some(ResponseCode::TryLater), TOO_MANY_SESSIONS);
+                Flow::Continue
+            }
         }
     }
 
@@ -889,6 +881,7 @@ impl ManageSieveSession {
                 self.reply_no(Some(ResponseCode::TryLater), "Temporarily unavailable.");
                 Err(Flow::Continue)
             }
+            Err(refusal @ LoginRefusal::Full) => Err(self.login_failed(refusal)),
             Err(refusal) => {
                 self.auth_log(refusal.as_str());
                 Err(self.bye(None, "Authentication no longer valid."))
@@ -990,36 +983,19 @@ impl ManageSieveSession {
     /// Compile un script (UTF-8 exigé) hors de la boucle asynchrone, sous la taille d'un script
     /// de l'organisation ; rend le texte (le littéral reçu, sans copie) et son résumé, ou la
     /// réponse `NO` déjà écrite (erreur de compilation avec sa ligne).
-    async fn compile(&mut self, script: Vec<u8>) -> Option<(String, ScriptSummary)> {
+    async fn compile(&mut self, script: Vec<u8>) -> Option<(String, SieveSummary)> {
         let limit = self
             .user
             .as_ref()
             .map_or(0, |user| user.max_script_bytes as usize);
-        let Ok(text) = String::from_utf8(script) else {
-            self.shared.metrics.invalid();
-            self.reply_no(None, "Script is not valid UTF-8.");
-            return None;
-        };
         let profile = self.shared.profile.clone();
-        let compiled = tokio::task::spawn_blocking(move || {
-            let compiler = Compiler::new(
-                &profile,
-                CompileLimits {
-                    max_script_bytes: limit,
-                    ..CompileLimits::default()
-                },
-            );
-            let summary = compiler
-                .compile(text.as_bytes())
-                .map(|compiled| compiled.summary());
-            summary.map(|summary| (text, summary))
-        })
-        .await;
+        let compiled =
+            tokio::task::spawn_blocking(move || check_script(&profile, script, limit)).await;
         match compiled {
             Ok(Ok(compiled)) => Some(compiled),
             Ok(Err(error)) => {
                 self.shared.metrics.invalid();
-                self.compile_failed(&error);
+                self.reply_no(None, &error.to_string());
                 None
             }
             Err(_) => {
@@ -1034,15 +1010,9 @@ impl ManageSieveSession {
         }
     }
 
-    /// Erreur de compilation rendue au client (`NO "line N: …"`) ; jamais journalisée (elle
-    /// peut reprendre une partie du script).
-    fn compile_failed(&mut self, error: &CompileError) {
-        self.reply_no(None, &error.to_string());
-    }
-
     /// Avertissement d'un script accepté : redirection présente alors que l'organisation
     /// refuse les redirections hors de l'installation (sautées à la réception, question Q1).
-    fn accepted(&mut self, summary: &ScriptSummary, text: &str) {
+    fn accepted(&mut self, summary: &SieveSummary, text: &str) {
         let external_refused = self
             .user
             .as_ref()
@@ -1081,7 +1051,7 @@ impl ManageSieveSession {
                 account: None,
                 name,
                 content,
-                summary: stored_summary(summary.clone()),
+                summary: summary.clone(),
                 version: None,
             })
             .await

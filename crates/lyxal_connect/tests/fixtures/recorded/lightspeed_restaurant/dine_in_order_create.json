@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "third_party_reference": "MyAwesomeThirdPartyReference",
+    "endpoint_id": "MY-AWESOME-ENDPOINT-ID",
+    "customer_info": {
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "thirdPartyReference": "ZEN-7074522d-c71d-403f",
+      "email": "jane.doe@example.com",
+      "contactNumberAsE164": "+14155552671",
+      "notes": "Notes about the customer.",
+      "salutation": "Mr.",
+      "sendEmailReceipts": true
+    },
+    "order_note": "Sample Order Note",
+    "max_time_to_attempt_order_deliver_to_pos": 60000,
+    "staff_id": 1234567890,
+    "account_profile_code": "LOCALORDER",
+    "scheduled_time_for_order_as_iso8601": "2024-04-04T09:42:00.000+00:00",
+    "collection_code": "ABC-1234",
+    "order_collection_time_as_iso8601": "2024-04-04T09:42:00.000+00:00",
+    "account_id": "1234567890",
+    "account_identifier": "A1235.89",
+    "table_number": "1",
+    "client_count": 4,
+    "target_printer_profile_id": 1773881235
+  },
+  "request": {
+    "method": "POST",
+    "path": "/o/op/1/order/local",
+    "query": {},
+    "body_json": {
+      "businessLocationId": 45454565682155,
+      "thirdPartyReference": "MyAwesomeThirdPartyReference",
+      "endpointId": "MY-AWESOME-ENDPOINT-ID",
+      "customerInfo": {
+        "firstName": "Jane",
+        "lastName": "Doe",
+        "thirdPartyReference": "ZEN-7074522d-c71d-403f",
+        "email": "jane.doe@example.com",
+        "contactNumberAsE164": "+14155552671",
+        "notes": "Notes about the customer.",
+        "salutation": "Mr.",
+        "sendEmailReceipts": true
+      },
+      "orderNote": "Sample Order Note",
+      "maxTimeToAttemptOrderDeliverToPos": 60000,
+      "staffId": 1234567890,
+      "accountProfileCode": "LOCALORDER",
+      "scheduledTimeForOrderAsIso8601": "2024-04-04T09:42:00.000+00:00",
+      "collectionCode": "ABC-1234",
+      "orderCollectionTimeAsIso8601": "2024-04-04T09:42:00.000+00:00",
+      "accountId": "1234567890",
+      "accountIdentifier": "A1235.89",
+      "tableNumber": "1",
+      "clientCount": 4,
+      "targetPrinterProfileId": 1773881235
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "ok"
+    }
+  },
+  "output": {
+    "status": "ok"
+  }
+}

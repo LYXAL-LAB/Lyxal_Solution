@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "title": "exemple",
+    "questionnaire": {
+      "sections": [
+        {
+          "body": "exemple",
+          "questions": []
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/spi/v3/review-cycles/templates",
+    "query": {},
+    "body_json": {
+      "title": "exemple",
+      "questionnaire": {
+        "sections": [
+          {
+            "body": "exemple",
+            "questions": []
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "template-spi-review-1",
+      "title": "SPI Review Q1",
+      "updated_at": "2021-01-01T00:00:00Z",
+      "version": 1,
+      "questionnaire": {
+        "sections": [
+          {
+            "id": "section1",
+            "body": "Section 1: General Questions",
+            "questions": [
+              {
+                "id": "question1",
+                "body": "A question about performance",
+                "type": "star_rated"
+              },
+              {
+                "id": "question2",
+                "body": "Overall rating",
+                "type": "star_rated",
+                "metadata": {
+                  "mandatory": true,
+                  "semantic_type": "overall_rating"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "id": "template-spi-review-1",
+    "title": "SPI Review Q1",
+    "updated_at": "2021-01-01T00:00:00Z",
+    "version": 1,
+    "questionnaire": {
+      "sections": [
+        {
+          "id": "section1",
+          "body": "Section 1: General Questions",
+          "questions": [
+            {
+              "id": "question1",
+              "body": "A question about performance",
+              "type": "star_rated"
+            },
+            {
+              "id": "question2",
+              "body": "Overall rating",
+              "type": "star_rated",
+              "metadata": {
+                "mandatory": true,
+                "semantic_type": "overall_rating"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

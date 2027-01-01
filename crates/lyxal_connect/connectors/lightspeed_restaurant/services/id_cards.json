@@ -1,0 +1,261 @@
+{
+  "operations": [
+    {
+      "id": "id_card_batch_create",
+      "effect": "write",
+      "scopes": [
+        "id-cards"
+      ],
+      "labels": {
+        "fr": "Créer un lot de cartes d'identification",
+        "en": "Create an ID card batch"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*\\S.*"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "id-cards",
+          "v1",
+          "business-locations",
+          "input.business_location_id",
+          "batches"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "id_card_create",
+      "effect": "write",
+      "scopes": [
+        "id-cards"
+      ],
+      "labels": {
+        "fr": "Créer des cartes d'identification",
+        "en": "Create ID cards"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "batch_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "card_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "id-cards",
+          "v1",
+          "business-locations",
+          "input.business_location_id",
+          "batches",
+          "input.batch_id",
+          "cards"
+        ],
+        "body": {
+          "json": {
+            "cardCount": "input.card_count"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "id_card_get",
+      "effect": "read",
+      "scopes": [
+        "id-cards"
+      ],
+      "labels": {
+        "fr": "Lire une carte d'identification",
+        "en": "Get an ID card"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "card_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "id-cards",
+          "v1",
+          "business-locations",
+          "input.business_location_id",
+          "cards",
+          "input.card_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "id_card_consumer_update",
+      "effect": "write",
+      "scopes": [
+        "id-cards"
+      ],
+      "labels": {
+        "fr": "Modifier le nom porté par une carte",
+        "en": "Update the name of an ID card's consumer"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "card_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*[^\\s\\p{Z}\\p{C}].*"
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*[^\\s\\p{Z}\\p{C}].*"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "id-cards",
+          "v1",
+          "business-locations",
+          "input.business_location_id",
+          "cards",
+          "input.card_id",
+          "consumer"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

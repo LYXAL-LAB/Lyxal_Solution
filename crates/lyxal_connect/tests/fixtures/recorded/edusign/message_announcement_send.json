@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "content": [
+      {
+        "title": "exemple",
+        "body": "exemple"
+      }
+    ],
+    "delivery": "push_and_inbox",
+    "recipients": {
+      "type": "all"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/messages/announcements",
+    "query": {},
+    "body_json": {
+      "content": [
+        {
+          "title": "exemple",
+          "body": "exemple"
+        }
+      ],
+      "delivery": "push_and_inbox",
+      "recipients": {
+        "type": "all"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messageId": "exemple",
+      "targetedCount": 1
+    }
+  },
+  "output": {
+    "messageId": "exemple",
+    "targetedCount": 1
+  }
+}

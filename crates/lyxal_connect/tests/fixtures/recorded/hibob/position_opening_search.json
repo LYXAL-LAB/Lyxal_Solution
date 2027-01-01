@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/positionOpening/positionOpeningName"
+    ],
+    "filters": [
+      {
+        "fieldId": "/positionOpening/status",
+        "operator": "equals",
+        "values": [
+          "vacant"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/positions/position-openings/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/positionOpening/positionOpeningName"
+      ],
+      "filters": [
+        {
+          "fieldId": "/positionOpening/status",
+          "operator": "equals",
+          "values": [
+            "vacant"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "positionOpeningEntries": [
+        [
+          {
+            "/positionOpening/updateEffectiveDate": {},
+            "/positionOpening/status": {},
+            "/positionOpening/actualStartDate": {},
+            "/positionOpening/filledBy": {},
+            "/positionOpening/recruitmentStatus": {},
+            "/positionOpening/positionOpeningName": {},
+            "/positionOpening/expectedStartDate": {},
+            "/positionOpening/positionId": {}
+          }
+        ]
+      ],
+      "response_metadata": {
+        "next_cursor": "exemple"
+      }
+    }
+  },
+  "output": {
+    "positionOpeningEntries": [
+      [
+        {
+          "/positionOpening/updateEffectiveDate": {},
+          "/positionOpening/status": {},
+          "/positionOpening/actualStartDate": {},
+          "/positionOpening/filledBy": {},
+          "/positionOpening/recruitmentStatus": {},
+          "/positionOpening/positionOpeningName": {},
+          "/positionOpening/expectedStartDate": {},
+          "/positionOpening/positionId": {}
+        }
+      ]
+    ],
+    "response_metadata": {
+      "next_cursor": "exemple"
+    }
+  }
+}

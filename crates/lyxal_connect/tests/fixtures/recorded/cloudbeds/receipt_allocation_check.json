@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": 1,
+    "source_id": 1,
+    "source_kind": "GROUP_PROFILE",
+    "payment_amount": 2,
+    "allocations": [
+      {
+        "transactionId": 1,
+        "amount": 2
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/fiscal-document/v1/fiscal-documents/receipt/validate-allocations",
+    "query": {},
+    "body_json": {
+      "sourceId": 1,
+      "sourceKind": "GROUP_PROFILE",
+      "paymentAmount": 2,
+      "allocations": [
+        {
+          "transactionId": 1,
+          "amount": 2
+        }
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true
+    }
+  },
+  "output": {
+    "success": true
+  }
+}

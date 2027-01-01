@@ -11,7 +11,8 @@
 //! sonde « dégradé ») ; deux nœuds sur la même base ; conflits avec les remises (§10.5).
 
 use bytes::Bytes;
-use lyxal_mail::imap::{ChangeHub, ChangeHubSettings, ImapChangesWorker, ImapConfig};
+use lyxal_mail::changes::{ChangeHub, ChangeHubSettings, ChangesWorker, Feed};
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::models::{ExpungeParams, FlagsSetParams, MessageTarget};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::{Delivery, DeliveryFlags, MailHealthCheck};
@@ -36,7 +37,7 @@ pub(crate) struct Running {
 }
 
 pub(crate) fn run_worker(hub: &ChangeHub, bench: &Bench) -> Running {
-    let worker = ImapChangesWorker::new(hub.clone(), bench.client.clone()).expect("worker");
+    let worker = ChangesWorker::new(hub.clone(), bench.client.clone()).expect("worker");
     let cancel = CancellationToken::new();
     let descriptor = worker.descriptor().clone();
     let ctx = WorkerContext::new(
@@ -59,9 +60,9 @@ impl Running {
     }
 }
 
-async fn until_live(hub: &ChangeHub, generation: u64) {
+pub(crate) async fn until_live(hub: &ChangeHub, generation: u64) {
     let started = Instant::now();
-    while !(hub.is_live() && hub.generation() >= generation) {
+    while !(hub.inactive_for().is_none() && hub.generation() >= generation) {
         assert!(started.elapsed() < Duration::from_secs(10), "requête LIVE");
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
@@ -445,11 +446,73 @@ async fn qresync_select_vanished_earlier_and_fallback_after_purge() {
     assert!(last(&fetched).starts_with("l OK"), "{fetched}");
 }
 
+/// Attente entre une remise et son annonce, à lancer seule : la durée dépend de la machine.
 #[tokio::test]
-async fn idle_announces_deliveries_expunges_and_flags_within_a_second() {
+#[ignore = "mesures, binaire optimisé, à la main"]
+async fn idle_announces_within_a_second() {
+    let (bench, jean) = jean_bench().await;
+    let hub = ChangeHub::default();
+    let worker = run_worker(&hub, &bench);
+    until_live(&hub, 1).await;
+    let server = serve_jean(&bench, &jean, ImapConfig::default(), hub.clone()).await;
+    let (mut idle, _) = Client::connect(&server).await;
+    idle.login("jean@alpha.test").await;
+    idle.command("a", "SELECT INBOX").await;
+    idle.send("b IDLE\r\n").await;
+    assert_eq!(idle.line().await.as_deref(), Some("+ idling"));
+    let (mut deposits, mut lives, mut reads, mut totals) = (vec![], vec![], vec![], vec![]);
+    for _ in 0..20 {
+        let mut live = hub.subscribe(&jean.account);
+        let started = Instant::now();
+        // Requête LIVE reçue par le nœud, puis relecture du dossier par la session
+        let ((deposit, live), total) = tokio::join!(
+            async {
+                tokio::join!(
+                    async {
+                        deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+                        started.elapsed()
+                    },
+                    async {
+                        live.changed().await;
+                        started.elapsed()
+                    }
+                )
+            },
+            async {
+                read_until_contains(&mut idle, " EXISTS").await;
+                started.elapsed()
+            }
+        );
+        deposits.push(deposit);
+        lives.push(live.saturating_sub(deposit));
+        reads.push(total.saturating_sub(live));
+        totals.push(total);
+    }
+    let line = |name: &str, times: &mut Vec<Duration>| {
+        times.sort();
+        println!(
+            "{name} : p50 {:?}, p95 {:?}, max {:?}",
+            times[10], times[18], times[19]
+        );
+        times[18]
+    };
+    line("dépôt", &mut deposits);
+    line("LIVE après le dépôt", &mut lives);
+    line("relecture et annonce", &mut reads);
+    let p95 = line("remise → EXISTS", &mut totals);
+    assert!(p95 < Duration::from_secs(1), "p95 {p95:?}");
+    worker.stop().await;
+}
+
+#[tokio::test]
+async fn idle_announces_deliveries_expunges_and_flags() {
     let (bench, jean) = jean_bench().await;
     deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
-    let hub = ChangeHub::default();
+    // Relecture de secours repoussée d'une heure : ce qui arrive vient de la requête LIVE
+    let hub = ChangeHub::new(ChangeHubSettings {
+        fallback_interval: Duration::from_secs(3_600),
+        ..ChangeHubSettings::default()
+    });
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
     let config = ImapConfig {
@@ -464,27 +527,15 @@ async fn idle_announces_deliveries_expunges_and_flags_within_a_second() {
     idle.send("b IDLE\r\n").await;
     assert_eq!(idle.line().await.as_deref(), Some("+ idling"));
 
-    // Remise pendant la veille : EXISTS dans la seconde (mesure : 20 remises, p95)
-    let mut latencies = Vec::new();
+    // Remises pendant la veille : chacune annoncée, dans l'ordre
     for round in 0..20 {
-        let started = Instant::now();
         deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
         let exists = read_until_contains(&mut idle, " EXISTS").await;
-        latencies.push(started.elapsed());
         assert!(
             exists.contains(&format!("* {} EXISTS", round + 2)),
             "{exists}"
         );
     }
-    latencies.sort();
-    let p95 = latencies[latencies.len() * 95 / 100 - 1];
-    println!(
-        "IDLE, même nœud : remise → EXISTS p50 {:?}, p95 {:?}, max {:?}",
-        latencies[latencies.len() / 2],
-        p95,
-        latencies[latencies.len() - 1]
-    );
-    assert!(p95 < Duration::from_secs(1), "p95 {p95:?}");
 
     // Une seconde session (même compte) efface et marque : EXPUNGE et FETCH (FLAGS)
     let (mut other, _) = Client::connect(&server).await;
@@ -665,11 +716,12 @@ async fn idle_falls_back_to_rereading_without_a_live_query_and_the_probe_says_so
         probe_interval: Duration::from_secs(60),
         reconnect_delay: Duration::from_millis(50),
         degraded_after: Duration::from_millis(100),
+        ..ChangeHubSettings::default()
     };
     let hub = ChangeHub::new(settings);
     let server = serve_jean(&bench, &jean, ImapConfig::default(), hub.clone()).await;
-    let probe = MailHealthCheck::new(bench.system.clone(), bench.storage.clone())
-        .with_imap_changes(hub.clone());
+    let probe =
+        MailHealthCheck::new(bench.system.clone(), bench.storage.clone()).with_changes(hub.clone());
     let ctx = ModuleContext::new(lyxal_mail::MODULE_ID);
     tokio::time::sleep(Duration::from_millis(150)).await;
     let degraded = probe.check(&ctx).await.expect("sonde");
@@ -697,7 +749,7 @@ async fn idle_falls_back_to_rereading_without_a_live_query_and_the_probe_says_so
     // Worker démarré : requête ouverte, sessions réveillées, sonde saine
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
-    assert!(hub.live_query().is_some());
+    assert!(hub.live_query(Feed::Accounts).is_some());
     let healthy = probe.check(&ctx).await.expect("sonde");
     assert_eq!(healthy.status, HealthStatus::Healthy, "{healthy:?}");
     deliver(&bench, &jean, &jean.inbox, MESSAGE).await;

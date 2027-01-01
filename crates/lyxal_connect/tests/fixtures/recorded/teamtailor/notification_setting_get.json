@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/notification-settings/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "1",
+        "type": "notification-settings",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/notification-settings/1"
+        },
+        "attributes": {
+          "email": false,
+          "notification-key": "new_job_published"
+        },
+        "relationships": {
+          "user": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/notification-settings/1/relationships/user",
+              "related": "https://api.teamtailor.com/v1/notification-settings/1/user"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "1",
+      "type": "notification-settings",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/notification-settings/1"
+      },
+      "attributes": {
+        "email": false,
+        "notification-key": "new_job_published"
+      },
+      "relationships": {
+        "user": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/notification-settings/1/relationships/user",
+            "related": "https://api.teamtailor.com/v1/notification-settings/1/user"
+          }
+        }
+      }
+    }
+  }
+}

@@ -49,6 +49,12 @@ pub enum Auth<'a> {
         /// Clé.
         key: &'a SecretString,
     },
+    /// Champs secrets (nom, valeur) de premier niveau du corps, pour un service qui les lit dans
+    /// le corps et jamais dans un en-tête : ajoutés à l'envoi à un formulaire
+    /// `application/x-www-form-urlencoded` ou à un objet JSON, jamais dans l'adresse, donc absents
+    /// des journaux d'accès du service et de ses mandataires. Une requête sans l'un de ces corps,
+    /// ou dont l'adresse ou le corps porte déjà un de ces noms, est refusée avant l'envoi.
+    BodyFields(Vec<(&'a str, &'a SecretString)>),
     /// `Authorization: Basic` (RFC 7617).
     Basic {
         /// Identifiant (`api` pour Mailgun, identifiant du compte pour Twilio).
@@ -72,6 +78,7 @@ impl fmt::Debug for Auth<'_> {
         f.write_str(match self {
             Self::ApiKeyHeader { .. } => "Auth::ApiKeyHeader([REDACTED])",
             Self::ApiKeyQuery { .. } => "Auth::ApiKeyQuery([REDACTED])",
+            Self::BodyFields(_) => "Auth::BodyFields([REDACTED])",
             Self::Basic { .. } => "Auth::Basic([REDACTED])",
             Self::Bearer(_) => "Auth::Bearer([REDACTED])",
             Self::Headers(_) => "Auth::Headers([REDACTED])",
@@ -81,14 +88,14 @@ impl fmt::Debug for Auth<'_> {
 }
 
 impl Auth<'_> {
-    /// En-têtes fixes à ajouter (aucun pour une clé en paramètre ; la signature AWS, qui dépend
-    /// de l'essai, est calculée par le client au moment de l'envoi).
+    /// En-têtes fixes à ajouter (aucun pour une clé en paramètre ou des champs du corps ; la
+    /// signature AWS, qui dépend de l'essai, est calculée par le client au moment de l'envoi).
     pub(crate) fn headers(&self) -> Result<Vec<(HeaderName, HeaderValue)>, OutboundError> {
         Ok(match self {
             Self::ApiKeyHeader { name, key } => {
                 vec![(name.clone(), sensitive_header(key.expose_secret())?)]
             }
-            Self::ApiKeyQuery { .. } | Self::AwsSigV4(_) => Vec::new(),
+            Self::ApiKeyQuery { .. } | Self::BodyFields(_) | Self::AwsSigV4(_) => Vec::new(),
             Self::Basic { username, password } => vec![(
                 AUTHORIZATION,
                 basic_header(username, password.expose_secret())?,
@@ -187,6 +194,9 @@ mod tests {
         .headers()
         .expect("rien")
         .is_empty());
+        let fields = Auth::BodyFields(vec![("key", &key)]);
+        assert!(fields.headers().expect("rien").is_empty());
+        assert_eq!(format!("{fields:?}"), "Auth::BodyFields([REDACTED])");
         let composed = Auth::Headers(vec![
             (
                 HeaderName::from_static("authorization"),

@@ -1,6 +1,6 @@
 //! Module `lyxal_connect` (connecteurs vers les services extérieurs) : implémentation
-//! `LyxalModule` (paquets des connecteurs de la V1 enregistrés au catalogue et planifications des
-//! tâches créées par le hook d'installation), client sortant du module
+//! `LyxalModule` (paquets des connecteurs annoncés et planifications des tâches créées par le hook
+//! d'installation ; paquets enregistrés ensuite par la tâche `connect.catalog_install`), client sortant du module
 //! (`lyxal_outbound`), parcours d'autorisation OAuth (routes `/api/v1/connect/oauth/*`), source
 //! des jetons et handler de la tâche `connect.refresh` inscrit au planificateur, exécution des
 //! opérations (`ConnectClient` : essai et activation des connexions par clé, « qui suis-je »
@@ -23,7 +23,7 @@
 //! sans elle, aucune opération n'est exécutée : les connexions par clé restent en attente, et
 //! le compte d'une autorisation OAuth n'est lu que dans la réponse du point de jeton).
 
-use crate::config::AppConfig;
+use crate::config::{AppConfig, ConnectConfig};
 use crate::error::ServerError;
 use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
@@ -48,10 +48,21 @@ pub const MODULE_ID: &str = lyxal_connect::MODULE_ID;
 /// `User-Agent` des appels sortants du module.
 const USER_AGENT: &str = "lyxal-connect";
 
-/// Module sur la session système de l'hôte (paquets embarqués enregistrés et planifications
-/// créées par le hook d'installation).
-pub fn module(client: &Surreal<Any>) -> Arc<dyn LyxalModule> {
-    Arc::new(ConnectModule::new(client.clone()))
+/// Module sur la session système de l'hôte (paquets embarqués annoncés et planifications
+/// créées par le hook d'installation) ; catalogue réduit par `connect.packages` (essais).
+pub fn module(
+    client: &Surreal<Any>,
+    config: &ConnectConfig,
+) -> Result<Arc<dyn LyxalModule>, ServerError> {
+    let module = ConnectModule::new(client.clone());
+    Ok(Arc::new(if config.packages.is_some() {
+        tracing::warn!(
+            "connecteurs : connect.packages réduit le catalogue, réglage réservé aux essais"
+        );
+        module.with_packages(&config.release_packages()?)
+    } else {
+        module
+    }))
 }
 
 /// Ce que l'hôte garde de `lyxal_connect` pour ses routes.
@@ -355,7 +366,8 @@ pub fn host_with(
         connections,
         tokens,
         client,
-        installer: DefinitionInstaller::new(database.fixed().clone()),
+        installer: DefinitionInstaller::new(database.fixed().clone())
+            .with_embedded(&config.connect.release_packages()?),
         webhooks,
         receiver,
         triggers,

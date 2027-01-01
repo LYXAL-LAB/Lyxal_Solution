@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "input": [
+      {
+        "externalId": "5d9b7bf9-47bf-40ca-b670-2a2a80d992da",
+        "name": "Releases and deployments",
+        "description": "Did the user already release the software on the production environment?",
+        "libraryId": "6b14f596-b5dd-40bf-af4c-a4270487a3c4",
+        "parentExternalIds": [
+          "477e108e-60b5-4908-856e-aa123e133921"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/bulk/skills",
+    "query": {},
+    "body_json": {
+      "input": [
+        {
+          "externalId": "5d9b7bf9-47bf-40ca-b670-2a2a80d992da",
+          "name": "Releases and deployments",
+          "description": "Did the user already release the software on the production environment?",
+          "libraryId": "6b14f596-b5dd-40bf-af4c-a4270487a3c4",
+          "parentExternalIds": [
+            "477e108e-60b5-4908-856e-aa123e133921"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

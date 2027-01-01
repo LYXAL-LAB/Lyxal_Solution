@@ -9,16 +9,16 @@
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : étiquettes, sept moyens du catalogue, opérations
+-- test: données : étiquettes, huit moyens du catalogue, opérations
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_test_auth();
     RETURN $pkg.connector = "test_auth" AND $pkg.functions == []
-        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session", "oauth2_client_credentials", "oauth2_code"]
-        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer", "bearer", "bearer"]
+        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session", "oauth2_client_credentials", "oauth2_code", "body_key"]
+        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer", "bearer", "bearer", "body_key"]
         AND $pkg.header.auth[6].request_signature.scheme = "http_signature_rsa_sha256"
         AND array::sort(object::keys($pkg.header.address_labels)) == ["installation_id", "region"]
-        AND $pkg.operations.id == ["me_get", "note_create"];
+        AND $pkg.operations.id == ["me_get", "note_create", "form_note_create"];
 };
 
 -- test: me_get : lecture, paramètres littéraux (encodés et signés par Rust)
@@ -29,6 +29,14 @@
             == { method: "GET", path: ["me"], query: { prefix: "x/y z", view: "full" }, headers: {}, auth: "default" }
         AND fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: { id: 7 } }, input: {}, language: "fr" }).data
             == { output: { account: { id: 7 } } };
+};
+
+-- test: form_note_create : écriture par formulaire, champ secret du moyen jamais vu de la requête
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_test_auth().operations, |$o| $o.id = "form_note_create");
+    RETURN fn::connect_declared_request($op, { input: { text: "Devis" }, config: {}, account: {}, language: "fr" })
+        == { method: "POST", path: ["forms"], query: { function: "note_create" }, headers: {}, auth: "body_key", body: { form: { text: "Devis" } } };
 };
 
 -- test: note_create : écriture, corps JSON lié à l'entrée

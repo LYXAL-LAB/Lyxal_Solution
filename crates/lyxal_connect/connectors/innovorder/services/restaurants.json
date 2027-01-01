@@ -1,0 +1,1429 @@
+{
+  "operations": [
+    {
+      "id": "brand_vat_rates_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les taux de TVA d'une enseigne",
+        "en": "Get brand VAT rates"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "brands",
+          "input.id",
+          "vat-rates"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_vat_rates_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les taux de TVA d'un restaurant",
+        "en": "Get restaurant VAT rates"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "restaurants",
+          "input.id",
+          "vat-rates"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "brand_delivery_area_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les zones de livraison d'une enseigne",
+        "en": "List brand delivery areas"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "areas",
+          "brand",
+          "input.brand_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_delivery_area_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les zones de livraison d'un restaurant",
+        "en": "List restaurant delivery areas"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "areas",
+          "restaurant",
+          "input.restaurant_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "brand_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enseignes d'un groupe",
+        "en": "List brands of a group"
+      },
+      "input": {
+        "fields": {
+          "brand_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brand_groups",
+          "input.brand_group_id",
+          "brands"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "brand_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une enseigne",
+        "en": "Get a brand"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "channel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux de vente",
+        "en": "List sales channels"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "channels"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de restaurants d'une enseigne",
+        "en": "List brand groups"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "groups"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "brand_legal_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations légales d'une enseigne",
+        "en": "Get brand legal information"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "legal"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "payment_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les règles de paiement d'une enseigne",
+        "en": "Get the payment configuration"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "payment_configuration"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "brand_pickup_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les points de retrait d'une enseigne",
+        "en": "List brand pickup points"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "pickup_points"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "pickup_points"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "brand_pickup_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les horaires de retrait d'une enseigne",
+        "en": "List brand pickup schedules"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "pickup_schedules"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les restaurants d'une enseigne",
+        "en": "List brand restaurants"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "restaurants"
+        ],
+        "query": {
+          "active": "input.active",
+          "channels": "input.channels"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "restaurants"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "consumption_mode_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modes de consommation",
+        "en": "List consumption modes"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumption_modes"
+        ],
+        "query": {
+          "restaurant_id": "input.restaurant_id",
+          "channel_id": "input.channel_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "consumption_modes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_id_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les correspondances d'identifiants extérieurs",
+        "en": "List external IDs"
+      },
+      "input": {
+        "fields": {
+          "mapping_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "internal_values": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "provider": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "external_ids_mappings"
+        ],
+        "query": {
+          "mappingKey": "input.mapping_key",
+          "internalValues": "input.internal_values",
+          "provider": "input.provider"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_id_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer des correspondances d'identifiants extérieurs",
+        "en": "Set external ID mappings"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "provider": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "mappingKey": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "internalValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "restaurantId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "channelId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "brandId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "external_ids_mappings"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement",
+        "en": "List payment methods"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment_methods"
+        ],
+        "query": {
+          "channelId": "input.channel_id",
+          "restaurantId": "input.restaurant_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "payment_methods"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "pickup_point_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un point de retrait",
+        "en": "Get a pickup point"
+      },
+      "input": {
+        "fields": {
+          "pickup_point_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pickup_points",
+          "input.pickup_point_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "pickup_point_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un point de retrait",
+        "en": "Update a pickup point"
+      },
+      "input": {
+        "fields": {
+          "pickup_point_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "pickup_points",
+          "input.pickup_point_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "pos_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les caisses",
+        "en": "List POS devices"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pos_devices"
+        ],
+        "query": {
+          "brandId": "input.brand_id",
+          "restaurantId": "input.restaurant_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "pos_devices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un restaurant",
+        "en": "Get a restaurant"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "restaurants",
+          "input.restaurant_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_legal_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations légales d'un restaurant",
+        "en": "Get restaurant legal information"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "restaurants",
+          "input.restaurant_id",
+          "legal"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_pickup_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les points de retrait d'un restaurant",
+        "en": "List restaurant pickup points"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "restaurants",
+          "input.restaurant_id",
+          "pickup_points"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "pickup_points"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "restaurant_pickup_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les horaires de retrait d'un restaurant",
+        "en": "List restaurant pickup schedules"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "restaurants",
+          "input.restaurant_id",
+          "pickup_schedules"
+        ],
+        "query": {
+          "day": "input.day"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shift_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services d'un restaurant",
+        "en": "List restaurant shifts"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "restaurants",
+          "input.restaurant_id",
+          "shifts"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "shifts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shift_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un service",
+        "en": "Create a shift"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "days_of_week": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ends_tomorrow": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shifts"
+        ],
+        "body": {
+          "json": {
+            "brandId": "input.brand_id",
+            "restaurantId": "input.restaurant_id",
+            "name": "input.name",
+            "daysOfWeek": "input.days_of_week",
+            "start": "input.start",
+            "end": "input.end",
+            "endsTomorrow": "input.ends_tomorrow",
+            "color": "input.color",
+            "isEnabled": "input.is_enabled",
+            "isDefault": "input.is_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shift_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service",
+        "en": "Get a shift"
+      },
+      "input": {
+        "fields": {
+          "shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shifts",
+          "input.shift_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shift_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service",
+        "en": "Update a shift"
+      },
+      "input": {
+        "fields": {
+          "shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "days_of_week": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ends_tomorrow": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "shifts",
+          "input.shift_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "daysOfWeek": "input.days_of_week",
+            "start": "input.start",
+            "end": "input.end",
+            "endsTomorrow": "input.ends_tomorrow",
+            "color": "input.color",
+            "isEnabled": "input.is_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shift_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service",
+        "en": "Delete a shift"
+      },
+      "input": {
+        "fields": {
+          "shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "shifts",
+          "input.shift_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "till_day_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de clôture des caisses d'un jour",
+        "en": "Get the POS workslot status of a day"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "restaurants",
+          "input.restaurant_id",
+          "pos_shifts",
+          "input.date"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte connecté, ses enseignes et ses restaurants (qui suis-je)",
+        "en": "Read the connected account, its brands and restaurants (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

@@ -3,8 +3,8 @@
 -- FONCTIONS : recherche JMAP dans tout un compte (Email/query, Email/queryChanges)
 -- MODULE    : lyxal_mail
 -- ============================================================================
--- Sous-lot 12d (RFC 8621 §4.4, §4.5). Les messages sont parcourus par la vue par date
--- (mail_message_date), du compte ou d'un dossier, une fenêtre par appel ; la session enchaîne les
+-- Sous-lot 12d (RFC 8621 §4.4, §4.5). Les messages sont parcourus par date, du
+-- compte (index account_order) ou d'un dossier (index mailbox_order), une fenêtre par appel ; la session enchaîne les
 -- appels (next) et s'arrête dès qu'elle a sa page. Un message \Deleted n'existe pas.
 --
 -- Critères : programme postfixe de functions/mail_search.surql, sans les feuilles uid et modseq,
@@ -16,7 +16,7 @@
 --                                         mot-clé ($seen, $answered, $flagged, $draft : drapeaux)
 --                                         sur un message du fil au moins, sur tous
 -- Ici, uid est la clé de la fiche mail_message : unique dans tout le compte.
--- Dates, ordre : réception décroissante, puis ordre de la vue (compte : email_id croissant ;
+-- Dates, ordre : réception décroissante, puis (compte : email_id croissant ;
 -- dossier : UID décroissant).
 
 -- ----------------------------------------------------------------------------
@@ -50,10 +50,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_email_query($params: object) {
     LET $state = $loaded.account.states.email;
     LET $nothing = { rows: [], matched: NONE, unindexed: [], next: NONE, state: $state };
     -- Dossier inconnu, disparu ou d'un autre compte : aucun résultat, sans distinction
-    LET $box = IF $p.mailbox IS NONE { NONE } ELSE { (SELECT id, total, received_min, received_max, account FROM ONLY $p.mailbox) };
+    LET $box = IF $p.mailbox IS NONE { NONE } ELSE { (SELECT id, account FROM ONLY $p.mailbox) };
     IF $p.mailbox IS NOT NONE AND ($box == NONE OR $box.account != $account) { RETURN fn::result_ok($nothing); };
     LET $page = IF $p.messages IS NOT NONE { { rows: fn::mail_query_named($account, $p.messages), next: NONE } }
-        ELSE { fn::mail_query_page($account, $box, $p.after, $p.limit, array::len($criteria) > 0 OR $p.keys) };
+        ELSE { fn::mail_query_page($account, $box.id, $p.after, $p.limit, array::len($criteria) > 0 OR $p.keys) };
     IF $page.next = "invalid" { RETURN fn::error_result("MAIL_QUERY_CURSOR_INVALID", $p.language, {}); };
     LET $rows = $page.rows[WHERE !deleted];
     LET $match = IF array::len($criteria) = 0 OR array::len($rows) = 0 { NONE } ELSE {
@@ -77,57 +77,34 @@ DEFINE FUNCTION OVERWRITE fn::mail_email_query($params: object) {
 -- Fenêtres (internes)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::mail_query_page($account: record<mail_account>, $box: option<object>, $after: option<string>, $want: int, $full: bool) -> object {
-    LET $prefix = string::concat(<string> record::id($box.id ?? $account), "_");
+DEFINE FUNCTION OVERWRITE fn::mail_query_page($account: record<mail_account>, $box: option<record<mail_mailbox>>, $after: option<string>, $want: int, $full: bool) -> object {
+    LET $prefix = string::concat(<string> record::id($box ?? $account), "_");
     IF $after IS NOT NONE AND !string::starts_with($after, $prefix) { RETURN { rows: [], next: "invalid" }; };
-    IF $box IS NONE {
-        -- Après le curseur exclu : « ! » suit l'identifiant exact et précède tout autre
-        LET $from = IF $after IS NONE { $prefix } ELSE { string::concat($after, "!") };
-        LET $got = fn::mail_query_rows(type::record("mail_message_date", $from..string::concat($prefix, "~")), $want, $full, false);
-        RETURN { rows: $got.row, next: IF array::len($got) < $want { NONE } ELSE { <string> record::id(array::last($got).id) } };
-    };
-    IF $box.total < 1 OR $box.received_min IS NONE { RETURN { rows: [], next: NONE }; };
-    -- Vue d'un dossier rangée du plus ancien au plus récent : ORDER BY id DESC avec LIMIT y est faux
-    -- (SurrealDB 3.3.4) ; fenêtres de dates lues entières, dimensionnées sur la densité du dossier
-    LET $low = time::micros($box.received_min);
-    LET $top = IF $after IS NONE { time::micros($box.received_max) + 1 } ELSE { <int> string::split($after, "_")[array::len(string::split($after, "_")) - 2] - 10000000000000000 };
-    LET $high = $after ?? fn::mail_message_date_key_text($box.id, $top, 0);
-    LET $span = math::max([1, <int> math::ceil(<float> (time::micros($box.received_max) + 1 - $low) * <float> $want * 1.2 / <float> $box.total)]);
-    LET $first = math::max([$low, $top - $span]);
-    -- Première fenêtre hors de toute fermeture ; un dossier régulier n'en demande pas d'autre
-    LET $rows = fn::mail_query_rows(type::record("mail_message_date", fn::mail_message_date_key_text($box.id, $first, 0)..$high), NONE, $full, true);
-    LET $state = IF array::len($rows) >= $want OR $first <= $low { { rows: $rows, at: $first } } ELSE {
-        array::fold(<array> (0..40), { rows: $rows, at: $first, span: fn::mail_page_span($want - array::len($rows), $span, array::len($rows)) }, |$acc, $step| {
-            IF array::len($acc.rows) >= $want OR $acc.at <= $low { RETURN $acc; };
-            LET $from = math::max([$low, $acc.at - $acc.span]);
-            LET $more = fn::mail_query_rows(type::record("mail_message_date", fn::mail_message_date_key_text($box.id, $from, 0)..fn::mail_message_date_key_text($box.id, $acc.at, 0)), NONE, $full, true);
-            LET $all = $acc.rows + $more;
-            RETURN { rows: $all, at: $from, span: fn::mail_page_span(math::max([1, $want - array::len($all)]), $acc.span, array::len($more)) };
-        })
-    };
-    LET $page = array::slice($state.rows, 0, $want);
-    -- Fenêtres épuisées sans atteindre le plus ancien : la suivante reprend à la dernière date lue
-    RETURN {
-        rows: $page.row,
-        next: IF array::len($state.rows) > $want { <string> record::id(array::last($page).id) }
-            ELSE IF $state.at <= $low { NONE }
-            ELSE { <string> fn::mail_message_date_key_text($box.id, $state.at, 0) }
-    };
-} COMMENT "Interne : jusqu'à $want messages (\\Deleted compris pour un dossier) de la vue par date du compte $account, ou du dossier $box ({ id, total, received_min, received_max }), du plus récent au plus ancien, après le curseur $after ; $full : champs des critères et des clés de tri compris : { rows, next (NONE : plus rien ; invalid : curseur d'une autre vue) }";
+    LET $rows = fn::mail_query_rows($account, $box, $after ?? $prefix, string::concat($prefix, "~"), $want, $full);
+    RETURN { rows: $rows, next: IF array::len($rows) < $want { NONE } ELSE { array::last($rows).rank } };
+} COMMENT "Interne : jusqu'à $want messages du compte $account, ou de son dossier $box (\\Deleted compris), du plus récent au plus ancien, après le curseur $after (rank du dernier message rendu) ; $full : champs des critères et des clés de tri compris : { rows, next (NONE : plus rien ; invalid : curseur d'un autre dossier ou compte) }";
 
-DEFINE FUNCTION OVERWRITE fn::mail_query_rows($source: any, $want: option<int>, $full: bool, $newest: bool) -> array {
-    -- Fiche lue par le lien de la vue : 5 000 messages en 90 ms, moitié moins que par une liste
-    -- d'identifiants
-    RETURN IF $newest AND $full {
-        (SELECT id, message.{ uid: record::id(id), email_id, thread, mailbox, deleted, seen, answered, flagged, draft, keywords, size, received_at, sent_at, sent_offset, message_id, envelope, has_attachment, base_subject, sort_display_from, sort_display_to } AS row FROM $source ORDER BY id DESC)
-    } ELSE IF $newest {
-        (SELECT id, message.{ uid: record::id(id), email_id, thread, deleted, received_at } AS row FROM $source ORDER BY id DESC)
-    } ELSE IF $full {
-        (SELECT id, message.{ uid: record::id(id), email_id, thread, mailbox, deleted, seen, answered, flagged, draft, keywords, size, received_at, sent_at, sent_offset, message_id, envelope, has_attachment, base_subject, sort_display_from, sort_display_to } AS row FROM $source ORDER BY id LIMIT $want)
+DEFINE FUNCTION OVERWRITE fn::mail_query_rows($account: record<mail_account>, $box: option<record<mail_mailbox>>, $from: string, $to: string, $want: int, $full: bool) -> array {
+    -- Conditions de l'arrêt par LIMIT et de l'ordre : functions/mail_access.surql. Le compte et le
+    -- dossier sont contrôlés sur chaque fiche, en plus des bornes : la session système lit tout
+    RETURN IF $box IS NONE {
+        IF $full {
+            (SELECT account_order AS rank, record::id(id) AS uid, email_id, thread, mailbox, deleted, seen, answered, flagged, draft, keywords, size, received_at, sent_at, sent_offset, message_id, envelope, has_attachment, base_subject, sort_display_from, sort_display_to
+            FROM mail_message WITH INDEX mail_message_account_order WHERE account_order > $from AND account_order < $to AND account = $account LIMIT $want)
+        } ELSE {
+            (SELECT account_order AS rank, record::id(id) AS uid, email_id, thread, deleted, received_at
+            FROM mail_message WITH INDEX mail_message_account_order WHERE account_order > $from AND account_order < $to AND account = $account LIMIT $want)
+        }
     } ELSE {
-        (SELECT id, message.{ uid: record::id(id), email_id, thread, deleted, received_at } AS row FROM $source ORDER BY id LIMIT $want)
+        IF $full {
+            (SELECT mailbox_order AS rank, record::id(id) AS uid, email_id, thread, mailbox, deleted, seen, answered, flagged, draft, keywords, size, received_at, sent_at, sent_offset, message_id, envelope, has_attachment, base_subject, sort_display_from, sort_display_to
+            FROM mail_message WITH INDEX mail_message_mailbox_order WHERE mailbox_order > $from AND mailbox_order < $to AND mailbox = $box AND account = $account LIMIT $want)
+        } ELSE {
+            (SELECT mailbox_order AS rank, record::id(id) AS uid, email_id, thread, deleted, received_at
+            FROM mail_message WITH INDEX mail_message_mailbox_order WHERE mailbox_order > $from AND mailbox_order < $to AND mailbox = $box AND account = $account LIMIT $want)
+        }
     };
-} COMMENT "Interne : messages des fiches de la plage $source de mail_message_date, dans l'ordre de leurs identifiants : [{ id, row }] ; $newest : ordre inverse, plage lue entière ; sinon $want au plus ; $full : champs des critères et des clés de tri compris";
+} COMMENT "Interne : $want messages au plus du compte $account, ou de son dossier $box, dont la clé de date (account_order, ou mailbox_order) est comprise entre $from et $to, bornes exclues, par clé croissante : du plus récent au plus ancien ; rank : cette clé ; $full : champs des critères et des clés de tri compris";
 
 DEFINE FUNCTION OVERWRITE fn::mail_query_named($account: record<mail_account>, $keys: array<string>) -> array {
     LET $ids = array::map($keys, |$key| type::record("mail_message", $key));
@@ -220,30 +197,26 @@ DEFINE FUNCTION OVERWRITE fn::mail_email_query_changes($params: object) {
     LET $count = array::len($removed) + array::len($added);
     IF $p.max_changes IS NOT NONE AND $count > $p.max_changes { RETURN fn::error_result("MAIL_QUERY_CHANGES_TOO_MANY", $p.language, { changes: $count, max_changes: $p.max_changes }); };
     IF array::len($added) > 1000 { RETURN fn::error_result("MAIL_QUERY_CHANGES_UNSUPPORTED", $p.language, { reason: "limit", limit: 1000 }); };
-    RETURN fn::result_ok({ removed: $removed, added: fn::mail_query_ranks($account, $box.id, $added), total: $total, state: $opened.top });
-} COMMENT "Email/queryChanges (RFC 8621 §4.5) d'une requête sans autre filtre que le dossier, triée par réception ({ account (absent : celui de la session), since (state de fn::mail_email_query), mailbox (absent : tout le compte), max_changes }) : { removed (email_id à retirer d'abord : effacés, sortis du dossier, \\Deleted, ou qui avaient pu être déjà là), added : [{ id, rank (rang dans les nouveaux résultats, réception décroissante) }] par rang croissant, total, state }. MAIL_QUERY_CHANGES_TOO_MANY au-delà de max_changes ; MAIL_QUERY_CHANGES_UNSUPPORTED : dossier disparu, plus de 5 000 messages touchés ou de 1 000 apparus ; MAIL_CHANGES_TOO_OLD, MAIL_CHANGES_UNAVAILABLE : comme fn::mail_email_changes. Droit : titulaire du compte, compte de service";
+    LET $ranks = fn::mail_query_ranks($account, $box.id, $added);
+    IF $ranks IS NONE { RETURN fn::error_result("MAIL_QUERY_CHANGES_UNSUPPORTED", $p.language, { reason: "limit", limit: 20000 }); };
+    RETURN fn::result_ok({ removed: $removed, added: $ranks, total: $total, state: $opened.top });
+} COMMENT "Email/queryChanges (RFC 8621 §4.5) d'une requête sans autre filtre que le dossier, triée par réception ({ account (absent : celui de la session), since (state de fn::mail_email_query), mailbox (absent : tout le compte), max_changes }) : { removed (email_id à retirer d'abord : effacés, sortis du dossier, \\Deleted, ou qui avaient pu être déjà là), added : [{ id, rank (rang dans les nouveaux résultats, réception décroissante) }] par rang croissant, total, state }. MAIL_QUERY_CHANGES_TOO_MANY au-delà de max_changes ; MAIL_QUERY_CHANGES_UNSUPPORTED : dossier disparu, plus de 5 000 messages touchés ou de 1 000 apparus, ou un apparu derrière plus de 20 000 messages ; MAIL_CHANGES_TOO_OLD, MAIL_CHANGES_UNAVAILABLE : comme fn::mail_email_changes. Droit : titulaire du compte, compte de service";
 
-DEFINE FUNCTION OVERWRITE fn::mail_query_ranks($account: record<mail_account>, $box: option<record<mail_mailbox>>, $added: array) -> array<object> {
+DEFINE FUNCTION OVERWRITE fn::mail_query_ranks($account: record<mail_account>, $box: option<record<mail_mailbox>>, $added: array) -> option<array<object>> {
     IF array::len($added) = 0 { RETURN []; };
-    -- Clés dans la vue, puis nombre de fiches entre deux ajouts voisins : chaque fiche comptée une fois
-    IF $box IS NONE {
-        LET $keys = (SELECT email_id AS id, record::id(fn::mail_account_date_key($account, received_at, email_id)) AS key FROM $added ORDER BY key);
-        LET $start = string::concat(<string> record::id($account), "_");
-        RETURN array::fold($keys, { from: $start, rank: 0, out: [] }, |$acc, $row| {
-            LET $gap = (SELECT count() FROM type::record("mail_message_date", $acc.from..$row.key) GROUP ALL)[0].count ?? 0;
-            RETURN { from: $row.key, rank: $acc.rank + $gap, out: array::append($acc.out, { id: $row.id, rank: $acc.rank + $gap }) };
-        }).out;
-    };
-    -- Vue d'un dossier : les plus récents ont les plus grandes clés, et les \Deleted y sont encore
-    LET $keys = (SELECT email_id AS id, fn::mail_message_date_key_text(mailbox, time::micros(received_at), uid) AS key FROM $added ORDER BY key DESC);
-    LET $hidden = (SELECT VALUE fn::mail_message_date_key_text(mailbox, time::micros(received_at), uid) FROM mail_message WHERE mailbox = $box AND deleted = true);
-    LET $end = string::concat(<string> record::id($box), "_~");
-    RETURN array::fold($keys, { to: $end, rank: 0, out: [] }, |$acc, $row| {
+    LET $keys = IF $box IS NONE { (SELECT email_id AS id, fn::mail_account_date_key_text($account, received_at, email_id) AS key FROM $added ORDER BY key) }
+        ELSE { (SELECT email_id AS id, fn::mail_message_date_key_text($box, received_at, uid) AS key FROM $added ORDER BY key) };
+    -- Messages entre deux ajouts voisins, chacun lu une seule fois ; les \Deleted d'un dossier gardent
+    -- leur clé et ne comptent pas. Au-delà de 20 000 messages lus : rangs non calculés
+    RETURN array::fold($keys, { from: string::concat(<string> record::id($box ?? $account), "_"), read: 0, rank: 0, out: [] }, |$acc, $row| {
+        IF $acc.out IS NONE { RETURN $acc; };
+        LET $from = $acc.from;
         LET $key = $row.key;
-        LET $newer = (SELECT count() FROM type::record("mail_message_date", string::concat($key, "!")..$acc.to) GROUP ALL)[0].count ?? 0;
-        LET $rank = $acc.rank + $newer;
-        LET $unseen = array::len($hidden[WHERE $this > $key]);
-        -- La fiche $key elle-même entre dans le compte du suivant
-        RETURN { to: string::concat($key, "!"), rank: $rank, out: array::append($acc.out, { id: $row.id, rank: $rank - $unseen }) };
+        LET $left = 20001 - $acc.read;
+        LET $gap = IF $box IS NONE { (SELECT VALUE deleted FROM mail_message WITH INDEX mail_message_account_order WHERE account_order >= $from AND account_order < $key AND account = $account LIMIT $left) }
+            ELSE { (SELECT VALUE deleted FROM mail_message WITH INDEX mail_message_mailbox_order WHERE mailbox_order >= $from AND mailbox_order < $key AND mailbox = $box AND account = $account LIMIT $left) };
+        LET $rank = $acc.rank + array::len($gap[WHERE $this = false]);
+        LET $read = $acc.read + array::len($gap);
+        RETURN { from: $key, read: $read, rank: $rank, out: IF $read > 20000 { NONE } ELSE { array::append($acc.out, { id: $row.id, rank: $rank }) } };
     }).out;
-} COMMENT "Interne : rang (à partir de 0) de chaque message $added ({ email_id, mailbox, uid, received_at }) parmi les messages visibles du compte $account, ou du dossier $box, par réception décroissante : [{ id, rank }] par rang croissant ; plages de la vue par date comptées une seule fois chacune";
+} COMMENT "Interne : rang (à partir de 0) de chaque message $added ({ email_id, uid, received_at }) parmi les messages visibles du compte $account, ou de son dossier $box, par réception décroissante : [{ id, rank }] par rang croissant ; NONE quand le plus ancien ajout a plus de 20 000 messages devant lui (coût borné)";

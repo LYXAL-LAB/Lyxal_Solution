@@ -1,0 +1,112 @@
+{
+  "id": "hubrise",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.hubrise.name",
+    "description": "connect.hubrise.description"
+  },
+  "categories": [
+    "point_of_sale"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.hubrise.com/developers/api/general-concepts",
+  "hosts": {
+    "exact": [
+      "api.hubrise.com",
+      "manager.hubrise.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.hubrise.com/v1",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "api_key_header",
+      "header": "x-access-token",
+      "authorize_url": "https://manager.hubrise.com/oauth2/v1/authorize",
+      "token_url": "https://manager.hubrise.com/oauth2/v1/token",
+      "revoke_url": "https://manager.hubrise.com/oauth2/v1/revoke",
+      "client_auth": "client_secret_basic",
+      "pkce": "none",
+      "scope_separator": ",",
+      "default_scopes": [],
+      "offered_scopes": [
+        "location[orders.read,customer_list.read,catalog.read,inventory.read]",
+        "location[orders.write,customer_list.read,catalog.read,inventory.read]",
+        "location[orders.write,customer_list.write,catalog.write,inventory.write]",
+        "location[orders.write,all_customer_lists.write,all_catalogs.write,inventory.write]",
+        "profile"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "location",
+      "labels": {
+        "fr": "Établissement",
+        "en": "Location"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "deliveries",
+      "labels": {
+        "fr": "Livraisons",
+        "en": "Deliveries"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients et fidélité",
+        "en": "Customers and loyalty"
+      }
+    },
+    {
+      "id": "catalogs",
+      "labels": {
+        "fr": "Catalogues",
+        "en": "Catalogs"
+      }
+    },
+    {
+      "id": "inventory",
+      "labels": {
+        "fr": "Stocks",
+        "en": "Inventory"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "orders_polled",
+      "kind": "polling",
+      "operation": "order_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.hubrise.orders_polled"
+      }
+    }
+  ]
+}

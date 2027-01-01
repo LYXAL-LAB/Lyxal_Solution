@@ -94,3 +94,13 @@
         AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
 };
+
+-- test: issue_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, iid: $id, title: "T", created_at: $made, updated_at: $changed };
+    LET $read = fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: {}, body: [$row(1, "2026-12-01T09:00:00.000Z", "2026-12-01T10:05:00.000Z"), $row(2, "2026-12-01T10:01:00.000Z", "2026-12-01T10:05:00.000Z"), $row(3, "2026-12-01T10:00:00.000Z", "2026-12-01T10:05:00.000Z"), $row(4, "2026-12-01T10:02:00.000Z", "2026-12-01T10:02:00.000Z")] }, input: { project_id: "7", cursor: "2026-12-01T10:00:00.000Z" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
+};

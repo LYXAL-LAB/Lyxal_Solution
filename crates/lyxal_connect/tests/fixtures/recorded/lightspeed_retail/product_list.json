@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "products:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "includes": [
+      "families",
+      "brands",
+      "categories"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/products",
+    "query": {
+      "includes[]": [
+        "families",
+        "brands",
+        "categories"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

@@ -89,7 +89,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_jira_v0_issue_changes_response($p: obje
     LET $items = array::map($rows, |$r| {
         key: $r.issue.id + "|" + $r.updated,
         at: $r.updated,
-        type: IF $r.created IS NOT NONE AND $r.created >= $since { "issue.created" } ELSE { "issue.updated" },
+        type: IF $r.created IS NOT NONE AND ($r.created > $since OR $r.created = $r.updated) { "issue.created" } ELSE { "issue.updated" },
         data: {
             id: $r.issue.id, key: $r.issue.key, summary: $r.issue.fields.summary, status: $r.issue.fields.status.name,
             issue_type: $r.issue.fields.issuetype.name, project: $r.issue.fields.project.key, created_at: $r.created, updated_at: $r.updated

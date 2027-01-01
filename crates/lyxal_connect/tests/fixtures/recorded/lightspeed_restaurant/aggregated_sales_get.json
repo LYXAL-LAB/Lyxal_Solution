@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "flattened": true,
+    "group_by": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/f/finance/45454565682155/aggregatedSales",
+    "query": {
+      "flattened": "true",
+      "groupBy": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "groupByKey": "staff",
+      "groupByValue": "manager",
+      "totalAmount": "47.00",
+      "serviceCharge": "0.00",
+      "totalDiscountedAmount": "0.00",
+      "totalTaxAmount": "7.04",
+      "numberOfSales": 7.0,
+      "children": [
+        {
+          "groupByKey": "device",
+          "children": [
+            {}
+          ]
+        }
+      ],
+      "nextStartOfDayAsIso8601": "exemple",
+      "dataComplete": false,
+      "businessName": "exemple"
+    }
+  },
+  "output": {
+    "groupByKey": "staff",
+    "groupByValue": "manager",
+    "totalAmount": "47.00",
+    "serviceCharge": "0.00",
+    "totalDiscountedAmount": "0.00",
+    "totalTaxAmount": "7.04",
+    "numberOfSales": 7.0,
+    "children": [
+      {
+        "groupByKey": "device",
+        "children": [
+          {}
+        ]
+      }
+    ],
+    "nextStartOfDayAsIso8601": "exemple",
+    "dataComplete": false,
+    "businessName": "exemple"
+  }
+}

@@ -21,8 +21,8 @@ use std::time::Duration;
 use tokio::time::Instant;
 
 use super::{Fill, Flow, ImapSession};
+use crate::changes::ChangeSubscription;
 use crate::error::MailError;
-use crate::imap::idle::ChangeSubscription;
 use crate::login::LoginRefusal;
 use crate::models::MailboxRefParams;
 
@@ -266,7 +266,7 @@ impl ImapSession {
         };
         match user.user.store().await {
             Ok(store) => Ok(Some(store)),
-            Err(LoginRefusal::Unavailable) => Ok(None),
+            Err(LoginRefusal::Unavailable | LoginRefusal::Full) => Ok(None),
             Err(refusal) => {
                 self.auth_log(refusal.as_str());
                 self.user = None;

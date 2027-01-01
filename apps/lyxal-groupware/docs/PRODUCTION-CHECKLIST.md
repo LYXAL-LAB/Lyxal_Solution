@@ -4,6 +4,20 @@
 - [ ] même base que `lyxal-server` (`database.endpoint`, `namespace`, `database`) ;
 - [ ] identifiants SurrealDB fournis par `LYXAL_GROUPWARE__DATABASE__USERNAME` et
       `LYXAL_GROUPWARE__DATABASE__PASSWORD` (aucun dans les TOML) ; compte non-root ;
+- [ ] **places des sessions des personnes** : une par connexion IMAP, POP3, ManageSieve et de dépôt ouverte, plus
+      les requêtes DAV et JMAP en cours ;
+      `database.person_connections` × `database.person_sessions` (32 × 200 = 6 400 par défaut)
+      au moins un quart au-dessus du nombre attendu par nœud. L'hôte tient lui-même la limite de
+      SurrealDB : 256 sessions par connexion WebSocket (`SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`,
+      celle de la connexion comprise), à laisser à sa valeur ; si elle est abaissée, abaisser
+      `person_sessions` d'autant. Supervision : `/health`, composant `person_sessions` « dégradé »
+      à 80 % des places ou après un refus ; `/metrics`, `person_sessions` ;
+- [ ] serveur SurrealDB : descripteurs de fichiers ouverts (`ulimit -n`) au-dessus de la somme,
+      pour tous les nœuds, de `connections` + `person_connections` ; si `SURREAL_MEMORY_THRESHOLD`
+      est posé, la base ferme ses connexions quand sa mémoire le dépasse. Lu dans le code de
+      SurrealDB 3.3.4 : aucune limite au nombre de connexions WebSocket ; 1 048 576 requêtes à la
+      fois par serveur (`SURREAL_NET_MAX_CONCURRENT_REQUESTS`) ; les plafonds de 16 384 sessions ne
+      valent que pour HTTP et gRPC, que les hôtes n'emploient pas ;
 - [ ] clé maîtresse du coffre-fort fournie par `LYXAL_GROUPWARE__SECRETS__MASTER_KEY` avec
       `secrets.master_key_id` : **la même que `LYXAL__SECRETS__MASTER_KEY` de `lyxal-server`**
       (aucune dans les TOML) ; sauvegarde de la clé selon les procédures de `lyxal_secrets`
@@ -95,7 +109,7 @@
       `[imap]` relu (connexions par compte, cadence, délais, veille, bornes de la recherche :
       `search_content_max_messages`, `search_content_max_bytes` ; du tri et des fils :
       `sort_max_messages`, `thread_max_messages`, mémoire réservée sur le budget du nœud) ; worker
-      `lyxal_mail:mail.imap_changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
+      `lyxal_mail:mail.changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
       inactive depuis plus d'une minute, veilles relues toutes les 30 s) ;
 - [ ] **répartiteur devant IMAP** : mode TCP, en-tête PROXY envoyé (`proxy_networks` réduit à ses
       adresses), **délai d'inactivité supérieur à `imap.idle_keepalive_seconds`** (120 s par

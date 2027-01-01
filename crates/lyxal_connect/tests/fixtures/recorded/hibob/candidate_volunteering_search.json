@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidateVolunteerExperience/id",
+      "/candidateVolunteerExperience/organization",
+      "/candidateVolunteerExperience/startDate",
+      "/candidateVolunteerExperience/candidateId"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidate-volunteer-experiences/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidateVolunteerExperience/id",
+        "/candidateVolunteerExperience/organization",
+        "/candidateVolunteerExperience/startDate",
+        "/candidateVolunteerExperience/candidateId"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidateVolunteerExperience/id": 5001,
+          "/candidateVolunteerExperience/organization": "Red Cross",
+          "/candidateVolunteerExperience/startDate": "2019-03-15",
+          "/candidateVolunteerExperience/candidateId": 7247347
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "volunteer_experiences": [
+      {
+        "/candidateVolunteerExperience/id": 5001,
+        "/candidateVolunteerExperience/organization": "Red Cross",
+        "/candidateVolunteerExperience/startDate": "2019-03-15",
+        "/candidateVolunteerExperience/candidateId": 7247347
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

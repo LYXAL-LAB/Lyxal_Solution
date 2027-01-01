@@ -7,22 +7,22 @@ use std::collections::BTreeMap;
 
 use bytes::Bytes;
 use futures::Stream;
-use lyxal_mail_proto::jmap::core::error::{MethodError, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{BlobCopyArguments, BlobCopyResponse, UploadResponse};
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{BlobCopyArguments, BlobCopyResponse, UploadResponse};
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource};
 use lyxal_surreal::{SurrealPool, ToSql};
 use serde_json::Value;
 use tokio::time::Instant;
 
 use super::objects::count;
-use super::service::Meter;
 use super::set::{self, try_later, TIME_TO_START};
 use super::{id, json_of, method_error, unreadable, MailJmap, MailScope};
 use crate::ingest::UPLOAD_MEMORY;
 use crate::models::{UploadBeginParams, UploadStored};
 use crate::net::MemoryClass;
+use lyxal_jmap::service::Meter;
 
 /// Téléversement refusé.
 #[derive(Debug, PartialEq, Eq)]

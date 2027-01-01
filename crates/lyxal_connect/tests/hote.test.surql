@@ -23,7 +23,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "body_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "body_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
@@ -96,11 +96,11 @@ RETURN fn::connect_connection_remote_revoke_record({ connection: (SELECT VALUE i
         AND fn::connect_audit_verify({ tenant: "auth_organization:alpha" }).data.valid;
 };
 
--- test: résumé de la sonde : des nombres seulement
+-- test: résumé de la sonde : des nombres et le catalogue (aucun annoncé ici) seulement
 -- en tant que: robot
 {
     LET $h = fn::connect_health({});
-    RETURN $h.ok AND $h.data = {
+    RETURN $h.ok AND $h.data = { catalog: NONE,
         connections_active: 0, refresh_exhausted: 0, reauth_required: 0, in_error: 0,
         refresh_overdue: 0, published_versions: 0, inbox_pending: 0, webhooks_overdue: 0,
         polls_active: 0, polls_overdue: 0, polls_failing: 0, remote_cleanups_pending: 0, remote_cleanups_overdue: 0

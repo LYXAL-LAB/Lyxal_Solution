@@ -36,6 +36,45 @@ const MAX_NAME: usize = 128;
 /// Caractères d'un pointeur au plus.
 const MAX_POINTER: usize = 512;
 
+/// Texte mis à la place d'un secret répété par une réponse.
+pub const HIDDEN: &str = "[REDACTED]";
+
+/// Remplace dans toute la réponse `value` (textes et noms de propriétés, à toute profondeur)
+/// chaque valeur saisie de `secrets` que le service répéterait par [`HIDDEN`].
+pub fn hide(value: &mut Value, secrets: &[&str]) {
+    let hidden = |text: &str| -> Option<String> {
+        let mut out: Option<String> = None;
+        for secret in secrets.iter().filter(|secret| !secret.is_empty()) {
+            let current = out.as_deref().unwrap_or(text);
+            if current.contains(secret) {
+                out = Some(current.replace(secret, HIDDEN));
+            }
+        }
+        out
+    };
+    match value {
+        Value::String(text) => {
+            if let Some(clean) = hidden(text) {
+                *text = clean;
+            }
+        }
+        Value::Array(list) => list.iter_mut().for_each(|item| hide(item, secrets)),
+        Value::Object(map) => {
+            let named: Vec<(String, String)> = map
+                .keys()
+                .filter_map(|key| Some((key.clone(), hidden(key)?)))
+                .collect();
+            for (key, clean) in named {
+                if let Some(item) = map.remove(&key) {
+                    map.insert(clean, item);
+                }
+            }
+            map.values_mut().for_each(|item| hide(item, secrets));
+        }
+        _ => {}
+    }
+}
+
 /// Segment d'un pointeur de retrait.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Segment {
@@ -315,6 +354,22 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn repeated_secrets_are_hidden_everywhere() {
+        let mut value = json!({
+            "status": 400,
+            "body": { "Message": "jeton secret-exemple refusé", "secret-exemple": ["autre", 3] }
+        });
+        hide(&mut value, &["secret-exemple", ""]);
+        assert_eq!(
+            value,
+            json!({
+                "status": 400,
+                "body": { "Message": "jeton [REDACTED] refusé", "[REDACTED]": ["autre", 3] }
+            })
+        );
+    }
 
     fn redacted(entries: &[&str], mut value: Value) -> Value {
         Redaction::parse(entries.iter().copied())

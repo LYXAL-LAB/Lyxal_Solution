@@ -1,0 +1,133 @@
+{
+  "id": "teamtailor",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.teamtailor.name",
+    "description": "connect.teamtailor.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.teamtailor.com/",
+  "hosts": {
+    "exact": [
+      "api.na.teamtailor.com",
+      "api.teamtailor.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}/v1",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "default": "eu",
+      "hosts": {
+        "eu": {
+          "api": "api.teamtailor.com"
+        },
+        "na": {
+          "api": "api.na.teamtailor.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Token token={token}"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "company_whoami"
+  },
+  "whoami": {
+    "operation": "company_whoami"
+  },
+  "services": [
+    {
+      "id": "jobs",
+      "labels": {
+        "fr": "Offres d'emploi et étapes",
+        "en": "Jobs and stages"
+      }
+    },
+    {
+      "id": "candidates",
+      "labels": {
+        "fr": "Candidats et candidatures",
+        "en": "Candidates and applications"
+      }
+    },
+    {
+      "id": "interviews",
+      "labels": {
+        "fr": "Entretiens et réunions",
+        "en": "Interviews and meetings"
+      }
+    },
+    {
+      "id": "offers",
+      "labels": {
+        "fr": "Propositions d'embauche",
+        "en": "Job offers"
+      }
+    },
+    {
+      "id": "requisitions",
+      "labels": {
+        "fr": "Demandes de recrutement et approbations",
+        "en": "Requisitions and approvals"
+      }
+    },
+    {
+      "id": "onboarding",
+      "labels": {
+        "fr": "Accueil et formulaires",
+        "en": "Onboarding and forms"
+      }
+    },
+    {
+      "id": "company",
+      "labels": {
+        "fr": "Entreprise, équipes et lieux",
+        "en": "Company, teams and locations"
+      }
+    },
+    {
+      "id": "custom_fields",
+      "labels": {
+        "fr": "Champs personnalisés",
+        "en": "Custom fields"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Modèles, confidentialité et réglages",
+        "en": "Templates, privacy and settings"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "job_applications_polled",
+      "kind": "polling",
+      "operation": "job_application_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.teamtailor.job_applications_polled"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staff-api"
+  ],
+  "input": {
+    "business_id": 1,
+    "staff_id": 1,
+    "business_location_ids": [
+      123456789,
+      987654321
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/staff/v1/business/1/assignStaff/1",
+    "query": {},
+    "body_json": {
+      "businessLocationIds": [
+        123456789,
+        987654321
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

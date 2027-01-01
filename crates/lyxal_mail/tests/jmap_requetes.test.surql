@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Recherche JMAP (sous-lot 12d) : fenêtres de la vue par date, critères du compte entier et des
+-- Recherche JMAP (sous-lot 12d) : fenêtres par date, critères du compte entier et des
 -- fils, clés de tri, messages nommés, textes, changements d'une requête et rangs, isolement.
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
@@ -137,7 +137,7 @@
     });
 };
 
--- test: dossier au contenu très espacé : fenêtres élargies jusqu'au plus ancien
+-- test: dossier au contenu très espacé : lu jusqu'au plus ancien
 {
     LET $marie = fn::essai_id("marie");
     LET $inbox = fn::essai_id("marie_inbox");
@@ -145,7 +145,7 @@
     FOR $i IN 0..5 { fn::essai_message($marie, $inbox, { message_id: string::concat("r", <string> $i, "@x.test"), received_at: d"2026-01-08T10:00:00Z" + duration::from_secs($i) }); };
     LET $first = fn::mail_email_query({ account: $marie, mailbox: $inbox, limit: 6 }).data;
     LET $last = fn::mail_email_query({ account: $marie, mailbox: $inbox, limit: 6, after: $first.next }).data;
-    LET $page = fn::mail_query_page(type::record($marie), (SELECT id, total, received_min, received_max FROM ONLY type::record($inbox)), NONE, 7, false);
+    LET $page = fn::mail_query_page(type::record($marie), type::record($inbox), NONE, 8, false);
     RETURN array::len($first.rows) == 6 AND array::len($last.rows) == 1 AND $last.rows[0].received_at == d"1990-01-01T00:00:00Z" AND $last.next IS NONE
         AND array::len($page.rows) == 7 AND $page.next IS NONE;
 };
@@ -184,7 +184,7 @@
     RETURN fn::mail_query_threads($mails, { op: "thread_some", value: "$seen" }) == ["x"] AND fn::mail_query_threads($mails, { op: "thread_all", value: "$seen" }) == []
         AND fn::mail_query_threads($mails, { op: "thread_all", value: "A" }) == ["x"]
         AND fn::mail_query_program($jean, [{ op: "keyword", value: "AB" }, { op: "mailbox", value: "k" }, { op: "all" }], []) == [{ op: "keyword", value: "ab" }, { op: "mailbox", value: mail_mailbox:k }, { op: "all" }]
-        AND array::len(fn::mail_query_rows(type::record("mail_message_date", string::concat(<string> record::id($jean), "_")..string::concat(<string> record::id($jean), "_~")), 3, false, false)) == 3;
+        AND array::len(fn::mail_query_rows($jean, NONE, string::concat(<string> record::id($jean), "_"), string::concat(<string> record::id($jean), "_~"), 3, false)) == 3;
 };
 
 -- test: messages nommés : ceux du compte seulement, clés de tri à la demande

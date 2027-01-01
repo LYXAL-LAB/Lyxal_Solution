@@ -24,12 +24,14 @@ pub const AUTH: &[&str] = &[
     "oauth2_jwt_bearer",
     "github_app_installation",
     "composite_key",
+    "body_key",
     "aws_sigv4",
     "session",
 ];
 /// Façons d'appliquer les identifiants à une requête (`apply` des données ; [`crate::client`]) :
 /// les moyens qui obtiennent un jeton (`oauth2_*`, `github_app_installation`, `session`)
-/// l'appliquent en `bearer` ; `composite_key` et `aws_sigv4` ne s'appliquent qu'à leur propre moyen.
+/// l'appliquent en `bearer` ; `composite_key`, `aws_sigv4` et `body_key` ne s'appliquent qu'à
+/// leur propre moyen.
 pub const APPLY: &[&str] = &[
     "none",
     "api_key_header",
@@ -37,6 +39,7 @@ pub const APPLY: &[&str] = &[
     "basic",
     "bearer",
     "composite_key",
+    "body_key",
     "aws_sigv4",
 ];
 /// Vérifications de la signature d'un webhook (`verification`, [`crate::webhook::verify`],

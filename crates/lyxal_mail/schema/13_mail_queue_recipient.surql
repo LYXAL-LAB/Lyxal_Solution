@@ -11,7 +11,7 @@
 -- locale), relayed (accepté par un serveur sans DSN avec NOTIFY=SUCCESS), failed (refus
 -- définitif), expired (fin de vie de l'envoi), canceled (annulé par l'expéditeur) ; bounced
 -- (avis reçu après acceptation). Un bail échu rend le destinataire réservable, sans essai compté.
--- L'échéancier mail_queue_due (secondes programmées), les compteurs de l'envoi et les événements mail.submission.*
+-- Les compteurs de l'envoi et les événements mail.submission.*
 -- sont tenus par les événements de la table. Le jeton de réservation n'est lisible que du compte
 -- de service. Écritures : compte de service et session système ; création par la clôture d'un
 -- dépôt (mail.relay pour un envoi de module) ; annulation par l'expéditeur (garde).
@@ -22,7 +22,7 @@ DEFINE TABLE OVERWRITE mail_queue_recipient
     PERMISSIONS
         FOR select WHERE fn::mail_can({ action: "submission", tenant: tenant, owner: owner, origin: origin })
         FOR create WHERE fn::mail_can({ action: "worker" }) OR (origin = "module" AND fn::mail_can({ action: "relay" }))
-        FOR update WHERE fn::mail_can({ action: "submission", tenant: tenant, owner: owner, origin: origin })
+        FOR update WHERE fn::mail_can({ action: "worker" })
         FOR delete WHERE fn::mail_can({ action: "worker" })
     COMMENT "Destinataire en file d'un envoi : état, essais, échéance, bail, dernier résultat";
 
@@ -45,7 +45,7 @@ DEFINE FIELD OVERWRITE state ON TABLE mail_queue_recipient
 
 DEFINE FIELD OVERWRITE attempts ON TABLE mail_queue_recipient TYPE int DEFAULT 0 ASSERT $value >= 0 COMMENT "Essais comptés (un bail repris ou un destinataire rendu ne compte pas)";
 DEFINE FIELD OVERWRITE next_attempt_at ON TABLE mail_queue_recipient TYPE datetime COMMENT "Échéance du prochain essai (état scheduled)";
-DEFINE FIELD OVERWRITE due_second ON TABLE mail_queue_recipient TYPE option<int> VALUE IF state = "scheduled" { time::unix(next_attempt_at) } ELSE { NONE } COMMENT "Seconde Unix de l'échéance d'un destinataire programmé (scheduled), aucune sinon : clé de lecture de l'échéancier mail_queue_due (calculée)";
+DEFINE FIELD OVERWRITE due_second ON TABLE mail_queue_recipient TYPE option<int> VALUE IF state = "scheduled" { time::unix(next_attempt_at) } ELSE { NONE } COMMENT "Seconde Unix de l'échéance d'un destinataire programmé (scheduled), aucune sinon : clé de lecture de la réservation (calculée)";
 DEFINE FIELD OVERWRITE locked_until ON TABLE mail_queue_recipient TYPE option<datetime> COMMENT "Fin du bail de réservation (état running)";
 DEFINE FIELD OVERWRITE claim ON TABLE mail_queue_recipient
     TYPE option<string>
@@ -60,7 +60,7 @@ DEFINE FIELD OVERWRITE claimed_by ON TABLE mail_queue_recipient
 DEFINE FIELD OVERWRITE last_result ON TABLE mail_queue_recipient
     TYPE option<object>
     COMMENT "Dernier résultat : { stage, code, enhanced, text (assaini, 512 octets), host, tls { version, verified, policy }, at }";
-DEFINE FIELD OVERWRITE last_result.stage ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR $value IN ["dns", "connect", "tls", "greeting", "mail", "rcpt", "data", "local", "content", "expired", "canceled", "bounce"] COMMENT "Étape";
+DEFINE FIELD OVERWRITE last_result.stage ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR $value IN ["dns", "connect", "tls", "greeting", "mail", "rcpt", "data", "local", "content", "sender", "expired", "canceled", "bounce"] COMMENT "Étape";
 DEFINE FIELD OVERWRITE last_result.code ON TABLE mail_queue_recipient TYPE option<int> ASSERT $value IS NONE OR ($value >= 200 AND $value <= 599) COMMENT "Code de réponse SMTP";
 DEFINE FIELD OVERWRITE last_result.enhanced ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 16 COMMENT "Code étendu (RFC 3463)";
 DEFINE FIELD OVERWRITE last_result.text ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 512 COMMENT "Texte de la réponse distante, assaini (jamais dans un événement)";
@@ -81,8 +81,8 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE mail_queue_recipient TYPE datetime VA
 
 DEFINE INDEX OVERWRITE mail_queue_recipient_submission ON TABLE mail_queue_recipient FIELDS submission;
 DEFINE INDEX OVERWRITE mail_queue_recipient_state ON TABLE mail_queue_recipient FIELDS state;
--- Réservation (décision E5) : destinataires programmés d'une seconde de l'échéancier (égalité sur
--- un entier : SurrealDB 3.3.4 ne borne une lecture d'index par dates que d'un côté), baux expirés
+-- Réservation : destinataires programmés dans l'ordre de leur seconde (index d'un seul champ entier :
+-- SurrealDB 3.3.4 y arrête une lecture à LIMIT entre deux bornes), baux expirés
 DEFINE INDEX OVERWRITE mail_queue_recipient_due ON TABLE mail_queue_recipient FIELDS due_second;
 DEFINE INDEX OVERWRITE mail_queue_recipient_lease ON TABLE mail_queue_recipient FIELDS state, locked_until;
 -- Avis finaux dus et non produits (reprise après une panne du dépôt de l'avis)

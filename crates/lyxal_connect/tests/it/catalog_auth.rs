@@ -449,3 +449,96 @@ async fn an_aws_access_key_signs_each_request_with_sigv4() {
         .contains(&("prefix".to_string(), "x/y z".to_string())));
     assert!(me.query.contains(&("view".to_string(), "full".to_string())));
 }
+
+/// Champ secret du corps (`body_key`, façon Moodle) : dans le corps seulement, absent de
+/// l'adresse, des erreurs, du journal et d'une réponse qui le répète ; une opération sans
+/// formulaire ne part pas.
+#[tokio::test]
+async fn a_body_key_is_never_in_the_address_the_errors_nor_the_journal() {
+    const FORMS: &str = "/v1/forms";
+    const KEY: &str = "cle & très/secrète";
+    let world = world(&[TEST_AUTH]).await;
+    let user = marie(&world).await;
+    let connection = world
+        .static_connection(
+            &user,
+            "test_auth",
+            "body_key",
+            StaticCredentials::Composite(BTreeMap::from([("token".to_string(), secret(KEY))])),
+            json!({}),
+        )
+        .await;
+    let write = || {
+        call(
+            &connection,
+            "test_auth@0/form_note_create",
+            json!({ "text": "Devis signé" }),
+        )
+    };
+    world
+        .provider
+        .reply(FORMS, Reply::json(200, json!({ "id": "n1", "echo": KEY })));
+    let done = world
+        .client
+        .execute(&user, write())
+        .await
+        .expect("écriture");
+    // Refus du service
+    world.provider.reply(
+        FORMS,
+        Reply::json(400, json!({ "error": format!("refus de {KEY}") })),
+    );
+    let refused = world
+        .client
+        .execute(&user, write())
+        .await
+        .expect_err("refus du service");
+    // Opération du connecteur qui n'est pas un formulaire : refusée avant l'envoi
+    let unsent = world
+        .client
+        .execute(&user, call(&connection, "test_auth@0/me_get", json!({})))
+        .await
+        .expect_err("opération sans formulaire");
+    assert_eq!(unsent.code(), "CONNECT_REQUEST_INVALID");
+    assert!(world.provider.received(ME_PATH).is_empty());
+
+    let seen = world.provider.received(FORMS);
+    assert_eq!(seen.len(), 2);
+    for request in &seen {
+        assert_eq!(
+            request.query,
+            vec![("function".to_string(), "note_create".to_string())]
+        );
+        assert!(request.header("authorization").is_none());
+        let fields: Vec<(String, String)> =
+            form_urlencoded::parse(&request.body).into_owned().collect();
+        assert_eq!(
+            fields,
+            vec![
+                ("text".to_string(), "Devis signé".to_string()),
+                ("wstoken".to_string(), KEY.to_string())
+            ]
+        );
+    }
+    // Résultat, erreurs, journal et fiche de la connexion : jamais la clé
+    let stored = world
+        .bench
+        .client
+        .query("SELECT * FROM connect_audit; SELECT * FROM connect_connection;")
+        .await
+        .expect("requête");
+    let texts = [
+        format!("{done:?}"),
+        format!("{refused:?} {refused}"),
+        format!("{unsent:?} {unsent}"),
+        format!("{stored:?}"),
+    ];
+    for text in texts {
+        // En clair, puis encodée comme dans le corps envoyé
+        assert!(
+            !text.contains("crète") && !text.contains("cr%C3%A8te"),
+            "clé rendue : {text}"
+        );
+    }
+    assert_eq!(done.output["note"]["echo"], "[REDACTED]");
+}

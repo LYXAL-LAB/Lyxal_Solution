@@ -1,0 +1,167 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "taxes:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/taxes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "created_at": "2025-01-01T00:00:00+00:00",
+          "deleted_at": null,
+          "display_name": "No Tax",
+          "id": "b1cecdf6-f019-11e3-a0f5-b8ca3a64f8f4",
+          "is_default": false,
+          "name": "No Tax",
+          "rates": [
+            {
+              "display_name": "No Tax",
+              "id": "b1cfbc85-f019-11e3-a0f5-b8ca3a64f8f4",
+              "name": "No Tax",
+              "rate": 0,
+              "rules": []
+            }
+          ],
+          "source": null,
+          "version": 391487
+        },
+        {
+          "created_at": "2025-01-01T00:00:00+00:00",
+          "deleted_at": null,
+          "display_name": "GST",
+          "id": "b1d192bc-f019-11e3-a0f5-b8ca3a64f8f4",
+          "is_default": true,
+          "name": "GST",
+          "rates": [
+            {
+              "display_name": "GST",
+              "id": "b1dfed8b-f019-11e3-a0f5-b8ca3a64f8f4",
+              "name": "GST",
+              "rate": 0.15,
+              "rules": []
+            }
+          ],
+          "source": null,
+          "version": 391490
+        },
+        {
+          "created_at": "2025-01-01T00:00:00+00:00",
+          "deleted_at": null,
+          "display_name": "Sales tax",
+          "id": "dc85058a-a683-11e5-e112-4600acd0096a",
+          "is_default": false,
+          "name": "Sales tax",
+          "rates": [
+            {
+              "display_name": "Sales tax",
+              "id": "accff2bf-4600-11e5-8112-dc85058aa69e",
+              "name": "Sales tax",
+              "rate": 0.06,
+              "rules": [
+                {
+                  "tax_code": "vend_clothing_footwear",
+                  "tax_over_threshold": false,
+                  "type": "threshold",
+                  "value": 110
+                }
+              ]
+            }
+          ],
+          "source": null,
+          "version": 478922
+        }
+      ],
+      "version": {
+        "max": 478922,
+        "min": 391487
+      }
+    }
+  },
+  "output": {
+    "taxes": [
+      {
+        "created_at": "2025-01-01T00:00:00+00:00",
+        "deleted_at": null,
+        "display_name": "No Tax",
+        "id": "b1cecdf6-f019-11e3-a0f5-b8ca3a64f8f4",
+        "is_default": false,
+        "name": "No Tax",
+        "rates": [
+          {
+            "display_name": "No Tax",
+            "id": "b1cfbc85-f019-11e3-a0f5-b8ca3a64f8f4",
+            "name": "No Tax",
+            "rate": 0,
+            "rules": []
+          }
+        ],
+        "source": null,
+        "version": 391487
+      },
+      {
+        "created_at": "2025-01-01T00:00:00+00:00",
+        "deleted_at": null,
+        "display_name": "GST",
+        "id": "b1d192bc-f019-11e3-a0f5-b8ca3a64f8f4",
+        "is_default": true,
+        "name": "GST",
+        "rates": [
+          {
+            "display_name": "GST",
+            "id": "b1dfed8b-f019-11e3-a0f5-b8ca3a64f8f4",
+            "name": "GST",
+            "rate": 0.15,
+            "rules": []
+          }
+        ],
+        "source": null,
+        "version": 391490
+      },
+      {
+        "created_at": "2025-01-01T00:00:00+00:00",
+        "deleted_at": null,
+        "display_name": "Sales tax",
+        "id": "dc85058a-a683-11e5-e112-4600acd0096a",
+        "is_default": false,
+        "name": "Sales tax",
+        "rates": [
+          {
+            "display_name": "Sales tax",
+            "id": "accff2bf-4600-11e5-8112-dc85058aa69e",
+            "name": "Sales tax",
+            "rate": 0.06,
+            "rules": [
+              {
+                "tax_code": "vend_clothing_footwear",
+                "tax_over_threshold": false,
+                "type": "threshold",
+                "value": 110
+              }
+            ]
+          }
+        ],
+        "source": null,
+        "version": 478922
+      }
+    ]
+  },
+  "next": {
+    "after": "478922"
+  }
+}

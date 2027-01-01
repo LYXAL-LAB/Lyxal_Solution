@@ -9,11 +9,13 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::address::addresses;
-use crate::jmap::core::error::{MethodError, SetError};
-use crate::jmap::core::fields::{Fields, FromJson};
-use crate::jmap::core::patch::PatchObject;
-use crate::jmap::core::types::{Id, IdRef, UtcDate};
 use crate::mime;
+use crate::smtp::xtext::{encode_utf8_addr_xtext, encode_xtext};
+use crate::smtp::{parse_command, Body, MailFrom, Mailbox, RcptTo, Request};
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::{Fields, FromJson};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef, UtcDate};
 
 /// Refus propres à `EmailSubmission/set` : message qui ne peut partir tel quel, avec
 /// `properties`.
@@ -83,6 +85,82 @@ impl FromJson for EnvelopeAddress {
             .object(email.map(|email| Self { email, parameters }))
             .ok()
             .filter(|address| !address.email.contains(char::is_control))
+    }
+}
+
+impl EnvelopeAddress {
+    /// Adresse de retour et paramètres, lus par les règles de `MAIL FROM`. `None` si l'adresse est
+    /// fausse ou si un paramètre est faux ou non servi. Le départ différé se lit par
+    /// [`Envelope::release`].
+    pub fn mail_from(&self) -> Option<MailFrom> {
+        let path = match self.email.as_str() {
+            "" => String::new(),
+            email => Mailbox::parse(email)?.to_string(),
+        };
+        let mut line = format!("MAIL FROM:<{path}>");
+        let asked = |name: &str| {
+            let parameters = self.parameters.as_ref();
+            parameters.is_some_and(|parameters| parameters.contains_key(name))
+        };
+        if !path.is_ascii() && !asked("SMTPUTF8") {
+            line.push_str(" SMTPUTF8");
+        }
+        self.write_parameters(&mut line)?;
+        match parse_command(line.as_bytes()) {
+            Ok(Request::Mail(mail))
+                if !mail.uses_auth()
+                    && mail.body != Some(Body::BinaryMime)
+                    && (mail.dsn_envid.is_none() || mail.decoded_envid().is_some()) =>
+            {
+                Some(mail)
+            }
+            _ => None,
+        }
+    }
+
+    /// Destinataire et paramètres, lus par les règles de `RCPT TO`. `None` si l'adresse est fausse
+    /// ou si un paramètre est faux ou non servi.
+    pub fn rcpt_to(&self) -> Option<RcptTo> {
+        let mut line = format!("RCPT TO:<{}>", Mailbox::parse(&self.email)?);
+        self.write_parameters(&mut line)?;
+        match parse_command(line.as_bytes()) {
+            Ok(Request::Rcpt(rcpt)) => Some(rcpt),
+            _ => None,
+        }
+    }
+
+    /// Paramètres sous leur forme SMTP. Le client les donne décodés (RFC 8621 §7) ; `None` pour une
+    /// valeur qui en cacherait un autre.
+    fn write_parameters(&self, line: &mut String) -> Option<()> {
+        for (name, value) in self.parameters.iter().flatten() {
+            if matches!(name.as_str(), "HOLDFOR" | "HOLDUNTIL") {
+                continue;
+            }
+            let value = match (name.as_str(), value) {
+                (_, None) => None,
+                ("ENVID", Some(value)) => Some(encode_xtext(value.as_bytes())),
+                ("ORCPT", Some(value)) => {
+                    let (address_type, address) = value.split_once(';')?;
+                    let address = if address_type.eq_ignore_ascii_case("utf-8") {
+                        encode_utf8_addr_xtext(address)
+                    } else {
+                        encode_xtext(address.as_bytes())
+                    };
+                    Some(format!("{address_type};{address}"))
+                }
+                (_, Some(value)) => Some(value.clone()),
+            };
+            line.push(' ');
+            line.push_str(name);
+            if let Some(value) = value {
+                if value.contains(char::is_whitespace) {
+                    return None;
+                }
+                line.push('=');
+                line.push_str(&value);
+            }
+        }
+        Some(())
     }
 }
 
@@ -208,7 +286,7 @@ impl Envelope {
             }
             (None, Some(Some(date))) => {
                 // RFC 4865 renvoie à la RFC 3339 : tout décalage horaire est permis
-                let date = crate::jmap::core::types::Date::parse(date).ok_or_else(invalid)?;
+                let date = lyxal_jmap::types::Date::parse(date).ok_or_else(invalid)?;
                 let date = UtcDate::new(date.get()).ok_or_else(invalid)?;
                 Ok(Some(Release::At(date)))
             }
@@ -483,7 +561,7 @@ pub enum SubmissionSort {
 }
 
 impl SubmissionSort {
-    /// Lit une clé, pour [`crate::jmap::core::method::read_sort`]. La RFC nomme `sentAt` le tri de
+    /// Lit une clé, pour [`lyxal_jmap::method::read_sort`]. La RFC nomme `sentAt` le tri de
     /// la propriété `sendAt` (§7.3) : les deux noms sont admis.
     pub fn read(property: &str, _: &mut Fields) -> Option<Self> {
         match property {
@@ -547,6 +625,71 @@ mod tests {
             json!([{"email": "jane@example.com", "parameters": null}])
         );
         assert!(OnSuccess::read(&mut fields(json!({"onSuccessUpdateEmail": {"a": 1}}))).is_err());
+    }
+
+    #[test]
+    fn lit_les_parametres_comme_smtp() {
+        let address = |email: &str, parameters: Value| EnvelopeAddress {
+            email: email.to_owned(),
+            parameters: parameters_of(parameters),
+        };
+        let mail = address(
+            "john@example.com",
+            json!({"HOLDFOR": "60", "ENVID": "a+b c", "RET": "hdrs", "REQUIRETLS": null, "SIZE": "12"}),
+        );
+        let mail = mail.mail_from().unwrap();
+        // Valeurs données décodées
+        assert_eq!(mail.decoded_envid().as_deref(), Some("a+b c"));
+        assert!(mail.requiretls && !mail.smtputf8);
+        assert_eq!(mail.size, Some(12));
+        assert_eq!(
+            address("", json!({})).mail_from().unwrap().reverse_path,
+            crate::smtp::ReversePath::Null
+        );
+        assert!(
+            address("jérôme@example.com", json!({}))
+                .mail_from()
+                .unwrap()
+                .smtputf8
+        );
+        for (email, bad) in [
+            ("john", json!({})),
+            ("john@example.com> SIZE=1", json!({})),
+            ("john@example.com", json!({"BY": "120;R"})),
+            ("john@example.com", json!({"AUTH": "<>"})),
+            ("john@example.com", json!({"BODY": "BINARYMIME"})),
+            ("john@example.com", json!({"SIZE": "1 RET=FULL"})),
+            ("john@example.com", json!({"ENVID": "é"})),
+            ("john@example.com", json!({"REQUIRETLS": "1"})),
+        ] {
+            assert!(
+                address(email, bad.clone()).mail_from().is_none(),
+                "{email} {bad}"
+            );
+        }
+        let rcpt = address(
+            "jane@example.com",
+            json!({"NOTIFY": "SUCCESS,DELAY", "ORCPT": "rfc822;jane+1@example.com"}),
+        );
+        let rcpt = rcpt.rcpt_to().unwrap();
+        let notify = rcpt.dsn_notify.unwrap();
+        assert!(notify.success && notify.delay && !notify.failure);
+        let orcpt = rcpt.dsn_orcpt.unwrap();
+        assert_eq!(orcpt.address, "jane+2B1@example.com");
+        for bad in [
+            json!({"NOTIFY": "NEVER,DELAY"}),
+            json!({"ORCPT": "jane@example.com"}),
+            json!({"RET": "FULL"}),
+        ] {
+            assert!(
+                address("jane@example.com", bad.clone()).rcpt_to().is_none(),
+                "{bad}"
+            );
+        }
+    }
+
+    fn parameters_of(value: Value) -> Option<BTreeMap<String, Option<String>>> {
+        parameters(Map::from_json(value)?)
     }
 
     #[test]

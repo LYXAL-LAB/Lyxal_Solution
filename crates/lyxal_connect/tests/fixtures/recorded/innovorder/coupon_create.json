@@ -1,0 +1,125 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 22,
+    "code": "TEST",
+    "reduction_type": "absolute",
+    "reduction_value": "200",
+    "quantity": 100,
+    "minimum_amount": "200",
+    "start_date": "2025-12-07T23:00:00.000Z",
+    "end_date": "2025-12-08T22:59:59.059Z",
+    "consumption_flags": 15,
+    "restaurant_ids": [
+      195
+    ],
+    "no_limit": true,
+    "is_unique": true,
+    "non_cumulative": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/promocodes",
+    "query": {},
+    "body_json": {
+      "brandId": 22,
+      "code": "TEST",
+      "reductionType": "absolute",
+      "reductionValue": "200",
+      "quantity": 100,
+      "minimumAmount": "200",
+      "startDate": "2025-12-07T23:00:00.000Z",
+      "endDate": "2025-12-08T22:59:59.059Z",
+      "consumptionFlags": 15,
+      "restaurantIds": [
+        195
+      ],
+      "noLimit": true,
+      "isUnique": true,
+      "nonCumulative": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "promocode_created_succeed",
+      "message": "Le promocode a été créé.",
+      "data": [
+        {
+          "promocodeId": 351693,
+          "code": "TEST",
+          "isActive": true,
+          "reductionType": "absolute",
+          "reductionValue": 200,
+          "minimumAmount": 200,
+          "startDate": "2025-12-07T23:00:00.000Z",
+          "endDate": null,
+          "consumptionFlags": 15,
+          "isUnique": true,
+          "nonCumulative": true,
+          "created_at": "2025-12-08T17:23:45.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "promocode_created_succeed",
+    "message": "Le promocode a été créé.",
+    "data": [
+      {
+        "promocodeId": 351693,
+        "code": "TEST",
+        "isActive": true,
+        "reductionType": "absolute",
+        "reductionValue": 200,
+        "minimumAmount": 200,
+        "startDate": "2025-12-07T23:00:00.000Z",
+        "endDate": null,
+        "consumptionFlags": 15,
+        "isUnique": true,
+        "nonCumulative": true,
+        "created_at": "2025-12-08T17:23:45.000Z"
+      }
+    ]
+  }
+}

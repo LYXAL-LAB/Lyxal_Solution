@@ -3,12 +3,12 @@
 //! Filtre d'`Email/query` traduit en critères de `fn::mail_email_query`.
 //!
 //! Le programme est simplifié en chemin : un critère toujours vrai ou toujours faux disparaît, et
-//! le dossier exigé de tous les résultats devient la source de la recherche, dont la vue par date
-//! est bien plus courte que celle du compte.
+//! le dossier exigé de tous les résultats devient la source de la recherche, dont le
+//! parcours par date est bien plus court que celui du compte.
 
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::types::{Id, UtcDate};
 use lyxal_mail_proto::imap::Flag;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::types::{Id, UtcDate};
 use lyxal_mail_proto::jmap::mail::search::{SearchStep, TextScope};
 use lyxal_mail_proto::text::{words, Criterion, CriterionKind, Field, Language};
 
@@ -221,7 +221,7 @@ fn number(value: u64) -> i64 {
     i64::try_from(value).unwrap_or(i64::MAX)
 }
 
-fn date(value: UtcDate) -> Result<MailDatetime, MethodError> {
+pub(super) fn date(value: UtcDate) -> Result<MailDatetime, MethodError> {
     let value = value.get();
     MailDatetime::from_timestamp(value.unix_timestamp(), value.nanosecond()).ok_or_else(unsupported)
 }

@@ -15,10 +15,22 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche et écriture faites, sous-lots 12a à 12e) | Dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence, filtres et temps réel faits, sous-lots 12a à 12h) | Notifications application fermée (12i), conformité | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Lot 12 : décisions à prendre
+
+* **Notifications vers l'écran de Lyxal.** Un navigateur ne peut pas ouvrir le WebSocket JMAP
+  (`Origin` refusé, J3) et `EventSource` ne lui permet pas d'envoyer un mot de passe d'application.
+  Rien ne dit aujourd'hui comment l'écran apprendra qu'un message est arrivé. Pistes, à décider avec
+  le webmail : son propre serveur ouvre la connexion et la relaie à la page ; un ticket court, obtenu
+  par la session interactive et lié à une origine déclarée, ouvre le WebSocket ; la page interroge à
+  intervalle régulier.
+* **Coût des contrôles de droits** (12i) : environ 15 ms de processeur de la base par contrôle, donc
+  50 % d'un cœur pour 1 000 mots de passe toutes les 30 s. Proposé avec `fn::auth_app_password_permitted` :
+  un contrôle par lots, en session système.
 
 ## Lot 7 (réalisé) : points ouverts
 
@@ -91,8 +103,9 @@ Restent, pour les lots suivants ou pour le CTO :
 * **`DELETESCRIPT` et `RENAMESCRIPT`** résolvent encore le nom par `fn::mail_sieve_script_get`,
   qui lit le texte (≤ 64 Kio) : lecture par nom sans le texte, comme `SETACTIVE`, si une mesure
   le justifie.
-* **Réponse d'absence « simple »** sans script (`VacationResponse` de JMAP) : lot 12 (Q8), sous
-  la forme d'un script `vacation` engendré par le serveur (nom réservé au lot 10).
+* **Absence réglée par un administrateur** (décision G-8 du sous-lot 12g) : la réponse d'absence
+  n'est lue et écrite que par la personne. Régler celle d'un collègue parti sans l'avoir fait est
+  un besoin à part : fonction de l'administration (lot 13), trace au journal et avis à la personne.
 * **Scripts imposés par l'organisation** (`include :global`, scripts d'administration) : lot 13
   (Q10). **Notifications** (`enotify`) : à revoir avec le webmail et `lyxal_notification` (Q6).
 * **`virustest`** : verdict « non analysé » (l'antivirus refuse un message infecté avant
@@ -255,13 +268,16 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   ses tables pour savoir si une référence peut viser la fiche. Par suppression, 20 dans une
   transaction, base de 166 tables (courrier, agendas, contacts, notifications) : RocksDB, 20 à 24 ms
   en 3.3.4 et 22 à 28 ms en 3.3.5, donc aucun gain à changer de version ; SurrealKV et mémoire,
-  environ 3 ms. Avec 12 tables, RocksDB : environ 2 ms. Déplacer ou effacer un message retire trois
-  fiches, soit environ 0,12 s par message dans l'hôte sur RocksDB, machine chargée, en IMAP comme en
-  JMAP. Remède : moins de suppressions par message (la fiche de la vue par date du compte est retirée
-  puis recréée à l'identique par un déplacement).
+  environ 3 ms. Avec 12 tables, RocksDB : environ 2 ms. Déplacer ou effacer un message n'en
+  retire plus qu'une (trois auparavant), soit 20 à 35 ms par message sur RocksDB et 8 à 15 ms sur
+  SurrealKV (`README.md`). La file d'envoi, elle, ne retire plus de
+  fiche. Ranger 100 messages en JMAP coûte ce que coûte la base (mesure alternée) : à revoir avec un
+  moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
+* **Avis d'un envoi JMAP (sous-lot 12f).** L'avis de non-remise arrive dans la boîte de la personne,
+  mais `dsnBlobIds` reste vide : rien ne le relie à l'envoi. À décider au 12j selon les logiciels.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
-  compris (10,3 à 13,8 ms) : fil, vue par date et compteurs y sont tenus fiche par fiche. Même
+  compris (10,3 à 13,8 ms) : fil et compteurs y sont tenus fiche par fiche. Même
   remède que ci-dessous : effets par lot plutôt que par fiche.
 * **Effacement des messages `\Deleted` d'un grand dossier (lot 8).** Environ 6 ms par message,
   aussi sous la session système (gardes et compteurs de chaque fiche) : 10 000 messages d'un

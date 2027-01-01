@@ -3,6 +3,8 @@
 
 use axum::body::{to_bytes, Body};
 use axum::http::{Request, StatusCode};
+use lyxal_connect::models::{CatalogState, CatalogStatusParams};
+use lyxal_connect::ConnectStore;
 use lyxal_host::health::{HealthRegistry, HealthState};
 use lyxal_server::{config::AppConfig, runtime};
 use std::fs;
@@ -19,6 +21,12 @@ fn config(database: &str) -> AppConfig {
 
 /// Configuration de test complétée par `extra` (sections TOML supplémentaires).
 pub(crate) fn config_with(database: &str, extra: &str) -> AppConfig {
+    config_of(database, &["http"], extra)
+}
+
+/// Configuration de test, catalogue des connecteurs réduit à `packages`.
+fn config_of(database: &str, packages: &[&str], extra: &str) -> AppConfig {
+    let packages = serde_json::json!(packages);
     let directory = tempfile::tempdir().expect("tempdir");
     fs::write(
         directory.path().join("default.toml"),
@@ -29,6 +37,9 @@ name = "Lyxal Test"
 environment = "test"
 instance_id = "test"
 version = "0.1.0"
+
+[connect]
+packages = {packages}
 
 [server]
 host = "127.0.0.1"
@@ -102,6 +113,8 @@ async fn server_starts_on_a_pool_of_connections_and_ready_follows_the_database()
     config.database = remote_config(endpoint);
     config.database.connections = std::num::NonZeroUsize::new(3).expect("connexions");
     config.database.connect_timeout_seconds = 3;
+    config.database.person_connections = std::num::NonZeroUsize::MIN;
+    config.database.person_sessions = std::num::NonZeroUsize::MIN;
     let config = Arc::new(config);
 
     let database = lyxal_host::database::connect_database(&config.database)
@@ -129,6 +142,25 @@ async fn server_starts_on_a_pool_of_connections_and_ready_follows_the_database()
         assert_eq!(status, StatusCode::OK, "{reply}");
         assert_eq!(reply["data"]["host"], "lyxal_server", "{reply}");
     }
+    // Une seule place : prise, la requête suivante est refusée tout de suite et par son nom
+    let held = database.persons().open(&admin).await.expect("session");
+    let (status, reply) = send(&router, "GET", MODULES, Some(&admin), None).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{reply}");
+    let code = &reply["error"]["code"];
+    assert_eq!(code, "SERVER_PERSON_SESSIONS_FULL", "{reply}");
+    drop(held);
+    let (status, reply) = send(&router, "GET", MODULES, Some(&admin), None).await;
+    assert_eq!(status, StatusCode::OK, "{reply}");
+    let (_, health) = get(&router, "/health").await;
+    let persons = &health["host"]["components"]["person_sessions"];
+    assert_eq!(persons["state"], "degraded", "{health}");
+    let (_, metrics) = get(&router, "/metrics").await;
+    let persons = &metrics["person_sessions"];
+    assert_eq!(
+        (&persons["sessions"], &persons["refused"]),
+        (&0.into(), &1.into())
+    );
+
     // Chaque connexion du pool est restée dans la session système (aucune n'a pris le jeton)
     for client in database.clients() {
         let mut response = client
@@ -336,6 +368,94 @@ async fn restart_on_installed_database_is_idempotent() {
     };
     assert_eq!(migrations, Some(0));
     assert_eq!(releases, Some(hosted));
+}
+
+/// Catalogue des connecteurs enregistré en arrière-plan (plan §17.52) : l'hôte est prêt avant la
+/// fin ; arrêté au milieu, il reprend au redémarrage sans refaire les paquets enregistrés.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_connector_catalogue_never_delays_readiness_and_resumes_after_a_stop() {
+    const PACKAGES: &[&str] = &[
+        "asana",
+        "clickup",
+        "factorial",
+        "github",
+        "gitlab",
+        "google",
+        "hubspot",
+        "jira",
+        "microsoft",
+        "monday",
+        "notion",
+        "procore",
+        "sellsy",
+        "shopify",
+        "stripe",
+        "zoom",
+    ];
+    let config = Arc::new(config_of("catalogue", PACKAGES, AUTH));
+    let client = database("catalogue").await;
+    let progress = |client: Surreal<Any>| async move {
+        ConnectStore::new(client)
+            .catalog_status(CatalogStatusParams::default())
+            .await
+            .expect("état du catalogue")
+            .progress
+            .expect("release annoncée")
+    };
+    let first = runtime::start(&config, &client.clone().into())
+        .await
+        .expect("premier démarrage")
+        .runtime;
+    let health = HealthRegistry::default();
+    health.set("server", HealthState::Healthy, None).await;
+    health.set("database", HealthState::Healthy, None).await;
+    let (router, _host) =
+        router_on(config.clone(), client.clone().into(), first.clone(), health).await;
+    assert_eq!(get(&router, "/ready").await.0, StatusCode::NO_CONTENT);
+    let started = progress(client.clone()).await;
+    assert_eq!(started.state, CatalogState::Registering, "{started:?}");
+    assert_eq!(started.total, PACKAGES.len() as i64);
+
+    // Arrêt une fois l'enregistrement commencé
+    let mut current = started;
+    for _ in 0..600 {
+        if current.registered > 0 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        current = progress(client.clone()).await;
+    }
+    assert!(current.registered > 0, "{current:?}");
+    first.stop_all().await.expect("arrêt");
+    drop(first);
+    let stopped = progress(client.clone()).await;
+    assert_eq!(stopped.state, CatalogState::Registering, "{stopped:?}");
+    assert!(stopped.registered > 0 && stopped.registered < stopped.total);
+
+    let second = runtime::start(&config, &client.clone().into())
+        .await
+        .expect("redémarrage")
+        .runtime;
+    let mut current = progress(client.clone()).await;
+    assert!(current.registered >= stopped.registered, "{current:?}");
+    for _ in 0..1200 {
+        if current.state != CatalogState::Registering {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        current = progress(client.clone()).await;
+    }
+    assert_eq!(current.state, CatalogState::Ready, "{current:?}");
+    assert_eq!(current.registered, current.total);
+    second.stop_all().await.expect("arrêt");
+
+    // Aucun paquet enregistré deux fois
+    let mut response = client
+        .query("RETURN [count(SELECT id FROM connect_audit WHERE event.action = 'package.register'), count(SELECT id FROM connect_package)];")
+        .await
+        .expect("journal");
+    let counts: Vec<i64> = response.take(0).expect("journal");
+    assert_eq!(counts, vec![current.total, current.total]);
 }
 
 /// Release du module en cours d'installation, comme l'enregistre le runtime avant d'installer ses

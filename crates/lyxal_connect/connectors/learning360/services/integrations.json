@@ -1,0 +1,1896 @@
+{
+  "operations": [
+    {
+      "id": "bulk_integration_course_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier en lot les cours d'une intégration",
+        "en": "Upsert external courses"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "defaultLang": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "bg",
+                                      "cs",
+                                      "da",
+                                      "de",
+                                      "el",
+                                      "en",
+                                      "es",
+                                      "fi",
+                                      "fr",
+                                      "hr",
+                                      "ht_HT",
+                                      "hu",
+                                      "id",
+                                      "it",
+                                      "ja",
+                                      "kar_MM",
+                                      "ko",
+                                      "lt",
+                                      "mh_MH",
+                                      "nl",
+                                      "nl_BE",
+                                      "no",
+                                      "pl",
+                                      "pt",
+                                      "ro",
+                                      "ru",
+                                      "rw_RW",
+                                      "sk",
+                                      "sl",
+                                      "so_SO",
+                                      "sv",
+                                      "sw_KE",
+                                      "th",
+                                      "ti_ET",
+                                      "tr",
+                                      "uk",
+                                      "zh",
+                                      "am_ET",
+                                      "bn",
+                                      "bs",
+                                      "ca",
+                                      "cy",
+                                      "en_CA",
+                                      "en_GB",
+                                      "es_AR",
+                                      "es_MX",
+                                      "et",
+                                      "fr_CA",
+                                      "gu",
+                                      "he_IL",
+                                      "hy",
+                                      "kk",
+                                      "km",
+                                      "lo",
+                                      "lv",
+                                      "mi",
+                                      "mn_MN",
+                                      "mr",
+                                      "ms",
+                                      "my_MM",
+                                      "nn_NO",
+                                      "or",
+                                      "pa",
+                                      "pt_BR",
+                                      "pt_MZ",
+                                      "rn_BI",
+                                      "si",
+                                      "ta",
+                                      "te",
+                                      "tl_PH",
+                                      "ur",
+                                      "uz",
+                                      "yo_NG",
+                                      "zh_tw",
+                                      "el",
+                                      "hi",
+                                      "sr",
+                                      "ar",
+                                      "vi",
+                                      "zh_HANT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "launchUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "sources": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "logoUrl": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subjects": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "contentType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "aiCoach",
+                                      "article",
+                                      "assessment",
+                                      "audiobook",
+                                      "book",
+                                      "certificate",
+                                      "channel",
+                                      "collection",
+                                      "course",
+                                      "curriculum",
+                                      "interactive",
+                                      "journey",
+                                      "labs",
+                                      "learningPath",
+                                      "linkedContent",
+                                      "mooc",
+                                      "podcast",
+                                      "program",
+                                      "roleplay",
+                                      "specialization",
+                                      "topvoice",
+                                      "video"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "difficultyLevel": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "advanced",
+                                      "beginner",
+                                      "intermediate"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "duration": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 100000
+                                  }
+                                }
+                              ]
+                            },
+                            "imageUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "mobileLaunchUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "authorId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[a-fA-F0-9]{24}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "translations": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "lang": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "bg",
+                                                        "cs",
+                                                        "da",
+                                                        "de",
+                                                        "el",
+                                                        "en",
+                                                        "es",
+                                                        "fi",
+                                                        "fr",
+                                                        "hr",
+                                                        "ht_HT",
+                                                        "hu",
+                                                        "id",
+                                                        "it",
+                                                        "ja",
+                                                        "kar_MM",
+                                                        "ko",
+                                                        "lt",
+                                                        "mh_MH",
+                                                        "nl",
+                                                        "nl_BE",
+                                                        "no",
+                                                        "pl",
+                                                        "pt",
+                                                        "ro",
+                                                        "ru",
+                                                        "rw_RW",
+                                                        "sk",
+                                                        "sl",
+                                                        "so_SO",
+                                                        "sv",
+                                                        "sw_KE",
+                                                        "th",
+                                                        "ti_ET",
+                                                        "tr",
+                                                        "uk",
+                                                        "zh",
+                                                        "am_ET",
+                                                        "bn",
+                                                        "bs",
+                                                        "ca",
+                                                        "cy",
+                                                        "en_CA",
+                                                        "en_GB",
+                                                        "es_AR",
+                                                        "es_MX",
+                                                        "et",
+                                                        "fr_CA",
+                                                        "gu",
+                                                        "he_IL",
+                                                        "hy",
+                                                        "kk",
+                                                        "km",
+                                                        "lo",
+                                                        "lv",
+                                                        "mi",
+                                                        "mn_MN",
+                                                        "mr",
+                                                        "ms",
+                                                        "my_MM",
+                                                        "nn_NO",
+                                                        "or",
+                                                        "pa",
+                                                        "pt_BR",
+                                                        "pt_MZ",
+                                                        "rn_BI",
+                                                        "si",
+                                                        "ta",
+                                                        "te",
+                                                        "tl_PH",
+                                                        "ur",
+                                                        "uz",
+                                                        "yo_NG",
+                                                        "zh_tw",
+                                                        "el",
+                                                        "hi",
+                                                        "sr",
+                                                        "ar",
+                                                        "vi",
+                                                        "zh_HANT"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "translatedFields": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "bulk",
+          "integrations",
+          "input.integration_id",
+          "courses"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "input": "input.input"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "bulk_integration_course_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer en lot les cours d'une intégration",
+        "en": "Archive external courses"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "externalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "bulk",
+          "integrations",
+          "input.integration_id",
+          "courses"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "input": "input.input"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "bulk_integration_stat_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer en lot les résultats des cours d'une intégration",
+        "en": "Import integration statistics"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "courseIdentifier": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "externalId",
+                                                  "internalId"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "forceNew": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "userIdentifier": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "mail",
+                                                  "internalId"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "lang": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "bg",
+                                      "cs",
+                                      "da",
+                                      "de",
+                                      "el",
+                                      "en",
+                                      "es",
+                                      "fi",
+                                      "fr",
+                                      "hr",
+                                      "ht_HT",
+                                      "hu",
+                                      "id",
+                                      "it",
+                                      "ja",
+                                      "kar_MM",
+                                      "ko",
+                                      "lt",
+                                      "mh_MH",
+                                      "nl",
+                                      "nl_BE",
+                                      "no",
+                                      "pl",
+                                      "pt",
+                                      "ro",
+                                      "ru",
+                                      "rw_RW",
+                                      "sk",
+                                      "sl",
+                                      "so_SO",
+                                      "sv",
+                                      "sw_KE",
+                                      "th",
+                                      "ti_ET",
+                                      "tr",
+                                      "uk",
+                                      "zh",
+                                      "am_ET",
+                                      "bn",
+                                      "bs",
+                                      "ca",
+                                      "cy",
+                                      "en_CA",
+                                      "en_GB",
+                                      "es_AR",
+                                      "es_MX",
+                                      "et",
+                                      "fr_CA",
+                                      "gu",
+                                      "he_IL",
+                                      "hy",
+                                      "kk",
+                                      "km",
+                                      "lo",
+                                      "lv",
+                                      "mi",
+                                      "mn_MN",
+                                      "mr",
+                                      "ms",
+                                      "my_MM",
+                                      "nn_NO",
+                                      "or",
+                                      "pa",
+                                      "pt_BR",
+                                      "pt_MZ",
+                                      "rn_BI",
+                                      "si",
+                                      "ta",
+                                      "te",
+                                      "tl_PH",
+                                      "ur",
+                                      "uz",
+                                      "yo_NG",
+                                      "zh_tw",
+                                      "el",
+                                      "hi",
+                                      "sr",
+                                      "ar",
+                                      "vi",
+                                      "zh_HANT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "progress": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 100
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "score": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 100
+                                  }
+                                }
+                              ]
+                            },
+                            "result": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "success",
+                                      "failed"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "timeSpent": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "firstActivityAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "lastActivityAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bulk",
+          "integrations",
+          "input.integration_id",
+          "stats"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "input": "input.input"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "external_id_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les correspondances d'identifiants externes",
+        "en": "List all ID mappings"
+      },
+      "input": {
+        "fields": {
+          "platform_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "platform_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type_eq": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempt",
+                    "classroom",
+                    "classroomAttendance",
+                    "classroomAttendanceSheet",
+                    "classroomSlot",
+                    "classroomSlotRegistration",
+                    "course",
+                    "group",
+                    "learningNeed",
+                    "path",
+                    "pathEnrollment",
+                    "pathSession",
+                    "pathTracking",
+                    "registrationRequest",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_ne": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempt",
+                    "classroom",
+                    "classroomAttendance",
+                    "classroomAttendanceSheet",
+                    "classroomSlot",
+                    "classroomSlotRegistration",
+                    "course",
+                    "group",
+                    "learningNeed",
+                    "path",
+                    "pathEnrollment",
+                    "pathSession",
+                    "pathTracking",
+                    "registrationRequest",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "value_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "target_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "external-ids"
+        ],
+        "query": {
+          "platform[eq]": "input.platform_eq",
+          "platform[ne]": "input.platform_ne",
+          "type[eq]": "input.type_eq",
+          "type[ne]": "input.type_ne",
+          "value[eq]": "input.value_eq",
+          "value[ne]": "input.value_ne",
+          "targetId[eq]": "input.target_id_eq",
+          "targetId[ne]": "input.target_id_ne"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "external_id_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une correspondance d'identifiant externe",
+        "en": "Create an ID mapping"
+      },
+      "input": {
+        "fields": {
+          "platform": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempt",
+                    "classroom",
+                    "classroomAttendance",
+                    "classroomAttendanceSheet",
+                    "classroomSlot",
+                    "classroomSlotRegistration",
+                    "course",
+                    "group",
+                    "learningNeed",
+                    "path",
+                    "pathEnrollment",
+                    "pathSession",
+                    "pathTracking",
+                    "registrationRequest",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "external-ids"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "platform": "input.platform",
+            "targetId": "input.target_id",
+            "targetType": "input.target_type",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "external_id_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une correspondance d'identifiant externe",
+        "en": "Replace an ID mapping"
+      },
+      "input": {
+        "fields": {
+          "mapping_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "platform": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempt",
+                    "classroom",
+                    "classroomAttendance",
+                    "classroomAttendanceSheet",
+                    "classroomSlot",
+                    "classroomSlotRegistration",
+                    "course",
+                    "group",
+                    "learningNeed",
+                    "path",
+                    "pathEnrollment",
+                    "pathSession",
+                    "pathTracking",
+                    "registrationRequest",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "external-ids",
+          "input.mapping_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "platform": "input.platform",
+            "targetId": "input.target_id",
+            "targetType": "input.target_type",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "external_id_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une correspondance d'identifiant externe",
+        "en": "Delete an ID mapping"
+      },
+      "input": {
+        "fields": {
+          "mapping_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "external-ids",
+          "input.mapping_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "integration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intégrations",
+        "en": "List integration configurations"
+      },
+      "input": {
+        "fields": {
+          "external_platform_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_platform_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations"
+        ],
+        "query": {
+          "externalPlatform[eq]": "input.external_platform_eq",
+          "externalPlatform[ne]": "input.external_platform_ne"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "integration_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une intégration",
+        "en": "Create an integration configuration"
+      },
+      "input": {
+        "fields": {
+          "default_completion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_progress": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "no_group_propagation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_platform_logo_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_platform_unicolor_logo_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_platform": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "integrations"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "defaultCompletion": "input.default_completion",
+            "defaultProgress": "input.default_progress",
+            "noGroupPropagation": "input.no_group_propagation",
+            "externalPlatformLogoUrl": "input.external_platform_logo_url",
+            "externalPlatformUnicolorLogoUrl": "input.external_platform_unicolor_logo_url",
+            "externalPlatform": "input.external_platform",
+            "authorId": "input.author_id",
+            "groupId": "input.group_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "integration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une intégration",
+        "en": "Edit an integration configuration"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "default_completion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_progress": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "no_group_propagation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_platform_logo_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_platform_unicolor_logo_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_platform": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "integrations",
+          "input.integration_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "defaultCompletion": "input.default_completion",
+            "defaultProgress": "input.default_progress",
+            "noGroupPropagation": "input.no_group_propagation",
+            "externalPlatformLogoUrl": "input.external_platform_logo_url",
+            "externalPlatformUnicolorLogoUrl": "input.external_platform_unicolor_logo_url",
+            "externalPlatform": "input.external_platform",
+            "authorId": "input.author_id",
+            "groupId": "input.group_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "integration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une intégration",
+        "en": "Delete an integration configuration"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "integrations",
+          "input.integration_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "integration_course_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un cours d'une intégration",
+        "en": "Retrieve an external course"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "input.integration_id",
+          "courses",
+          "input.external_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

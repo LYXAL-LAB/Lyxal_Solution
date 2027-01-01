@@ -76,6 +76,7 @@ fn received(account: &str, tenant: &str, message: Bytes, key: String) -> Receive
         reception: reception(),
         terms: None,
         learn: None,
+        notice: false,
     }
 }
 
@@ -92,7 +93,7 @@ async fn coherent(bench: &Bench, account: &str) -> bool {
             "{{
                 LET $id = {account};
                 LET $boxes = (SELECT id, total, size, uid_next FROM mail_mailbox WHERE account = $id);
-                LET $messages = (SELECT mailbox, size, uid, modseq, deleted FROM mail_message WHERE account = $id);
+                LET $messages = (SELECT mailbox, size, uid, modseq, deleted, received_at, email_id, mailbox_order, account_order FROM mail_message WHERE account = $id);
                 LET $owner = (SELECT message_count, used_bytes, modseq FROM ONLY $id);
                 RETURN $boxes.all(|$b| {{
                     LET $mine = $messages.filter(|$m| $m.mailbox = $b.id);
@@ -101,8 +102,8 @@ async fn coherent(bench: &Bench, account: &str) -> bool {
                 }}) AND $owner.message_count == array::len($messages) AND $owner.used_bytes == math::sum($messages.map(|$m| $m.size))
                     AND array::len(array::distinct($messages.modseq)) == array::len($messages)
                     AND $messages.all(|$m| $m.modseq <= $owner.modseq)
-                    AND array::len(SELECT VALUE id FROM mail_message_date WHERE account = $id AND mailbox IS NOT NONE) == array::len($messages)
-                    AND array::len(SELECT VALUE id FROM mail_message_date WHERE account = $id AND mailbox IS NONE) == array::len($messages.filter(|$m| !$m.deleted));
+                    AND $messages.all(|$m| $m.mailbox_order == fn::mail_message_date_key_text($m.mailbox, $m.received_at, $m.uid)
+                        AND $m.account_order == IF $m.deleted {{ NONE }} ELSE {{ fn::mail_account_date_key_text($id, $m.received_at, $m.email_id) }});
             }}"
         ))
         .await
@@ -519,6 +520,7 @@ async fn prepared_item(bench: &Bench, person: &Person, id: &str, subject: String
             account: person.account.clone(),
             size: message.len() as i64,
             delivery_key: key.clone(),
+            notice: false,
         })
         .await
         .expect("ouverture");
@@ -599,9 +601,9 @@ async fn an_item_outside_the_schema_fails_alone_when_its_batch_is_replayed() {
     let other = prepared_item(&bench, &jean, "schema-3", "Sujet".to_string()).await;
     let queue = AccountQueue::new(bench.system.clone());
     let (one, two, three) = tokio::join!(
-        queue.commit(&jean.account, good),
-        queue.commit(&jean.account, outside),
-        queue.commit(&jean.account, other),
+        queue.commit(&jean.account, good, false),
+        queue.commit(&jean.account, outside, false),
+        queue.commit(&jean.account, other, false),
     );
     assert_eq!(one.as_ref().ok().and_then(first_uid), Some(2));
     assert_eq!(three.as_ref().ok().and_then(first_uid), Some(3));

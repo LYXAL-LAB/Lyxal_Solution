@@ -53,6 +53,7 @@ fn database(error: surrealdb::Error) -> ApiError {
 async fn administrator(context: &AppContext, headers: &HeaderMap) -> Result<String, ApiError> {
     let (caller, session) = auth::caller_session(context, headers).await?;
     let mut response = session
+        .client()
         .query("RETURN fn::auth_has_permission({ permission: $permission });")
         .bind(("permission", INSTALLATION_PERMISSION))
         .await

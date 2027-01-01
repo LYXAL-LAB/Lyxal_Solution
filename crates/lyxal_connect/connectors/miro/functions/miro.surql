@@ -75,7 +75,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_miro_v0_board_changes_response($p: obje
     LET $items = array::map($fresh, |$b| {
         key: $b.id + "|" + $b.modifiedAt,
         at: $b.modifiedAt,
-        type: IF fn::validation_iso8601($b.createdAt, true).valid AND <datetime> $b.createdAt >= $since { "board.created" } ELSE { "board.updated" },
+        type: IF fn::validation_iso8601($b.createdAt, true).valid AND (time::floor(<datetime> $b.createdAt, 1s) > $since OR $b.createdAt = $b.modifiedAt) { "board.created" } ELSE { "board.updated" },
         data: { id: $b.id, name: $b.name, created_at: $b.createdAt, modified_at: $b.modifiedAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $since)], array::map($boards, |$b| <datetime> $b.modifiedAt))), "%Y-%m-%dT%H:%M:%SZ");

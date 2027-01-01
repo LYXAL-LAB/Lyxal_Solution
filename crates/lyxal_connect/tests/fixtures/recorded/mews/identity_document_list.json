@@ -1,0 +1,126 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "identity_document_ids": [
+      "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+      "24a3f051-49ed-411b-9384-78187f9daae6"
+    ],
+    "customer_ids": [
+      "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+      "bccdafd1-3e44-439d-861f-341526b597a9"
+    ],
+    "limitation": {
+      "Count": 10
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/identityDocuments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "IdentityDocumentIds": [
+        "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+        "24a3f051-49ed-411b-9384-78187f9daae6"
+      ],
+      "CustomerIds": [
+        "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "bccdafd1-3e44-439d-861f-341526b597a9"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "IdentityDocuments": [
+        {
+          "Id": "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+          "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "Type": "Passport",
+          "Number": "M1234567",
+          "ExpirationDate": "2040-10-24T00:00:00Z",
+          "IssuanceDate": "2024-10-24T00:00:00Z",
+          "IssuingCountryCode": "CZ",
+          "IssuingCountrySubdivisionCode": null,
+          "IssuingCity": "Prague",
+          "IdentityDocumentSupportNumber": "S-123456",
+          "IsVerified": true
+        },
+        {
+          "Id": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf4",
+          "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "Type": "IdentityCard",
+          "Number": "ID7654321",
+          "ExpirationDate": "2040-11-20T00:00:00Z",
+          "IssuanceDate": "2024-11-20T00:00:00Z",
+          "IssuingCountryCode": "CZ",
+          "IssuingCountrySubdivisionCode": null,
+          "IssuingCity": "Brno",
+          "IdentityDocumentSupportNumber": "B-321",
+          "IsVerified": false
+        }
+      ],
+      "Cursor": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf4"
+    }
+  },
+  "output": {
+    "IdentityDocuments": [
+      {
+        "Id": "e8a72a69-c20b-4278-b699-ab0400a32ecc",
+        "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "Type": "Passport",
+        "Number": "M1234567",
+        "ExpirationDate": "2040-10-24T00:00:00Z",
+        "IssuanceDate": "2024-10-24T00:00:00Z",
+        "IssuingCountryCode": "CZ",
+        "IssuingCountrySubdivisionCode": null,
+        "IssuingCity": "Prague",
+        "IdentityDocumentSupportNumber": "S-123456",
+        "IsVerified": true
+      },
+      {
+        "Id": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf4",
+        "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "Type": "IdentityCard",
+        "Number": "ID7654321",
+        "ExpirationDate": "2040-11-20T00:00:00Z",
+        "IssuanceDate": "2024-11-20T00:00:00Z",
+        "IssuingCountryCode": "CZ",
+        "IssuingCountrySubdivisionCode": null,
+        "IssuingCity": "Brno",
+        "IdentityDocumentSupportNumber": "B-321",
+        "IsVerified": false
+      }
+    ],
+    "Cursor": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf4"
+  }
+}

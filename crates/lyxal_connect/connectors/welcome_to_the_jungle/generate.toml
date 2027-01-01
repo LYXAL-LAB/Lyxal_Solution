@@ -1,0 +1,205 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur welcome_to_the_jungle (lot P8 ;
+# plan §17.53). API « Welcome to the Jungle Solutions » (Welcome Kit) : offres, candidats,
+# commentaires, courriels, documents, bureaux, départements et marque employeur.
+#
+# Aucune description OpenAPI : description de travail réunie depuis les pages .md de la
+# documentation (https://developers.welcomekit.co, tables de paramètres et réponses d'exemple),
+# sans licence : non recopiée dans le dépôt. Champs d'écriture envoyés dans le corps JSON, comme
+# dans les exemples de la documentation ; bureaux d'une offre par le tableau offices. GET /embed
+# (widget public, sans jeton) non repris : mêmes informations par les opérations déclarées.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/welcome_to_the_jungle --spec <fichier>
+
+keep = ["candidate_changes"]
+
+[connector]
+id = "welcome_to_the_jungle"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://developers.welcomekit.co/"
+base_url = "https://www.welcomekit.co/api/v1/external"
+max_pages = 100
+
+[source]
+url = "https://developers.welcomekit.co/llms.txt (pages lues le 2026-12-30)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md), lue pour les noms, chemins et champs"
+
+# Jeton demandé par le formulaire d'aide de Welcome to the Jungle, avec les portées choisies ;
+# posé en Bearer (jamais dans l'adresse, que la documentation permet aussi)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Débit non publié
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[test]
+operation = "user_current_get"
+
+[errors]
+style = "json_pointer"
+code = "/error"
+
+# Listes en tableau, par page (page, per_page) ; taille maximale non publiée : une page vide finit
+# la liste
+[pagination.default]
+style = "page_number"
+param = "page"
+
+[inputs]
+plain = ["phone", "country_code", "salary_currency", "language"]
+
+# Refus, publication et courriel envoyé au candidat
+[writes]
+sensitive = ["email_create", "job_create", "job_status_update", "job_update"]
+
+# Salaires écrits en textes dans les exemples, en entiers dans les tables ; tables suivies.
+# job_stage_id : obligatoire, absent de l'exemple de la documentation
+[cases.input.candidate_create]
+job_stage_id = "14600"
+
+[cases.input.job_create]
+salary_min = 30000
+salary_max = 40000
+
+[cases.input.job_update]
+salary_min = 30000
+salary_max = 40000
+offices = [{ city = "Paris", country_code = "fr" }]
+
+# Curriculum vitae, documents et photographies de candidats : adresses lisibles sans le jeton
+# (à confirmer aux essais réels)
+[secrets]
+redact = ["resume_url", "portfolio_url", "file_url", "avatar_url"]
+
+[services]
+default = "company"
+
+[services.map]
+"jobs-api" = "jobs"
+"candidates-api" = "candidates"
+"analytics-api" = "candidates"
+"employer-branding-api" = "company"
+
+[services.labels.jobs]
+fr = "Offres d'emploi, bureaux et départements"
+en = "Jobs, offices and departments"
+
+[services.labels.candidates]
+fr = "Candidats"
+en = "Candidates"
+
+[services.labels.company]
+fr = "Entreprise et marque employeur"
+en = "Company and employer branding"
+
+[exclude]
+"GET /jobs/all" = "réservée aux partenaires de Welcome to the Jungle (portée su_jobs_r)"
+"GET /organizations" = "réservée aux partenaires de Welcome to the Jungle (portée su_organizations_r)"
+"GET /cms/articles/all" = "réservée aux partenaires de Welcome to the Jungle (portées cms_*)"
+
+[labels_fr]
+candidate_create = "Créer un candidat"
+candidate_get = "Lire un candidat"
+candidate_list = "Lister les candidats"
+candidate_update = "Modifier un candidat"
+comment_create = "Créer un commentaire sur un candidat"
+department_create = "Créer un département"
+department_get = "Lire un département"
+department_list = "Lister les départements"
+department_update = "Modifier un département"
+document_create = "Joindre des documents à un candidat"
+document_list = "Lister les documents d'un candidat"
+email_create = "Écrire un courriel à un candidat"
+email_list = "Lister les courriels d'un candidat"
+image_list = "Lister les images de l'entreprise"
+job_create = "Créer une offre d'emploi"
+job_dependency_list = "Lister les valeurs admises dans une offre"
+job_get = "Lire une offre d'emploi"
+job_list = "Lister les offres d'emploi"
+job_status_update = "Changer l'état d'une offre d'emploi"
+job_update = "Modifier une offre d'emploi"
+language_list = "Lister les langues"
+move_list = "Lister les mouvements de candidats"
+office_create = "Créer un bureau"
+office_get = "Lire un bureau"
+office_list = "Lister les bureaux"
+office_update = "Modifier un bureau"
+organization_get = "Lire une entreprise"
+profession_list = "Lister les métiers"
+sector_list = "Lister les secteurs"
+tool_list = "Lister les outils"
+user_current_get = "Lire l'utilisateur du jeton"
+video_list = "Lister les vidéos de l'entreprise"
+
+[labels_en]
+candidate_create = "Create a candidate"
+candidate_get = "Get a candidate"
+candidate_list = "List candidates"
+candidate_update = "Update a candidate"
+comment_create = "Create a comment on a candidate"
+department_create = "Create a department"
+department_get = "Get a department"
+department_list = "List departments"
+department_update = "Update a department"
+document_create = "Attach documents to a candidate"
+document_list = "List a candidate's documents"
+email_create = "Write an email to a candidate"
+email_list = "List a candidate's emails"
+image_list = "List company images"
+job_create = "Create a job"
+job_dependency_list = "List the values accepted in a job"
+job_get = "Get a job"
+job_list = "List jobs"
+job_status_update = "Change the status of a job"
+job_update = "Update a job"
+language_list = "List languages"
+move_list = "List candidate moves"
+office_create = "Create an office"
+office_get = "Get an office"
+office_list = "List offices"
+office_update = "Update an office"
+organization_get = "Get an organization"
+profession_list = "List professions"
+sector_list = "List sectors"
+tool_list = "List tools"
+user_current_get = "Get the token's user"
+video_list = "List company videos"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /candidates" = "candidate_list"
+"GET /candidates/{reference}" = "candidate_get"
+"GET /departments" = "department_list"
+"GET /departments/{id}" = "department_get"
+"GET /documents" = "document_list"
+"GET /emails" = "email_list"
+"GET /images" = "image_list"
+"GET /jobs" = "job_list"
+"GET /jobs/dependencies" = "job_dependency_list"
+"GET /jobs/{reference}" = "job_get"
+"GET /languages" = "language_list"
+"GET /moves" = "move_list"
+"GET /offices" = "office_list"
+"GET /offices/{id}" = "office_get"
+"GET /organizations/{reference}" = "organization_get"
+"GET /professions" = "profession_list"
+"GET /sectors" = "sector_list"
+"GET /tools" = "tool_list"
+"GET /users/current" = "user_current_get"
+"GET /videos" = "video_list"
+"POST /candidates" = "candidate_create"
+"POST /comments" = "comment_create"
+"POST /departments" = "department_create"
+"POST /documents" = "document_create"
+"POST /emails" = "email_create"
+"POST /jobs" = "job_create"
+"POST /offices" = "office_create"
+"PUT /candidates/{reference}" = "candidate_update"
+"PUT /departments/{id}" = "department_update"
+"PUT /jobs/{reference}" = "job_update"
+"PUT /jobs/{reference}/update_status" = "job_status_update"
+"PUT /offices/{id}" = "office_update"

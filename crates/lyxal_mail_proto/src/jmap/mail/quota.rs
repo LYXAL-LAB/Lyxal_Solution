@@ -4,9 +4,9 @@
 
 use serde::Serialize;
 
-use crate::jmap::core::error::MethodError;
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::types::Id;
+use lyxal_jmap::error::MethodError;
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::types::Id;
 
 /// Ce que compte un quota.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -147,7 +147,7 @@ pub enum QuotaSort {
 }
 
 impl QuotaSort {
-    /// Lit une clé, pour [`crate::jmap::core::method::read_sort`].
+    /// Lit une clé, pour [`lyxal_jmap::method::read_sort`].
     pub fn read(property: &str, _: &mut Fields) -> Option<Self> {
         match property {
             "name" => Some(Self::Name),
@@ -161,7 +161,7 @@ impl QuotaSort {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
+    use lyxal_jmap::fields::FromJson;
     use serde_json::{json, Value};
 
     #[test]

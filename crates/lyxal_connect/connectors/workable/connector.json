@@ -1,0 +1,120 @@
+{
+  "id": "workable",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.workable.name",
+    "description": "connect.workable.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://workable.readme.io/reference/generate-an-access-token",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "workable.com"
+    ]
+  },
+  "base_url": "https://{subdomain}.workable.com/spi/v3",
+  "address_labels": {
+    "subdomain": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_list"
+  },
+  "services": [
+    {
+      "id": "jobs",
+      "labels": {
+        "fr": "Offres d'emploi",
+        "en": "Jobs"
+      }
+    },
+    {
+      "id": "candidates",
+      "labels": {
+        "fr": "Candidats",
+        "en": "Candidates"
+      }
+    },
+    {
+      "id": "requisitions",
+      "labels": {
+        "fr": "Demandes de recrutement et propositions d'embauche",
+        "en": "Requisitions and offers"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Entretiens et événements",
+        "en": "Interviews and events"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, membres et départements",
+        "en": "Account, members and departments"
+      }
+    },
+    {
+      "id": "employees",
+      "labels": {
+        "fr": "Collaborateurs",
+        "en": "Employees"
+      }
+    },
+    {
+      "id": "time",
+      "labels": {
+        "fr": "Absences et pointages",
+        "en": "Time off and time tracking"
+      }
+    },
+    {
+      "id": "reviews",
+      "labels": {
+        "fr": "Évaluations et enquêtes",
+        "en": "Reviews and surveys"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "candidates_polled",
+      "kind": "polling",
+      "operation": "candidate_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.workable.candidates_polled"
+      }
+    }
+  ]
+}

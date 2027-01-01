@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "assignment_ids": [
+      61
+    ],
+    "status": "submitted"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "mod_assign_get_submissions",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "assignmentids[0]": "61",
+      "status": "submitted",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assignments": [
+        {
+          "assignmentid": 61,
+          "submissions": [
+            {
+              "id": 81,
+              "userid": 7,
+              "status": "submitted",
+              "timemodified": 1798900000
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "assignments": [
+      {
+        "assignmentid": 61,
+        "submissions": [
+          {
+            "id": 81,
+            "userid": 7,
+            "status": "submitted",
+            "timemodified": 1798900000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -158,7 +158,30 @@ fn login_problems(
         .iter()
         .filter_map(|name| declared.get(name.as_str()).copied())
         .collect();
-    match (&login.body.json, &login.body.form) {
+    let get = login.method.as_deref() == Some("GET");
+    if !matches!(login.method.as_deref(), None | Some("POST" | "GET")) {
+        refuse("login.method : POST ou GET".to_string());
+    }
+    if get {
+        // Valeurs saisies dans les en-têtes seulement : jamais dans l'adresse, qui finit dans
+        // les journaux d'accès
+        if login.body.is_some() {
+            refuse("login.body : refusé en GET".to_string());
+        }
+        if login.url.contains(['?', '#'])
+            || parts
+                .iter()
+                .any(|part| login.url.contains(&format!("{{{part}}}")))
+        {
+            refuse("login.url : ni paramètre ni partie saisie en GET".to_string());
+        }
+    }
+    let body = login.body.as_ref();
+    match (
+        body.and_then(|body| body.json.as_ref()),
+        body.and_then(|body| body.form.as_ref()),
+    ) {
+        (None, None) if get => {}
         (Some(template), None) => {
             if !template.is_object() {
                 refuse("login.body.json : objet attendu".to_string());
@@ -370,6 +393,8 @@ pub enum LoginBody {
     Json(SecretBytes),
     /// Champs d'un formulaire.
     Form(Vec<(String, SecretString)>),
+    /// Aucun corps : appel en `GET`, valeurs saisies dans les en-têtes.
+    Get,
 }
 
 /// Appel de connexion composé : corps et en-têtes remplis par les valeurs saisies.
@@ -628,10 +653,11 @@ pub fn compose_login(
     let login = auth
         .get("login")
         .ok_or_else(|| invalid("appel de connexion non déclaré"))?;
-    let declared = login
-        .get("body")
-        .ok_or_else(|| invalid("corps de connexion non déclaré"))?;
-    let body = match (declared.get("json"), declared.get("form")) {
+    let get = login.get("method").and_then(Value::as_str) == Some("GET");
+    let declared = |kind: &str| login.get("body").and_then(|body| body.get(kind));
+    let body = match (declared("json"), declared("form")) {
+        (None, None) if get => LoginBody::Get,
+        _ if get => return Err(invalid("corps de connexion refusé en GET")),
         (Some(template), None) => {
             json_leaves(template, 0, &mut BTreeSet::new(), &mut 0).map_err(invalid)?;
             // Capacité prise d'avance, à la taille exacte du corps : pas de recopie des valeurs

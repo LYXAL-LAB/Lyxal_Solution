@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "created_utc": {
+      "StartUtc": "2022-10-05T00:00:00Z",
+      "EndUtc": "2022-10-10T00:00:00Z"
+    },
+    "updated_utc": {
+      "StartUtc": "2022-10-10T00:00:00Z",
+      "EndUtc": "2022-10-17T00:00:00Z"
+    },
+    "loyalty_program_ids": [
+      "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+      "da34b396-41f7-47f6-8847-aecf00a3f19e"
+    ],
+    "activity_states": [
+      "Active"
+    ],
+    "codes": [
+      "PC01",
+      "GEC07"
+    ],
+    "limitation": {
+      "Count": 100
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/loyaltyPrograms/getAll",
+    "query": {},
+    "body_json": {
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "CreatedUtc": {
+        "StartUtc": "2022-10-05T00:00:00Z",
+        "EndUtc": "2022-10-10T00:00:00Z"
+      },
+      "UpdatedUtc": {
+        "StartUtc": "2022-10-10T00:00:00Z",
+        "EndUtc": "2022-10-17T00:00:00Z"
+      },
+      "LoyaltyProgramIds": [
+        "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "da34b396-41f7-47f6-8847-aecf00a3f19e"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "Codes": [
+        "PC01",
+        "GEC07"
+      ],
+      "Limitation": {
+        "Count": 100
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LoyaltyPrograms": [
+        {
+          "Id": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Platinum Club",
+          "Code": "PC01",
+          "Type": "Hotel",
+          "Subscription": "Free"
+        },
+        {
+          "Id": "da34b396-41f7-47f6-8847-aecf00a3f19e",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Gold Exclusive Club",
+          "Code": "GEC07",
+          "Type": "ExternalPartner",
+          "Subscription": "Paid"
+        }
+      ],
+      "Cursor": "da34b396-41f7-47f6-8847-aecf00a3f19e"
+    }
+  },
+  "output": {
+    "LoyaltyPrograms": [
+      {
+        "Id": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Platinum Club",
+        "Code": "PC01",
+        "Type": "Hotel",
+        "Subscription": "Free"
+      },
+      {
+        "Id": "da34b396-41f7-47f6-8847-aecf00a3f19e",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Gold Exclusive Club",
+        "Code": "GEC07",
+        "Type": "ExternalPartner",
+        "Subscription": "Paid"
+      }
+    ],
+    "Cursor": "da34b396-41f7-47f6-8847-aecf00a3f19e"
+  }
+}

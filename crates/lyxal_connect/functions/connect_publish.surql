@@ -6,7 +6,8 @@
 -- paquet) et pour la publication à chaud (session de l'appelant, puis session système) :
 --   1. le paquet est contrôlé en Rust (ConnectorPackage : disposition, JSON fermé, déclarations,
 --      fonctions propres sur liste blanche) et son empreinte calculée ;
---   2. fn::connect_definition_publish_begin rend un jeton de 60 s et l'action à mener
+--   2. fn::connect_definition_publish_begin rend un jeton (60 s ; 5 minutes pour un paquet de la
+--      release installé par la session système) et l'action à mener
 --      (install, unchanged, keep_newer) avec la version en service ;
 --   3. Rust (DefinitionInstaller) exécute, dans une seule transaction de la session système, les
 --      DEFINE FUNCTION OVERWRITE des fonctions propres, les REMOVE FUNCTION des fonctions de la
@@ -89,11 +90,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_begin($params: object) 
         fingerprint: $p.fingerprint,
         origin: $p.origin,
         actor: $caller.actor,
-        expires_at: time::now() + 60s
+        -- Paquet de la release : session système seulement (contrôlé plus haut) ; un gros paquet
+        -- dépasse 60 s sur une machine chargée. Une personne garde 60 s
+        expires_at: time::now() + (IF $p.origin = "release" { 5m } ELSE { 60s })
     });
     IF $ticket == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_publication" }); };
     RETURN fn::result_ok({ token: <string> $ticket.id, action: "install", expires_at: $ticket.expires_at, major: $plan.major, current: $current, actor: $caller.actor });
-} COMMENT "Ouvre l'installation d'une version de connecteur ({ connector, version (MAJEURE.MINEURE.CORRECTIF), fingerprint (empreinte SHA-256 du paquet, hexadécimal), origin : publication (session de l'appelant : connect.definition.publish et assurance la plus haute et récente) ou release (session système, paquet enregistré installé à l'activation) }) : { token (60 s, usage unique ; NONE sans installation), action (install, unchanged, keep_newer), expires_at, major, current ({ version, fingerprint, functions } en service) }. Une publication doit être plus récente que la version en service (CONNECT_DEFINITION_VERSION_NOT_NEWER) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH";
+} COMMENT "Ouvre l'installation d'une version de connecteur ({ connector, version (MAJEURE.MINEURE.CORRECTIF), fingerprint (empreinte SHA-256 du paquet, hexadécimal), origin : publication (session de l'appelant : connect.definition.publish et assurance la plus haute et récente) ou release (session système, paquet enregistré installé à l'activation) }) : { token (usage unique, lié au connecteur, à la version et à l'empreinte ; 60 s, 5 minutes pour release ; NONE sans installation), action (install, unchanged, keep_newer), expires_at, major, current ({ version, fingerprint, functions } en service) }. Une publication doit être plus récente que la version en service (CONNECT_DEFINITION_VERSION_NOT_NEWER) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_host_declared (interne)
@@ -240,7 +243,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     token_params: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { min_length: 1, max_length: 4 } }, { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
                         name: { pipeline: [{ rule: "regex", options: { pattern: "^[a-z][a-z0-9_]{0,63}$" } }, { rule: "forbidden_values", options: { forbidden_values: ["grant_type", "scope", "client_id", "client_secret", "assertion", "client_assertion", "client_assertion_type", "code", "code_verifier", "redirect_uri", "refresh_token", "token", "token_type_hint"], case_sensitive: true, trim_value: false } }], required: true },
                         source: { pipeline: [{ rule: "enum", options: { allowed: ["client_id"], case_sensitive: true } }] },
-                        value: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_.-]{1,64}$" } }] }
+                        value: { pipeline: [{ rule: "regex", options: { pattern: "^(?:[A-Za-z0-9_.-]{1,64}|https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?:/[A-Za-z0-9._~-]+)*/?)$" } }, { rule: "max_length", options: { max_length: 256 } }] }
                     }, unknown_keys: "reject" } } }] } }] },
                     -- Signature HTTP de chaque requête, en plus du jeton (décision L50) : schéma
                     -- de la liste fermée du binaire ; composants signés fixés par le schéma
@@ -263,8 +266,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                         -- Posé aussi sur les demandes de jeton et de révocation (moyen oauth2_code)
                         token_request: { pipeline: [{ rule: "boolean" }] }
                     }, unknown_keys: "reject" } } }] } }] },
+                    -- Champs du corps où Rust pose les parties saisies (moyen body_key) : noms et
+                    -- usage des parties contrôlés par ConnectorPackage
+                    body_key: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                        format: { pipeline: [{ rule: "enum", options: { allowed: ["form", "json"], case_sensitive: true } }], required: true },
+                        fields: { pipeline: [{ rule: "is_object" }], required: true }
+                    }, unknown_keys: "reject" } } }] },
                     login: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                         url: object::extend($https, { required: true }),
+                        method: { pipeline: [{ rule: "enum", options: { allowed: ["POST", "GET"], case_sensitive: true } }] },
                         token: { pipeline: [{ rule: "required_string", options: { min_length: 2, max_length: 256 } }], required: true },
                         ttl_seconds: { pipeline: [{ rule: "integer", options: { min_value: 60, max_value: 86400 } }], required: true }
                     }, unknown_keys: "keep" } } }] },
@@ -382,19 +392,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             IF $a.kind = "github_app_installation" AND $data.destination = "declared" AND $a.token_url IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
             IF $a.kind = "github_app_installation" AND array::any([$a.authorize_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF $a.kind = "github_app_installation" AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
-            -- Clé composée et signature AWS : aucun point OAuth
-            IF $a.kind IN ["composite_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            -- Clé composée, champs du corps et signature AWS : aucun point OAuth
+            IF $a.kind IN ["composite_key", "body_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             -- Jeton de session (décision L48) : appel de connexion déclaré, à hôtes déclarés
             -- seulement, sans point OAuth ni portée ; login et logout réservés à ce moyen
             IF $a.kind = "session" AND $a.login IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
             IF $a.kind = "session" AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF ($a.kind = "session" AND $data.destination != "declared") OR ($a.kind != "session" AND ($a.login IS NOT NONE OR $a.logout IS NOT NONE)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- En-têtes secrets joints à un jeton (décision L49) : parts et headers réservés à la
-            -- clé composée, au jeton de session et aux jetons OAuth 2.0 (code, client_credentials,
+            -- clé composée (parts : aussi aux champs du corps), au jeton de session et aux jetons OAuth 2.0 (code, client_credentials,
             -- compte de service : lot F6) ; joints à un jeton OAuth, à hôtes déclarés seulement
             -- (jamais le connecteur à adresse choisie), chaque hôte réservé étant déclaré
-            IF $a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
-            IF $a.kind != "composite_key" AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            IF ($a.kind NOT IN ["composite_key", "body_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND $a.parts IS NOT NONE) OR ($a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND $a.headers IS NOT NONE) OR ($a.kind = "body_key") != ($a.body_key IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            IF $a.kind NOT IN ["composite_key", "body_key"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             IF !array::all(array::flatten(array::map($a.headers ?? [], |$h| $h.hosts ?? [])), |$h| fn::connect_host_declared("https://" + $h, $data.hosts)) { [["auth[" + <string> $i + "].headers", "CONNECT_HOST_NOT_DECLARED"]] } ELSE { [] },
             -- En-tête posé aussi sur les demandes de jeton et de révocation : parcours OAuth seulement
             IF $a.kind != "oauth2_code" AND array::any($a.headers ?? [], |$h| $h.token_request IS NOT NONE) { [["auth[" + <string> $i + "].headers", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },

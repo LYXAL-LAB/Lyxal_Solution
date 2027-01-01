@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Created by API"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/regions",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "regions",
+        "attributes": {
+          "name": "Created by API"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "type": "regions",
+          "links": {
+            "self": "https://api.teamtailor.com/v1/regions/1"
+          },
+          "attributes": {
+            "name": "Krakow",
+            "created-at": "2020-12-16T13:44:29.828+01:00"
+          },
+          "relationships": {
+            "locations": {
+              "links": {
+                "self": "https://api.teamtailor.com/v1/regions/1/relationships/locations",
+                "related": "https://api.teamtailor.com/v1/regions/1/locations"
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "texts": {
+          "all": "All regions"
+        },
+        "record-count": 1,
+        "page-count": 1
+      },
+      "links": {
+        "first": "https://api.teamtailor.com/v1/regions?page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "last": "https://api.teamtailor.com/v1/regions?page%5Bnumber%5D=1&page%5Bsize%5D=10"
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "1",
+        "type": "regions",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/regions/1"
+        },
+        "attributes": {
+          "name": "Krakow",
+          "created-at": "2020-12-16T13:44:29.828+01:00"
+        },
+        "relationships": {
+          "locations": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/regions/1/relationships/locations",
+              "related": "https://api.teamtailor.com/v1/regions/1/locations"
+            }
+          }
+        }
+      }
+    ],
+    "meta": {
+      "texts": {
+        "all": "All regions"
+      },
+      "record-count": 1,
+      "page-count": 1
+    },
+    "links": {
+      "first": "https://api.teamtailor.com/v1/regions?page%5Bnumber%5D=1&page%5Bsize%5D=10",
+      "last": "https://api.teamtailor.com/v1/regions?page%5Bnumber%5D=1&page%5Bsize%5D=10"
+    }
+  }
+}

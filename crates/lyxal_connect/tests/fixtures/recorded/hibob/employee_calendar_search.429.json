@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/employeeCalendar/employeeId",
+      "/employeeCalendar/calendarId",
+      "/employeeCalendar/source"
+    ],
+    "filters": [
+      {
+        "fieldId": "/employeeCalendar/employeeId",
+        "operator": "equals",
+        "values": [
+          "3001234567890123456"
+        ]
+      }
+    ],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/timeoff/calendars/employees/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/employeeCalendar/employeeId",
+        "/employeeCalendar/calendarId",
+        "/employeeCalendar/source"
+      ],
+      "filters": [
+        {
+          "fieldId": "/employeeCalendar/employeeId",
+          "operator": "equals",
+          "values": [
+            "3001234567890123456"
+          ]
+        }
+      ],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "key": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

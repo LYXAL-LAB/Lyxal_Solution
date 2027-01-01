@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "candidate_id": 1,
+    "tags": [
+      "Development",
+      "Sales"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/candidates/1/tags",
+    "query": {},
+    "body_json": {
+      "tags": [
+        "Development",
+        "Sales"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "tags": [
+        {
+          "id": 133,
+          "name": "Development",
+          "status": null,
+          "context": "tags",
+          "taggings_count": 1,
+          "searchable_name": "development"
+        },
+        {
+          "id": 134,
+          "name": "Sales",
+          "status": null,
+          "context": "tags",
+          "taggings_count": 1,
+          "searchable_name": "sales"
+        }
+      ]
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "id": 133,
+        "name": "Development",
+        "status": null,
+        "context": "tags",
+        "taggings_count": 1,
+        "searchable_name": "development"
+      },
+      {
+        "id": 134,
+        "name": "Sales",
+        "status": null,
+        "context": "tags",
+        "taggings_count": 1,
+        "searchable_name": "sales"
+      }
+    ]
+  }
+}

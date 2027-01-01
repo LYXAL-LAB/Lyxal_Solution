@@ -208,7 +208,6 @@ inscrits dans son propre registre (`apps/lyxal-groupware/SOURCES.md`).
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |
 | `src/net/limit.rs` (`ConnectionLimiter`, `InFlight`) | Stalwart | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/common/src/network/limiter.rs` (`ConcurrencyLimiter`, `InFlight`) | porté (plafond seul ; prise de place atomique ; limites par compte et débits non repris) | 3 |
-| `src/net/memory.rs` (`MemoryBudget`, `MemoryReservation`, `ReservationScope`) | Stalwart | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/common/src/network/memory.rs` | porté (plafond global porté par le budget ; somme réservée jamais au-delà du budget ; seuil souple non repris) | 3 |
 | `src/net/ratelimit.rs` (`IpRateLimiter`, `WindowLimit`) et ses essais | Mox | `b32f0de` | MIT (avis : `LICENSES/MIT-Mox.txt`) | `ratelimit/ratelimit.go`, `ratelimit/ratelimit_test.go` | porté (transposé de Go ; réseaux suivis bornés, sans `panic!`, IPv4 transportée ramenée à l'IPv4, compteurs à zéro retirés) | 3 |
 | `src/net/session.rs` (contrat des sessions) | Stalwart | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL` | `crates/common/src/network/mod.rs` (`SessionData`, `SessionStream`, `SessionResult::UpgradeTls`) | modèle | 3 |
 | Valeurs des limites par réseau (30 / 90 / 270 ouvertes, 300 / 900 / 2 700 par minute) | Mox | `b32f0de` | MIT | `smtpserver/server.go` (`limiterConnections`, `limiterConnectionRate`) | modèle (valeurs par défaut de l'hôte) | 3 |
@@ -295,12 +294,6 @@ aucun code n'est copié. Modèles :
 | `dkim.rs` : en-têtes signés et sur-signés | Mox | `b32f0de` | MIT | `mox-/config.go` | liste reprise, étendue (`List-*`, RFC 8058) |
 | `dsn/mod.rs` : avis groupés par envoi, une fois par destinataire | Mox | `b32f0de` | MIT | `queue/dsn.go` | modèle |
 | `dsn/bounce.rs`, `smtp/session/returns.rs` : avis reçu relié à son envoi par l'identifiant porté dans l'adresse d'enveloppe ; refus des avis à expéditeur vide vers une adresse ordinaire | Mox ; brouillon BATV (`draft-levine-smtp-batv`, idée seulement) | `b32f0de` | MIT | `queue/queue.go` (`FromID`) | modèle (sous-lot 6f ; jeton tiré au hasard et rangé en base, sans HMAC : décision E20) |
-
-### 3.5. Échéancier de la file (mesure du sous-lot 6d)
-
-`schema/14_mail_queue_due.surql` range une fiche par **seconde** programmée (au lieu d'une fiche
-par destinataire, sous-lot 6c) : écrit pour Lyxal, sans modèle extérieur ; raison et mesures dans
-le `README.md` (« Mesure de la réservation »).
 
 ### 3.6. Sous-lot 8c : session IMAP (`src/imap/`, `src/login.rs`)
 

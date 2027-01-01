@@ -13,9 +13,9 @@ use serde_json::{Map, Value};
 use super::email::{read_keywords, read_mailbox};
 use super::header::{HeaderForm, HeaderProperty, HeaderValue};
 use crate::imap::Flag;
-use crate::jmap::core::error::SetError;
-use crate::jmap::core::fields::{Fields, FromJson};
-use crate::jmap::core::types::{Id, IdRef, UtcDate};
+use lyxal_jmap::error::SetError;
+use lyxal_jmap::fields::{Fields, FromJson};
+use lyxal_jmap::types::{Id, IdRef, UtcDate};
 
 /// Niveaux d'imbrication des parties au plus, ceux de [`crate::mime::MimeLimits`].
 pub const MAX_PART_DEPTH: usize = 20;

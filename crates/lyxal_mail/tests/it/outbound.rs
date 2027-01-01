@@ -10,7 +10,9 @@
 
 use async_trait::async_trait;
 use bytes::Bytes;
-use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, TlsPeerInfo, TlsServerVerification};
+use lyxal_crypto::{
+    EncryptionKey, KeyId, ResolvedKey, SecretString, TlsPeerInfo, TlsServerVerification,
+};
 use lyxal_mail::auth::{DkimResult, DkimVerifier, EmbeddedSuffixList};
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner};
 use lyxal_mail::dns::{MailResolver, StaticResolver};
@@ -29,17 +31,19 @@ use lyxal_runtime::ModuleContext;
 use lyxal_secrets::{MasterKeys, SecretsClient, SecretsStore};
 use lyxal_storage::models::BucketCreateParams;
 use lyxal_storage::PutRequest;
-use lyxal_surreal::ToSql;
+use lyxal_surreal::{RootCredentials, SurrealConnectOptions, SurrealPool, ToSql};
 use std::collections::HashMap;
 use std::convert::Infallible;
 use std::net::IpAddr;
+use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::{watch, Notify};
 use tokio::task::JoinSet;
 
-use crate::support::{bench, token, Bench};
+use crate::support::{bench, bench_with, install, token, Bench};
 
 // ------------------------------------------------------------------------------------------
 // Faux MX
@@ -63,6 +67,8 @@ pub(crate) struct MxScript {
     pub(crate) rules: HashMap<String, RcptRule>,
     /// Ne répond jamais à la fin des données (arrêt brutal pendant l'envoi).
     pub(crate) hang_on_data: bool,
+    /// Message reçu, réponse retenue jusqu'à ce signal.
+    pub(crate) hold_reply: Option<Arc<Notify>>,
     /// Annonce `REQUIRETLS` après `STARTTLS` (sous-lot 7f).
     pub(crate) requiretls: bool,
 }
@@ -75,6 +81,7 @@ impl Default for MxScript {
             dsn: false,
             rules: HashMap::new(),
             hang_on_data: false,
+            hold_reply: None,
             requiretls: false,
         }
     }
@@ -176,6 +183,10 @@ async fn session(
                         unstuffed,
                     ));
                     message.clear();
+                    let held = script.lock().unwrap().hold_reply.clone();
+                    if let Some(held) = held {
+                        held.notified().await;
+                    }
                     replies.push_str("250 2.0.0 queued\r\n");
                     continue;
                 }
@@ -348,10 +359,15 @@ pub(crate) struct Outbound {
     keys: Arc<DkimKeyCache>,
     /// Anti-spam de la chaîne de remise du worker, s'il est actif.
     pub(crate) spam: Option<lyxal_mail::SpamEngine>,
+    /// Filtres et réponses d'absence de la route locale du worker.
+    pub(crate) sieve: Option<lyxal_mail::SieveEngine>,
 }
 
 pub(crate) async fn outbound() -> Outbound {
-    let bench = bench().await;
+    outbound_on(bench().await).await
+}
+
+pub(crate) async fn outbound_on(bench: Bench) -> Outbound {
     let domain = bench.domain("alpha").await;
     bench
         .system
@@ -383,6 +399,7 @@ pub(crate) async fn outbound() -> Outbound {
         secrets,
         keys: Arc::new(DkimKeyCache::new()),
         spam: None,
+        sieve: None,
     }
 }
 
@@ -441,6 +458,9 @@ impl Outbound {
         let mut pipeline = DeliveryPipeline::new(self.bench.ingest.clone());
         if let Some(engine) = &self.spam {
             pipeline = pipeline.with_spam(engine.clone());
+        }
+        if let Some(engine) = &self.sieve {
+            pipeline = pipeline.with_sieve(engine.clone());
         }
         OutboundDispatcher::new(
             config,
@@ -517,6 +537,7 @@ impl Outbound {
             idempotency_key: None,
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         }
     }
 
@@ -553,6 +574,7 @@ impl Outbound {
             .submission_commit(SubmissionCommitParams {
                 submission: reserved.submission.to_sql(),
                 object,
+                if_state: None,
             })
             .await
             .expect("mise en file");
@@ -964,6 +986,272 @@ async fn a_crash_during_delivery_is_resumed_without_loss() {
     assert_eq!(mx.messages().len(), 1);
 }
 
+/// Base en panne pour toute écriture de la file (erreur réessayable) : fonctions remplacées.
+const DOWN: &str = "
+    DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) { RETURN fn::error_result('MAIL_CONTENT_UNAVAILABLE', 'fr', {}); };
+    DEFINE FUNCTION OVERWRITE fn::mail_queue_release($params: object) { RETURN fn::error_result('MAIL_CONTENT_UNAVAILABLE', 'fr', {}); };";
+/// Base revenue : fonctions du module.
+const QUEUE: &str = include_str!("../../functions/mail_queue.surql");
+
+async fn until(what: &str, ready: impl AsyncFn() -> bool) {
+    for _ in 0..300 {
+        if ready().await {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!("{what} : attendu en vain");
+}
+
+/// Résultat refusé par la base : gardé en mémoire et réécrit, à son retour ou à l'arrêt propre ;
+/// jamais rendu à la file.
+#[tokio::test]
+async fn a_known_result_is_kept_until_the_database_takes_it() {
+    let out = outbound().await;
+    let mx = FakeMx::start(MxScript::default()).await;
+    let resolver: Arc<dyn MailResolver> =
+        Arc::new(resolver("mx.ailleurs.test", &["ailleurs.test"]));
+    let to = ["paul@ailleurs.test", "anne@ailleurs.test"];
+    let waiting = |metrics: Arc<lyxal_mail::outbound::OutboundMetrics>| async move {
+        until("résultat en attente", async || metrics.waiting() == 1).await;
+    };
+
+    // Retour de la base, worker en marche
+    out.bench.run(DOWN).await;
+    let first = out.module_send(&to, MESSAGE).await;
+    let worker = out.worker(&mx, resolver.clone(), None);
+    let metrics = worker.metrics();
+    let running = run(worker);
+    waiting(metrics.clone()).await;
+    out.bench.run(QUEUE).await;
+    for (_, state, _) in out.wait_final(&first).await {
+        assert_eq!(state, RecipientState::Delivered);
+    }
+    until("résultat écrit", async || metrics.waiting() == 0).await;
+
+    // Retour de la base juste avant l'arrêt : écrit avant de finir, sans attendre la reprise
+    out.bench.run(DOWN).await;
+    let second = out.module_send(&to, MESSAGE).await;
+    waiting(metrics.clone()).await;
+    tokio::time::sleep(Duration::from_secs(4)).await;
+    out.bench.run(QUEUE).await;
+    running.stop().await;
+    assert_eq!(out.states(&second).await[0].1, RecipientState::Delivered);
+
+    // Base toujours absente à l'arrêt : destinataires tenus jusqu'à la fin du bail, jamais rendus
+    out.bench.run(DOWN).await;
+    let third = out.module_send(&to, MESSAGE).await;
+    let worker = out.worker(&mx, resolver, None);
+    let metrics = worker.metrics();
+    let running = run(worker);
+    waiting(metrics).await;
+    let release = DOWN.lines().last().unwrap();
+    out.bench.run(&DOWN.replace(release, "")).await;
+    running.stop().await;
+    assert_eq!(out.states(&third).await[0].1, RecipientState::Running);
+    assert_eq!(mx.messages().len(), 3, "une émission par message");
+}
+
+/// Un résultat refusé pour de bon n'arrête pas les autres : lot de 10 repris un par un, le
+/// fautif écrit sous forme réduite ; refusé encore, il est mis de côté, son bail est tenu, la
+/// file continue, et il est écrit dès que la base l'accepte.
+#[tokio::test]
+async fn a_refused_result_never_blocks_the_queue() {
+    let out = outbound().await;
+    let mx = FakeMx::start(MxScript::default()).await;
+    let resolver: Arc<dyn MailResolver> =
+        Arc::new(resolver("mx.ailleurs.test", &["ailleurs.test"]));
+    let to: Vec<String> = (0..10).map(|n| format!("p{n}@ailleurs.test")).collect();
+    let to: Vec<&str> = to.iter().map(String::as_str).collect();
+    let fields = "SELECT VALUE last_result.host FROM mail_queue_recipient WHERE submission =";
+    let refuse = |when: &str| {
+        format!("DEFINE FIELD OVERWRITE final_at ON TABLE mail_queue_recipient TYPE option<datetime> ASSERT $value IS NONE OR !({when});")
+    };
+    let states = |all: Vec<(String, RecipientState, Option<String>)>, wanted: RecipientState| {
+        all.iter().filter(|(_, state, _)| *state == wanted).count()
+    };
+
+    // Refusé avec le nom du serveur, accepté sans lui
+    out.bench
+        .run(&refuse("rank = 4 AND last_result.host IS NOT NONE"))
+        .await;
+    let first = out.module_send(&to, MESSAGE).await;
+    let worker = out.worker(&mx, resolver, None);
+    let metrics = worker.metrics();
+    let running = run(worker);
+    let written = out.wait_final(&first).await;
+    assert_eq!(states(written, RecipientState::Delivered), 10);
+    let hosts: Vec<lyxal_surreal::Value> = out.bench.values(&format!("{fields} {first};")).await;
+    assert_eq!(hosts.iter().filter(|host| host.is_none()).count(), 1);
+    assert_eq!((metrics.waiting(), metrics.aside()), (0, 0));
+
+    // Refus du serveur distant dont la base n'accepte pas le texte : échec écrit sans lui
+    out.bench.run(&refuse("last_result.text IS NOT NONE")).await;
+    let rules = HashMap::from([("nul".to_string(), RcptRule::Reject)]);
+    mx.script.lock().unwrap().rules = rules;
+    let failed = out.module_send(&["nul@ailleurs.test"], MESSAGE).await;
+    assert_eq!(out.wait_final(&failed).await[0].1, RecipientState::Failed);
+    assert_eq!((metrics.waiting(), metrics.aside()), (0, 0));
+
+    // Refusé sous toutes ses formes
+    out.bench.run(&refuse("rank = 4")).await;
+    let second = out.module_send(&to, MESSAGE).await;
+    until("résultat mis de côté", async || metrics.aside() == 1).await;
+    until("neuf écrits", async || {
+        states(out.states(&second).await, RecipientState::Delivered) == 9
+    })
+    .await;
+    assert_eq!(
+        states(out.states(&second).await, RecipientState::Running),
+        1
+    );
+    let third = out.module_send(&["paul@ailleurs.test"], MESSAGE).await;
+    assert_eq!(out.wait_final(&third).await[0].1, RecipientState::Delivered);
+    assert_eq!(metrics.snapshot()["results_refused"], 1);
+
+    // Bail renouvelé (60 s, au tiers) puis résultat accepté : écrit, aucune nouvelle émission
+    let until_lease =
+        "SELECT VALUE locked_until FROM mail_queue_recipient WHERE state = 'running';";
+    let lease: Vec<lyxal_surreal::Value> = out.bench.values(until_lease).await;
+    until("bail renouvelé", async || {
+        out.bench.values::<lyxal_surreal::Value>(until_lease).await != lease
+    })
+    .await;
+    assert_eq!(metrics.aside(), 1, "encore refusé");
+    out.bench.run(&refuse("false")).await;
+    let written = out.wait_final(&second).await;
+    assert_eq!(states(written, RecipientState::Delivered), 10);
+    until("plus rien de côté", async || metrics.aside() == 0).await;
+    running.stop().await;
+    assert_eq!(mx.messages().len(), 3, "une émission par message");
+}
+
+/// Serveur SurrealDB réel joint par un relais que l'essai coupe et rouvre.
+struct Severed {
+    server: std::process::Child,
+    direct: String,
+    relayed: String,
+    open: Arc<watch::Sender<bool>>,
+    _relay: JoinSet<()>,
+}
+
+impl Drop for Severed {
+    fn drop(&mut self) {
+        let _ = self.server.kill();
+        let _ = self.server.wait();
+    }
+}
+
+impl Severed {
+    async fn start() -> Self {
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let direct = free.local_addr().unwrap().to_string();
+        drop(free);
+        let binary = std::env::var("LYXAL_SURREAL_BIN").unwrap_or_else(|_| "surreal".into());
+        let server = std::process::Command::new(binary)
+            .args(["start", "--log", "error", "--bind", &direct])
+            .args(["--user", "root", "--pass", "essai", "memory"])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("lancer `surreal` (LYXAL_SURREAL_BIN ou PATH)");
+        until("serveur SurrealDB", async || {
+            TcpStream::connect(&direct).await.is_ok()
+        })
+        .await;
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let relayed = listener.local_addr().unwrap().to_string();
+        let open = Arc::new(watch::Sender::new(true));
+        let (gate, target) = (open.clone(), direct.clone());
+        let mut relay = JoinSet::new();
+        relay.spawn(async move {
+            let mut links = JoinSet::new();
+            while let Ok((mut client, _)) = listener.accept().await {
+                let (mut gate, target) = (gate.subscribe(), target.clone());
+                links.spawn(async move {
+                    if !*gate.borrow() {
+                        return;
+                    }
+                    let mut server = TcpStream::connect(target).await.unwrap();
+                    tokio::select! {
+                        _ = tokio::io::copy_bidirectional(&mut client, &mut server) => {}
+                        _ = gate.wait_for(|open| !open) => {}
+                    }
+                });
+            }
+        });
+        Self {
+            server,
+            direct,
+            relayed,
+            open,
+            _relay: relay,
+        }
+    }
+
+    async fn connect(&self, address: &str) -> SurrealPool {
+        SurrealPool::connect(
+            &SurrealConnectOptions {
+                endpoint: format!("ws://{address}"),
+                credentials: Some(RootCredentials::new(
+                    "root",
+                    SecretString::new("essai".to_string()).unwrap(),
+                )),
+                namespace: "essais".into(),
+                database: "coupure".into(),
+                connect_timeout: Duration::from_secs(15),
+            },
+            NonZeroUsize::MIN,
+        )
+        .await
+        .unwrap()
+    }
+}
+
+/// Base coupée quand le serveur distant accepte le message, plus longtemps que le bail : rien
+/// n'est réservé pendant la panne, le résultat est écrit au retour, une seule émission.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_database_cut_during_a_send_never_sends_it_twice() {
+    let base = Severed::start().await;
+    let direct = base.connect(&base.direct).await;
+    install(direct.fixed().clone()).await;
+    let mut out = outbound_on(bench_with(direct).await).await;
+    let mx = FakeMx::start(MxScript::default()).await;
+    let reply = Arc::new(Notify::new());
+    mx.script.lock().unwrap().hold_reply = Some(reply.clone());
+    let resolver: Arc<dyn MailResolver> =
+        Arc::new(resolver("mx.ailleurs.test", &["ailleurs.test"]));
+    let relayed = MailStore::new(base.connect(&base.relayed).await);
+    let system = std::mem::replace(&mut out.bench.system, relayed);
+    let worker = out.worker(&mx, resolver, None);
+    out.bench.system = system;
+
+    let submission = out.module_send(&["paul@ailleurs.test"], MESSAGE).await;
+    let metrics = worker.metrics();
+    let running = run(worker);
+    until("message reçu", async || mx.messages().len() == 1).await;
+    base.open.send_replace(false);
+    mx.script.lock().unwrap().hold_reply = None;
+    reply.notify_one();
+    until("résultat en attente", async || metrics.waiting() == 1).await;
+    // Bail échu pendant la panne ; au-delà du tiers du bail (60 s), ce nœud ne réserve plus
+    tokio::time::sleep(Duration::from_secs(22)).await;
+    out.bench
+        .run("UPDATE mail_queue_recipient SET locked_until = time::now() - 1s WHERE state = 'running';")
+        .await;
+    assert_eq!(out.states(&submission).await[0].1, RecipientState::Running);
+    base.open.send_replace(true);
+    let states = out.wait_final(&submission).await;
+    assert_eq!(states[0].1, RecipientState::Delivered);
+
+    // Le worker a repris : l'envoi suivant part
+    let next = out.module_send(&["anne@ailleurs.test"], MESSAGE).await;
+    assert_eq!(out.wait_final(&next).await[0].1, RecipientState::Delivered);
+    running.stop().await;
+    assert_eq!(mx.messages().len(), 2, "une émission par message");
+    assert_eq!(metrics.waiting(), 0);
+}
+
 #[tokio::test]
 async fn the_local_route_delivers_into_another_organisation_with_dkim_verified() {
     let out = outbound().await;
@@ -1029,6 +1317,7 @@ async fn notify_success_to_a_server_without_dsn_is_relayed() {
             idempotency_key: None,
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         })
         .await
         .unwrap();
@@ -1057,6 +1346,7 @@ async fn notify_success_to_a_server_without_dsn_is_relayed() {
         .submission_commit(SubmissionCommitParams {
             submission: reserved.submission.to_sql(),
             object,
+            if_state: None,
         })
         .await
         .unwrap();

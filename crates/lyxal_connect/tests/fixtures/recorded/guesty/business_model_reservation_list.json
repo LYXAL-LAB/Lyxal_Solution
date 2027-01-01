@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "business_model_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "cursor": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/business-models/b2c3d4e5-f6a7-8901-bcde-f12345678901/reservation-history",
+    "query": {
+      "cursor": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextCursor": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "hasMore": true,
+      "data": [
+        {
+          "businessModelId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+          "reservationId": "64b8f0c2e4b0a1d2c3e4f5a6",
+          "listingId": "64b8f0c2e4b0a1d2c3e4f5b7",
+          "accountingRecognitionMode": "ACCRUAL",
+          "processingTrigger": "payment",
+          "processedAt": "2026-04-27T08:15:22.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "reservations": [
+      {
+        "businessModelId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+        "reservationId": "64b8f0c2e4b0a1d2c3e4f5a6",
+        "listingId": "64b8f0c2e4b0a1d2c3e4f5b7",
+        "accountingRecognitionMode": "ACCRUAL",
+        "processingTrigger": "payment",
+        "processedAt": "2026-04-27T08:15:22.000Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+  }
+}

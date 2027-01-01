@@ -147,6 +147,8 @@ pub struct QueueStats {
 struct Waiting {
     ticket: u64,
     item: DeliveryItem,
+    /// Avis de non-remise : admis dans un compte suspendu.
+    notice: bool,
     reply: oneshot::Sender<MailResult<DeliveryOutcome>>,
 }
 
@@ -189,6 +191,7 @@ impl Compartment {
         &'a self,
         account: &'a str,
         item: DeliveryItem,
+        notice: bool,
     ) -> (Ticket<'a>, oneshot::Receiver<MailResult<DeliveryOutcome>>) {
         let (reply, answer) = oneshot::channel();
         let ticket = self.tickets.fetch_add(1, Ordering::Relaxed);
@@ -200,6 +203,7 @@ impl Compartment {
             .push_back(Waiting {
                 ticket,
                 item,
+                notice,
                 reply,
             });
         (
@@ -271,12 +275,18 @@ impl AccountQueue {
 
     /// Inscrit un message remis au compte (`mail_account:<clé>`), à son tour : avec les
     /// inscriptions du même compte qui attendent déjà, dans l'ordre d'arrivée. L'erreur d'un
-    /// élément ne touche pas les autres.
-    pub async fn commit(&self, account: &str, item: DeliveryItem) -> MailResult<DeliveryOutcome> {
+    /// élément ne touche pas les autres. `notice` : avis de non-remise, admis dans un compte
+    /// suspendu.
+    pub async fn commit(
+        &self,
+        account: &str,
+        item: DeliveryItem,
+        notice: bool,
+    ) -> MailResult<DeliveryOutcome> {
         let Some(compartment) = self.compartment(account) else {
             return Err(interrupted());
         };
-        let (_ticket, mut answer) = compartment.enqueue(account, item);
+        let (_ticket, mut answer) = compartment.enqueue(account, item, notice);
         self.items.fetch_add(1, Ordering::Relaxed);
         loop {
             tokio::select! {
@@ -298,40 +308,44 @@ impl AccountQueue {
     /// est repris élément par élément : l'élément en cause échoue seul, et un lot dont on ne
     /// sait pas s'il a été inscrit (panne) est reconnu par son empreinte d'idempotence.
     async fn write(&self, account: &str, batch: Vec<Waiting>) {
+        // Un lot mêlé n'a pas le passe-droit des avis : refusé, il est repris élément par élément
+        let notice = batch.iter().all(|waiting| waiting.notice);
         let (items, replies): (Vec<DeliveryItem>, Vec<_>) = batch
             .into_iter()
-            .map(|waiting| (waiting.item, waiting.reply))
+            .map(|waiting| (waiting.item, (waiting.notice, waiting.reply)))
             .unzip();
         let count = u64::try_from(items.len()).unwrap_or(u64::MAX);
         let params = DeliveryCommitParams {
             account: account.to_string(),
             items,
+            notice,
         };
         match self.call(&params).await {
             Ok(done) if done.items.len() == replies.len() => {
                 self.largest_batch.fetch_max(count, Ordering::Relaxed);
-                for (reply, result) in replies.into_iter().zip(done.items) {
+                for ((_, reply), result) in replies.into_iter().zip(done.items) {
                     // Remise abandonnée par son appelant : rien à répondre
                     let _ = reply.send(outcome(result));
                 }
             }
             Ok(_) => {
-                for reply in replies {
+                for (_, reply) in replies {
                     let _ = reply.send(Err(incomplete()));
                 }
             }
             Err(error) if replies.len() == 1 => {
-                if let Some(reply) = replies.into_iter().next() {
+                if let Some((_, reply)) = replies.into_iter().next() {
                     let _ = reply.send(Err(error.into()));
                 }
             }
             Err(error) => {
                 self.split_batches.fetch_add(1, Ordering::Relaxed);
                 tracing::warn!(code = %MailError::from(error).code(), items = count, "lot de remise refusé : repris élément par élément");
-                for (item, reply) in params.items.into_iter().zip(replies) {
+                for (item, (notice, reply)) in params.items.into_iter().zip(replies) {
                     let single = DeliveryCommitParams {
                         account: account.to_string(),
                         items: vec![item],
+                        notice,
                     };
                     let result = match self.call(&single).await {
                         Ok(done) => single_outcome(done),
@@ -478,19 +492,19 @@ mod tests {
     #[test]
     fn an_abandoned_commit_leaves_nothing_in_the_queue() {
         let compartment = Compartment::default();
-        let (first, _first_answer) = compartment.enqueue("mail_account:a", item("1"));
-        let (second, _second_answer) = compartment.enqueue("mail_account:a", item("2"));
+        let (first, _first_answer) = compartment.enqueue("mail_account:a", item("1"), false);
+        let (second, _second_answer) = compartment.enqueue("mail_account:a", item("2"), false);
         // Remise abandonnée avant son tour : retirée, l'autre garde sa place
         drop(first);
         let left = compartment.take("mail_account:a");
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].item.delivery_key, "2");
         // Déjà prise dans un lot : lâcher sa place ne retire rien d'autre
-        let (third, _third_answer) = compartment.enqueue("mail_account:a", item("3"));
+        let (third, _third_answer) = compartment.enqueue("mail_account:a", item("3"), false);
         drop(second);
         assert_eq!(compartment.take("mail_account:a").len(), 1);
         drop(third);
-        let (last, _last_answer) = compartment.enqueue("mail_account:b", item("4"));
+        let (last, _last_answer) = compartment.enqueue("mail_account:b", item("4"), false);
         drop(last);
         assert!(compartment
             .waiting

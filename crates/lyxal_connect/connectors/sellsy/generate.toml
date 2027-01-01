@@ -66,14 +66,14 @@ content = 1000000
 # le curseur du dernier élément rendu, à renvoyer tel quel dans le paramètre offset. Le
 # paramètre offset n'est donc pas une entrée ([inputs] query_omitted) : la méthode numérique
 # (offset = rang, 100 000 premiers résultats) n'est pas offerte. Fin de liste (curseur absent ou
-# page vide) : à confirmer aux essais réels.
+# page vide, même avec le curseur de la page lue) : à confirmer aux essais réels.
 [pagination]
 default = { style = "cursor_param", param = "offset", next = "/pagination/offset" }
 
 # Journal comptable : lignes paginées comme les autres listes (sortie entière : lignes et
 # totaux) ; codes comptables d'une taxe : un seul objet, sans page
 [pagination.operations]
-accounting_journal_get = { style = "cursor_param", param = "offset", next = "/pagination/offset" }
+accounting_journal_get = { style = "cursor_param", param = "offset", next = "/pagination/offset", items = "/data" }
 tax_accounting_code_get = { style = "none" }
 
 # Listes de requête lues par Sellsy à crochets (field[]=…&embed[]=…, only[], type[])

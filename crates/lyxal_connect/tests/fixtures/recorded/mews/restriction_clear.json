@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "service_id": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+    "data": [
+      {
+        "Type": "Start",
+        "ExactRateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "StartUtc": "2023-02-15T00:00:00Z",
+        "EndUtc": "2023-02-22T00:00:00Z",
+        "Days": {
+          "Monday": false,
+          "Tuesday": false,
+          "Wednesday": false,
+          "Thursday": false,
+          "Friday": true,
+          "Saturday": true,
+          "Sunday": true
+        }
+      },
+      {
+        "Type": "Start",
+        "BaseRateId": "e5b538b1-36e6-43a0-9f5c-103204c7f68e",
+        "StartUtc": "2023-02-23T00:00:00Z",
+        "EndUtc": "2023-03-03T00:00:00Z",
+        "Days": {
+          "Monday": true,
+          "Tuesday": true,
+          "Wednesday": true,
+          "Thursday": true,
+          "Friday": true,
+          "Saturday": false,
+          "Sunday": false
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/restrictions/clear",
+    "query": {},
+    "body_json": {
+      "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "Data": [
+        {
+          "Type": "Start",
+          "ExactRateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "StartUtc": "2023-02-15T00:00:00Z",
+          "EndUtc": "2023-02-22T00:00:00Z",
+          "Days": {
+            "Monday": false,
+            "Tuesday": false,
+            "Wednesday": false,
+            "Thursday": false,
+            "Friday": true,
+            "Saturday": true,
+            "Sunday": true
+          }
+        },
+        {
+          "Type": "Start",
+          "BaseRateId": "e5b538b1-36e6-43a0-9f5c-103204c7f68e",
+          "StartUtc": "2023-02-23T00:00:00Z",
+          "EndUtc": "2023-03-03T00:00:00Z",
+          "Days": {
+            "Monday": true,
+            "Tuesday": true,
+            "Wednesday": true,
+            "Thursday": true,
+            "Friday": true,
+            "Saturday": false,
+            "Sunday": false
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

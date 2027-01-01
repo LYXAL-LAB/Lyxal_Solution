@@ -1,0 +1,137 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/project/id",
+      "/project/name"
+    ],
+    "filters": [
+      {
+        "fieldId": "/project/status",
+        "operator": "equals",
+        "values": [
+          "active"
+        ]
+      }
+    ],
+    "include_human_readable": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/projects/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/project/id",
+        "/project/name"
+      ],
+      "filters": [
+        {
+          "fieldId": "/project/status",
+          "operator": "equals",
+          "values": [
+            "active"
+          ]
+        }
+      ],
+      "includeHumanReadable": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "project",
+          "fields": {
+            "/project/id": {
+              "value": 123456789,
+              "humanReadable": "123456789"
+            },
+            "/project/name": {
+              "value": "Mobile App Redesign",
+              "humanReadable": "Mobile App Redesign"
+            },
+            "/project/description": {
+              "value": "Complete redesign of mobile application",
+              "humanReadable": "Complete redesign of mobile application"
+            },
+            "/project/billable": {
+              "value": true,
+              "humanReadable": "Yes"
+            },
+            "/project/status": {
+              "value": "active",
+              "humanReadable": "active"
+            },
+            "/project/clientReference": {
+              "value": 42,
+              "humanReadable": "Acme Corporation"
+            },
+            "/project/projectOwners": {
+              "value": [
+                "3308236363265998863",
+                "3308236494111506458"
+              ],
+              "humanReadable": "3308236363265998863,3308236494111506458"
+            }
+          }
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "projects": [
+      {
+        "objectType": "project",
+        "fields": {
+          "/project/id": {
+            "value": 123456789,
+            "humanReadable": "123456789"
+          },
+          "/project/name": {
+            "value": "Mobile App Redesign",
+            "humanReadable": "Mobile App Redesign"
+          },
+          "/project/description": {
+            "value": "Complete redesign of mobile application",
+            "humanReadable": "Complete redesign of mobile application"
+          },
+          "/project/billable": {
+            "value": true,
+            "humanReadable": "Yes"
+          },
+          "/project/status": {
+            "value": "active",
+            "humanReadable": "active"
+          },
+          "/project/clientReference": {
+            "value": 42,
+            "humanReadable": "Acme Corporation"
+          },
+          "/project/projectOwners": {
+            "value": [
+              "3308236363265998863",
+              "3308236494111506458"
+            ],
+            "humanReadable": "3308236363265998863,3308236494111506458"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

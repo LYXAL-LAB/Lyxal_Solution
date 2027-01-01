@@ -1,0 +1,123 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/interview/id",
+      "/interview/name",
+      "/interview/status",
+      "/interview/type",
+      "/interview/applicationId"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/interviews/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/interview/id",
+        "/interview/name",
+        "/interview/status",
+        "/interview/type",
+        "/interview/applicationId"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/interview/id": 10001,
+          "/interview/name": "Technical Interview",
+          "/interview/status": "scheduled",
+          "/interview/type": "video",
+          "/interview/applicationId": 7247348,
+          "/interview/jobOpeningId": 7247345,
+          "/interview/startAt": "2024-08-15T10:00:00Z",
+          "/interview/endAt": "2024-08-15T11:00:00Z",
+          "/interview/ownedBy": 2730269,
+          "/interview/interviewers": [
+            {
+              "id": "2730269",
+              "responseType": "yes"
+            },
+            {
+              "id": "2730270",
+              "responseType": "no_reply"
+            }
+          ],
+          "/interview/conferencing": {
+            "url": "https://zoom.us/j/123456789",
+            "meetingId": "123456789"
+          },
+          "/interview/conferencingType": "zoom",
+          "/interview/alerts": [
+            {
+              "type": "recruiter_created_self_scheduled_interview",
+              "timestamp": "2024-08-14T09:00:00Z",
+              "isDismissed": false,
+              "isArchived": false
+            }
+          ]
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "interviews": [
+      {
+        "/interview/id": 10001,
+        "/interview/name": "Technical Interview",
+        "/interview/status": "scheduled",
+        "/interview/type": "video",
+        "/interview/applicationId": 7247348,
+        "/interview/jobOpeningId": 7247345,
+        "/interview/startAt": "2024-08-15T10:00:00Z",
+        "/interview/endAt": "2024-08-15T11:00:00Z",
+        "/interview/ownedBy": 2730269,
+        "/interview/interviewers": [
+          {
+            "id": "2730269",
+            "responseType": "yes"
+          },
+          {
+            "id": "2730270",
+            "responseType": "no_reply"
+          }
+        ],
+        "/interview/conferencing": {
+          "url": "https://zoom.us/j/123456789",
+          "meetingId": "123456789"
+        },
+        "/interview/conferencingType": "zoom",
+        "/interview/alerts": [
+          {
+            "type": "recruiter_created_self_scheduled_interview",
+            "timestamp": "2024-08-14T09:00:00Z",
+            "isDismissed": false,
+            "isArchived": false
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

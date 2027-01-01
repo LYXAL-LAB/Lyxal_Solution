@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/members",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "members": [
+        {
+          "id": "3dae6411",
+          "name": "John Doe",
+          "headline": null,
+          "email": "personne@exemple.test",
+          "role": "admin",
+          "hris_role": "hris_admin",
+          "active": false,
+          "collaboration_rules": []
+        }
+      ],
+      "paging": {
+        "next": "https://{subdomain}.workable.com/spi/v3/page-2"
+      }
+    }
+  },
+  "output": {
+    "members": [
+      {
+        "id": "3dae6411",
+        "name": "John Doe",
+        "headline": null,
+        "email": "personne@exemple.test",
+        "role": "admin",
+        "hris_role": "hris_admin",
+        "active": false,
+        "collaboration_rules": []
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.workable.com/spi/v3/page-2"
+  }
+}

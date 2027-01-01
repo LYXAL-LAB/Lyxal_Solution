@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "ids": [
+      4
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_cohort_get_cohorts",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "cohortids[0]": "4",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 4,
+        "name": "Nouveaux arrivants",
+        "idnumber": "COH-4",
+        "visible": true
+      }
+    ]
+  },
+  "output": {
+    "cohorts": [
+      {
+        "id": 4,
+        "name": "Nouveaux arrivants",
+        "idnumber": "COH-4",
+        "visible": true
+      }
+    ]
+  }
+}

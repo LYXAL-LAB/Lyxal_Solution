@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "arrival": "exemple",
+    "departure": "exemple",
+    "num_adults": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/inventory/rooms/offers",
+    "query": {
+      "arrival": "exemple",
+      "departure": "exemple",
+      "numAdults": "1"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "offer",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "roomId": 1,
+          "propertyId": 1,
+          "offers": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "offers": [
+      {
+        "roomId": 1,
+        "propertyId": 1,
+        "offers": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

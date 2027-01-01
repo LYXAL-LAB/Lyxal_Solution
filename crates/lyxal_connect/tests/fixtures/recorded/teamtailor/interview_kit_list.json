@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/interview-kits",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "type": "interview-kits",
+          "links": {
+            "self": "https://api.teamtailor.com/v1/interview-kits/1"
+          },
+          "attributes": {
+            "created-at": "2025-05-07T20:01:42.951+02:00",
+            "name": "Technical interview"
+          }
+        },
+        {
+          "id": "2",
+          "type": "interview-kits",
+          "links": {
+            "self": "https://api.teamtailor.com/v1/interview-kits/2"
+          },
+          "attributes": {
+            "created-at": "2025-05-08T09:14:03.212+02:00",
+            "name": "Culture fit"
+          }
+        }
+      ],
+      "meta": {
+        "record-count": 2,
+        "page-count": 1
+      },
+      "links": {
+        "next": "https://api.teamtailor.com/v1/page-2"
+      }
+    }
+  },
+  "output": {
+    "interview_kits": [
+      {
+        "id": "1",
+        "type": "interview-kits",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/interview-kits/1"
+        },
+        "attributes": {
+          "created-at": "2025-05-07T20:01:42.951+02:00",
+          "name": "Technical interview"
+        }
+      },
+      {
+        "id": "2",
+        "type": "interview-kits",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/interview-kits/2"
+        },
+        "attributes": {
+          "created-at": "2025-05-08T09:14:03.212+02:00",
+          "name": "Culture fit"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.teamtailor.com/v1/page-2"
+  }
+}

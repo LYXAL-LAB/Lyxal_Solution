@@ -294,6 +294,7 @@ impl DsnComposer {
             international: submission.smtputf8,
             original_envelope_id: submission.dsn.envid.as_deref(),
             arrival_date: offset(&submission.created_at).ok_or_else(invalid)?,
+            future_release_request: submission.hold.as_deref(),
             recipients: &fields,
             ret,
             original: &original,
@@ -342,6 +343,7 @@ impl DsnComposer {
             // Avis d'un envoi REQUIRETLS : envoyé sous REQUIRETLS (RFC 8689 §5)
             require_tls: Some(submission.require_tls),
             tls_required_no: None,
+            jmap: None,
         };
         match ingest
             .queue_submission(&self.store, params, Bytes::from(bytes))

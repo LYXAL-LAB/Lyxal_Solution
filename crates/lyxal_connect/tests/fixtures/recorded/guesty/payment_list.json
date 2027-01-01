@@ -1,0 +1,209 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "reservation_id": "6213b03e7f0ba50032296f4a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/payments",
+    "query": {
+      "reservationId": "6213b03e7f0ba50032296f4a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payments": [
+        {
+          "_id": "64da25d683ad1500284bd0ef",
+          "reservationId": "6213b03e7f0ba50032296f4a",
+          "accountId": "5f293ca69fa6bd01659b645e",
+          "paymentMethodId": "5f92cbf10cf217478ba93561",
+          "paymentMethodStatus": "ACTIVE",
+          "status": "SUCCEEDED",
+          "amount": 150,
+          "currency": "USD",
+          "isAuthorizationHold": false,
+          "isSecurityDeposit": false,
+          "type": "REFUNDABLE_DEPOSIT",
+          "confirmationCode": "pi_3UITWaE5puWDpHmg1fPNH1ZL",
+          "shouldBePaidAt": "2026-10-01T12:00:00.000Z",
+          "paidAt": "2026-10-01T12:00:05.000Z",
+          "cancelledAt": "2026-10-01T12:00:05.000Z",
+          "createdAt": "2026-10-01T12:00:00.000Z",
+          "updatedAt": "2026-10-01T12:00:05.000Z",
+          "note": "Charge remaining balance",
+          "receiptId": 146928316,
+          "createdBy": "host@example.com",
+          "error": "CARD_DECLINED",
+          "processorError": {
+            "code": "card_declined",
+            "message": "Your card was declined."
+          },
+          "authenticationRequiredData": {
+            "lastAuthMsgSentDate": "2026-10-01T12:00:00.000Z",
+            "authenticationUrl": "https://hooks.stripe.com/redirect/authenticate/..."
+          },
+          "captureAuthorizationHold": {
+            "amount": 150,
+            "status": "PENDING",
+            "shouldTriggerAt": "2026-10-15T12:00:00.000Z",
+            "cancelledAt": "2026-10-10T12:00:00.000Z",
+            "note": "Guest checked out early"
+          },
+          "releaseAuthorizationHold": {
+            "amount": 150,
+            "status": "PENDING",
+            "shouldTriggerAt": "2026-10-15T12:00:00.000Z",
+            "cancelledAt": "2026-10-10T12:00:00.000Z",
+            "note": "Guest checked out early"
+          },
+          "authorizationHoldCaptures": [
+            {
+              "amount": 100,
+              "status": "SUCCEEDED"
+            }
+          ],
+          "refunds": [
+            {
+              "amount": 50,
+              "status": "SUCCEEDED"
+            }
+          ],
+          "chargebacksData": {
+            "chargebackPaymentMethodId": "5f92cbf10cf217478ba93561",
+            "chargebacks": []
+          },
+          "attempts": [
+            {
+              "status": "FAILED"
+            }
+          ],
+          "fees": [
+            {
+              "amount": 2.5
+            }
+          ],
+          "isInstantCharge": true,
+          "payoutId": "PO-123456"
+        }
+      ],
+      "balanceDue": 150,
+      "paymentsDue": 50,
+      "totalPaid": 100,
+      "totalRefunded": 0,
+      "totalPaymentFees": 2.5,
+      "isFullyPaid": false,
+      "isTouchedPayments": true,
+      "invalidCreditCard": {
+        "at": "2026-10-01T12:00:00.000Z",
+        "brand": "visa",
+        "last4": "4242",
+        "error": "CARD_DECLINED",
+        "processorError": {}
+      },
+      "currency": "USD",
+      "hostPayout": 250
+    }
+  },
+  "output": {
+    "payments": [
+      {
+        "_id": "64da25d683ad1500284bd0ef",
+        "reservationId": "6213b03e7f0ba50032296f4a",
+        "accountId": "5f293ca69fa6bd01659b645e",
+        "paymentMethodId": "5f92cbf10cf217478ba93561",
+        "paymentMethodStatus": "ACTIVE",
+        "status": "SUCCEEDED",
+        "amount": 150,
+        "currency": "USD",
+        "isAuthorizationHold": false,
+        "isSecurityDeposit": false,
+        "type": "REFUNDABLE_DEPOSIT",
+        "confirmationCode": "pi_3UITWaE5puWDpHmg1fPNH1ZL",
+        "shouldBePaidAt": "2026-10-01T12:00:00.000Z",
+        "paidAt": "2026-10-01T12:00:05.000Z",
+        "cancelledAt": "2026-10-01T12:00:05.000Z",
+        "createdAt": "2026-10-01T12:00:00.000Z",
+        "updatedAt": "2026-10-01T12:00:05.000Z",
+        "note": "Charge remaining balance",
+        "receiptId": 146928316,
+        "createdBy": "host@example.com",
+        "error": "CARD_DECLINED",
+        "processorError": {
+          "code": "card_declined",
+          "message": "Your card was declined."
+        },
+        "authenticationRequiredData": {
+          "lastAuthMsgSentDate": "2026-10-01T12:00:00.000Z",
+          "authenticationUrl": "https://hooks.stripe.com/redirect/authenticate/..."
+        },
+        "captureAuthorizationHold": {
+          "amount": 150,
+          "status": "PENDING",
+          "shouldTriggerAt": "2026-10-15T12:00:00.000Z",
+          "cancelledAt": "2026-10-10T12:00:00.000Z",
+          "note": "Guest checked out early"
+        },
+        "releaseAuthorizationHold": {
+          "amount": 150,
+          "status": "PENDING",
+          "shouldTriggerAt": "2026-10-15T12:00:00.000Z",
+          "cancelledAt": "2026-10-10T12:00:00.000Z",
+          "note": "Guest checked out early"
+        },
+        "authorizationHoldCaptures": [
+          {
+            "amount": 100,
+            "status": "SUCCEEDED"
+          }
+        ],
+        "refunds": [
+          {
+            "amount": 50,
+            "status": "SUCCEEDED"
+          }
+        ],
+        "chargebacksData": {
+          "chargebackPaymentMethodId": "5f92cbf10cf217478ba93561",
+          "chargebacks": []
+        },
+        "attempts": [
+          {
+            "status": "FAILED"
+          }
+        ],
+        "fees": [
+          {
+            "amount": 2.5
+          }
+        ],
+        "isInstantCharge": true,
+        "payoutId": "PO-123456"
+      }
+    ],
+    "balanceDue": 150,
+    "paymentsDue": 50,
+    "totalPaid": 100,
+    "totalRefunded": 0,
+    "totalPaymentFees": 2.5,
+    "isFullyPaid": false,
+    "isTouchedPayments": true,
+    "invalidCreditCard": {
+      "at": "2026-10-01T12:00:00.000Z",
+      "brand": "visa",
+      "last4": "4242",
+      "error": "CARD_DECLINED",
+      "processorError": {}
+    },
+    "currency": "USD",
+    "hostPayout": 250
+  }
+}

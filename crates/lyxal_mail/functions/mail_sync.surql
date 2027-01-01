@@ -92,36 +92,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_threads_trash_apply($mailbox: object, $trashe
 } COMMENT "Interne : le dossier $mailbox ({ id, account, modseq }) vient de prendre ($trashed) ou de perdre le rôle trash : unread_threads recalculé pour les dossiers des fils qu'il partage avec d'autres (la corbeille compte à part, fn::mail_thread_unread)";
 
 -- ----------------------------------------------------------------------------
--- fn::mail_account_date_key (interne)
--- ----------------------------------------------------------------------------
-
-DEFINE FUNCTION OVERWRITE fn::mail_account_date_key($account: record<mail_account>, $received_at: datetime, $email_id: string) -> record<mail_message_date> {
-    RETURN type::record("mail_message_date", string::concat(<string> record::id($account), "_", <string> (500000000000000000 - time::micros($received_at)), "_", $email_id));
-} COMMENT "Interne : identifiant de la fiche d'un message dans la vue par date de tout le compte (mail_message_date:⟨<clé du compte>_<5·10^17 − date interne en µs>_<email_id>⟩) : du plus récent au plus ancien dans l'ordre croissant des identifiants ; 18 chiffres pour toute date de l'an 0 à l'an 9999";
-
--- ----------------------------------------------------------------------------
--- fn::mail_account_date_page (interne)
--- ----------------------------------------------------------------------------
-
-DEFINE FUNCTION OVERWRITE fn::mail_account_date_page($account: record<mail_account>, $cursor: option<object>, $want: int) -> array<object> {
-    LET $prefix = string::concat(<string> record::id($account), "_");
-    -- Après le curseur exclu : « ! » suit l'identifiant exact et précède tout autre
-    LET $from = IF $cursor IS NONE { $prefix } ELSE { string::concat(<string> record::id(fn::mail_account_date_key($account, $cursor.received_at, $cursor.email_id)), "!") };
-    RETURN (SELECT message, received_at, array::last(string::split(<string> record::id(id), "_")) AS email_id, id
-        FROM type::record("mail_message_date", $from..string::concat($prefix, "~")) ORDER BY id LIMIT $want).{ message, received_at, email_id };
-} COMMENT "Interne : jusqu'à $want messages visibles par JMAP du compte $account, tous dossiers confondus, du plus récent au plus ancien (puis par email_id), après le curseur $cursor ({ received_at, email_id } ; NONE : depuis le plus récent) : [{ message, received_at, email_id }] ; une seule plage d'identifiants bornée, arrêtée par LIMIT. L'appelant contrôle les droits (fn::mail_account_scope)";
-
--- ----------------------------------------------------------------------------
 -- fn::mail_message_apply (interne)
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_apply($previous: any, $next: any) -> none {
     LET $row = $next ?? $previous;
     LET $owner = IF $next IS NONE { (SELECT state, modseq FROM ONLY $row.account) };
-    IF $next IS NONE AND $owner == NONE {
-        DELETE type::record("mail_message_date", fn::mail_message_date_key_text($row.mailbox, time::micros($row.received_at), $row.uid)), fn::mail_account_date_key($row.account, $row.received_at, $row.email_id);
-        RETURN NONE;
-    };
+    IF $next IS NONE AND $owner == NONE { RETURN NONE; };
     -- Compte en purge : ni pierre tombale, ni numéro de modification, ni fil
     LET $purged = $next IS NONE AND $owner.state = "deleting";
     LET $modseq = IF $next IS NOT NONE { $next.modseq } ELSE IF $purged { $owner.modseq } ELSE { $owner.modseq + 1 };
@@ -139,14 +116,6 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_apply($previous: any, $next: any) -> 
         ELSE IF $shown != 0 { { mailbox: $modseq, email: $modseq, thread: $modseq } }
         ELSE IF $counted { { mailbox: $modseq, email: $modseq } }
         ELSE { { email: $modseq } };
-    -- Vue par date de tout le compte : les seuls messages visibles
-    IF $shown = 1 {
-        CREATE fn::mail_account_date_key($row.account, $row.received_at, $row.email_id) CONTENT {
-            tenant: $row.tenant, account: $row.account, owner: $row.owner, message: $row.id, received_at: $row.received_at
-        } RETURN NONE;
-    } ELSE IF $shown = -1 {
-        DELETE fn::mail_account_date_key($row.account, $row.received_at, $row.email_id);
-    };
     IF $previous IS NONE {
         -- Lecteurs du document de l'index du contenu (lot 9) : un jeton trouvé devient un UID par eux
         UPDATE type::record("mail_search_doc", record::id($next.content)) SET messages += $next.id RETURN NONE;
@@ -154,18 +123,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_apply($previous: any, $next: any) -> 
             visible_total += $shown, unread += $unread, total_threads += $spread.threads, unread_threads += $spread.unread,
             counters_modseq = IF $counted { $modseq } ELSE { counters_modseq },
             keywords = fn::mail_keywords_merge(keywords, $next.keywords),
-            uid_next = math::max([uid_next, $next.uid + 1]), highest_modseq = math::max([highest_modseq, $modseq]),
-            received_min = IF received_min IS NONE OR $next.received_at < received_min { $next.received_at } ELSE { received_min },
-            received_max = IF received_max IS NONE OR $next.received_at > received_max { $next.received_at } ELSE { received_max } RETURN NONE;
+            uid_next = math::max([uid_next, $next.uid + 1]), highest_modseq = math::max([highest_modseq, $modseq]) RETURN NONE;
         UPDATE $next.account SET message_count += 1, used_bytes += $next.size, modseq = math::max([modseq, $modseq]),
             states = object::extend(states, $states) RETURN NONE;
         UPDATE $next.content SET refs += 1, expires_at = NONE, state = "stored" RETURN NONE;
-        -- Vue par date du dossier (pages par date, décision P1)
-        CREATE type::record("mail_message_date", fn::mail_message_date_key_text($next.mailbox, time::micros($next.received_at), $next.uid)) CONTENT {
-            tenant: $next.tenant, account: $next.account, owner: $next.owner, mailbox: $next.mailbox, message: $next.id, received_at: $next.received_at, uid: $next.uid
-        } RETURN NONE;
     } ELSE IF $next IS NONE {
-        DELETE type::record("mail_message_date", fn::mail_message_date_key_text($previous.mailbox, time::micros($previous.received_at), $previous.uid));
         UPDATE type::record("mail_search_doc", record::id($previous.content)) SET messages -= $previous.id RETURN NONE;
         IF !$purged {
             CREATE mail_tombstone CONTENT { tenant: $previous.tenant, account: $previous.account, owner: $previous.owner, kind: "message", mailbox: <string> $previous.mailbox, uid: $previous.uid, object: <string> $previous.id, email_id: $previous.email_id, thread: $previous.thread, modseq: $modseq } RETURN NONE;
@@ -195,4 +157,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_apply($previous: any, $next: any) -> 
         UPDATE $other.mailbox SET unread_threads += $other.unread, counters_modseq = $modseq RETURN NONE;
     };
     RETURN NONE;
-} COMMENT "Interne : effets de l'inscription, du changement ou de l'effacement d'un message ($previous, $next : NONE à la création, à la suppression), appelée par fn::mail_counters_apply. Pour IMAP : compteurs du dossier (total, non lus, \\Deleted, volume, mots-clés en usage, oubliés quand il se vide, prochain UID, HIGHESTMODSEQ, bornes de dates) et du compte (messages, volume, numéro de modification), vue par date du dossier, lecteurs du contenu et messages de son document de l'index, pierre tombale (effacement, déplacement). Pour JMAP (sous-lot 12a) : compteurs visible_total, unread, total_threads et unread_threads du dossier et des autres dossiers du fil, fiche du fil, vue par date du compte, états du compte. Une écriture par fiche. Compte en purge : ni pierre tombale, ni numéro, ni fil";
+} COMMENT "Interne : effets de l'inscription, du changement ou de l'effacement d'un message ($previous, $next : NONE à la création, à la suppression), appelée par fn::mail_counters_apply. Pour IMAP : compteurs du dossier (total, non lus, \\Deleted, volume, mots-clés en usage, oubliés quand il se vide, prochain UID, HIGHESTMODSEQ) et du compte (messages, volume, numéro de modification), lecteurs du contenu et messages de son document de l'index, pierre tombale (effacement, déplacement). Pour JMAP (sous-lot 12a) : compteurs visible_total, unread, total_threads et unread_threads du dossier et des autres dossiers du fil, fiche du fil, états du compte. Une écriture par fiche. Compte en purge : ni pierre tombale, ni numéro, ni fil";

@@ -440,6 +440,7 @@ async fn a_joined_header_is_refused_to_a_request_description() {
         let rules = RequestRules {
             apply: "bearer",
             secret_headers: &names,
+            body_key: None,
         };
         // Code et détail du refus d'une description portant ces en-têtes ; aucun : acceptée
         let refusal = |headers: Value| {

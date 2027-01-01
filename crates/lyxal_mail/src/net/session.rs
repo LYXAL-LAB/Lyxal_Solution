@@ -5,8 +5,8 @@
 //! Écrit pour Lyxal OS sur le modèle de Stalwart (`common/src/network/mod.rs` : `SessionData`,
 //! `SessionStream`, `SessionResult::UpgradeTls`), sans code repris.
 
-use crate::net::memory::MemoryReservation;
 use async_trait::async_trait;
+use lyxal_jmap::memory::{MemoryExhausted, MemoryReservation};
 use std::fmt;
 use std::io;
 use std::net::SocketAddr;
@@ -175,8 +175,8 @@ pub enum NetError {
     #[error("données reçues avant la mise à niveau TLS")]
     PipelinedBeforeTls,
     /// Budget mémoire épuisé.
-    #[error("budget mémoire épuisé")]
-    MemoryBudget,
+    #[error(transparent)]
+    MemoryBudget(#[from] MemoryExhausted),
     /// Dialogue illisible avec un serveur distant (réponse mal formée, commande impossible à
     /// écrire) : catégorie de l'erreur, sans donnée du serveur.
     #[error("dialogue illisible : {0}")]
@@ -321,7 +321,7 @@ pub trait SessionHandler: Send + Sync + 'static {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
-    use crate::net::memory::{MemoryBudget, MemoryClass};
+    use crate::net::{MemoryBudget, MemoryClass};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     struct EchoUpgrade;

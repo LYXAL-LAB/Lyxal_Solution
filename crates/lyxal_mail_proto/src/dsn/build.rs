@@ -73,6 +73,9 @@ pub struct DsnBuilder<'a> {
     pub original_envelope_id: Option<&'a str>,
     /// `Arrival-Date` : arrivée du message d'origine.
     pub arrival_date: OffsetDateTime,
+    /// `Future-Release-Request` : départ différé demandé, `for;<secondes>` ou `until;<date>`
+    /// (RFC 4865 §5.1.2).
+    pub future_release_request: Option<&'a str>,
     /// Destinataires de l'avis.
     pub recipients: &'a [DsnRecipient],
     /// Contenu joint : en-têtes (`RET=HDRS`, défaut de la décision E22) ou message entier.
@@ -259,6 +262,9 @@ impl DsnBuilder<'_> {
             write_field(out, "Original-Envelope-Id", envid);
         }
         write_field(out, "Arrival-Date", &format_date(self.arrival_date));
+        if let Some(request) = self.future_release_request {
+            write_field(out, "Future-Release-Request", request);
+        }
         for recipient in self.recipients {
             out.extend_from_slice(b"\r\n");
             if let Some(original) = &recipient.original_recipient {

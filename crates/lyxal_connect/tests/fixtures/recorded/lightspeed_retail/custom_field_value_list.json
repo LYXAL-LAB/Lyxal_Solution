@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "custom_fields:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "entity": "sale",
+    "entity_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/workflows/custom_fields/values",
+    "query": {
+      "entity": "sale",
+      "entity_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "boolean_value": false,
+          "definition_id": "1239349157873029120",
+          "integer_value": 1,
+          "name": "my_custom_field",
+          "string_array_value": [
+            "exemple"
+          ],
+          "string_value": "exemple",
+          "title": "My Custom Field",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "output": {
+    "values": [
+      {
+        "boolean_value": false,
+        "definition_id": "1239349157873029120",
+        "integer_value": 1,
+        "name": "my_custom_field",
+        "string_array_value": [
+          "exemple"
+        ],
+        "string_value": "exemple",
+        "title": "My Custom Field",
+        "type": "string"
+      }
+    ]
+  }
+}

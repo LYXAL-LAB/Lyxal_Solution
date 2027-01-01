@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "billing_automation_id": "ecd64eec-4423-4c65-b844-814b9199856d",
+    "customer_id": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+    "name": "Payment Plan Name",
+    "payment_request": {
+      "PaymentMethods": [
+        "PaymentCard",
+        "SepaDirectDebit"
+      ],
+      "Message": "Your scheduled payments will be collected automatically based on your selected plan and timing.",
+      "Note": "Bill for previous month included",
+      "ExpirationDateUtc": "2026-10-01T12:00:00Z",
+      "SendEmail": false
+    },
+    "payment_offset_days": 5,
+    "start_month": "2026-10"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/billingAutomationPaymentPlans/add",
+    "query": {},
+    "body_json": {
+      "BillingAutomationId": "ecd64eec-4423-4c65-b844-814b9199856d",
+      "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+      "Name": "Payment Plan Name",
+      "PaymentRequest": {
+        "PaymentMethods": [
+          "PaymentCard",
+          "SepaDirectDebit"
+        ],
+        "Message": "Your scheduled payments will be collected automatically based on your selected plan and timing.",
+        "Note": "Bill for previous month included",
+        "ExpirationDateUtc": "2026-10-01T12:00:00Z",
+        "SendEmail": false
+      },
+      "PaymentOffsetDays": 5,
+      "StartMonth": "2026-10",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

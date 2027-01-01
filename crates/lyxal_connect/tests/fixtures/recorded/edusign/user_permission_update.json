@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_id": "exemple",
+    "feature_permissions": {
+      "OPTION_DOCUMENTS": false
+    },
+    "audience_type": "private",
+    "audience": [
+      "group-id"
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/users/exemple/permissions",
+    "query": {},
+    "body_json": {
+      "FEATURE_PERMISSIONS": {
+        "OPTION_DOCUMENTS": false
+      },
+      "AUDIENCE_TYPE": "private",
+      "audience": [
+        "group-id"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "result": true
+    }
+  },
+  "output": {
+    "status": "success",
+    "result": true
+  }
+}

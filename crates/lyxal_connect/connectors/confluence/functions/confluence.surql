@@ -98,7 +98,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_confluence_v0_page_changes_response($p:
     LET $items = array::map($fresh, |$x| {
         key: $x.id + "|" + $x.version.createdAt,
         at: $x.version.createdAt,
-        type: IF $x.version.number = 1 { "page.created" } ELSE { "page.updated" },
+        type: IF $x.version.number = 1 OR (fn::validation_iso8601($x.createdAt, true).valid AND <datetime> $x.createdAt > $since) { "page.created" } ELSE { "page.updated" },
         data: { id: $x.id, title: $x.title, space_id: $x.spaceId, version: $x.version.number, created_at: $x.createdAt, modified_at: $x.version.createdAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $since)], array::map($pages, |$x| <datetime> $x.version.createdAt))), "%Y-%m-%dT%H:%M:%S%.3fZ");

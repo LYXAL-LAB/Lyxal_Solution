@@ -10,7 +10,7 @@
 -- qui avance le plancher du compte (changes_floor).
 
 -- Lecture contrôlée fiche par fiche par une règle allégée (décision P1), même texte sur
--- mail_message, mail_message_date et mail_tombstone (vérifié par le banc plages) : session active et
+-- mail_message et mail_tombstone (vérifié par le banc plages) : session active et
 -- non expirée, sujet actif, session postérieure à son not_before, version des droits du jeton à
 -- jour, puis titulaire de la boîte (owner, recopié du compte) dans son organisation active avec
 -- mail.mailbox.access, ou compte de service (mail.worker) ; même portée que

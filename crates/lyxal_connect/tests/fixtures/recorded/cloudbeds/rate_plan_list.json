@@ -1,0 +1,230 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "accept_language": "es-ES, en;q=0.8",
+    "filters": "isActive:equals:true;status:in:active,expired;policyId:in:1,2;derivedRatePlanId:is_null",
+    "search": "summer",
+    "sort": "createdAt:desc,updatedAt:asc",
+    "include_total": true,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rates/v1/rate-plans",
+    "query": {
+      "limit": "1",
+      "filters": "isActive:equals:true;status:in:active,expired;policyId:in:1,2;derivedRatePlanId:is_null",
+      "search": "summer",
+      "sort": "createdAt:desc,updatedAt:asc",
+      "includeTotal": "true"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3",
+      "accept-language": "es-ES, en;q=0.8"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "limit": 1,
+      "offset": 1,
+      "data": [
+        {
+          "id": "exemple",
+          "propertyId": "9876",
+          "isActive": true,
+          "status": "active",
+          "isDeleted": false,
+          "derivedRatePlanId": "456",
+          "isDerived": true,
+          "derivedType": "fixed",
+          "derivedValue": 150.5,
+          "addons": [
+            {
+              "id": "1234567",
+              "addonId": "4674899",
+              "settings": "package_inclusive"
+            }
+          ],
+          "promoCode": "SUMMER2023",
+          "sources": [
+            "source1",
+            "source2"
+          ],
+          "name": {
+            "en": "Standard Rate",
+            "es": "Tarifa Estándar"
+          },
+          "description": {
+            "en": "Our standard rate plan",
+            "es": "Nuestro plan de tarifas estándar"
+          },
+          "namePrivate": {
+            "en": "Standard Internal",
+            "es": "Estándar Interno"
+          },
+          "terms": {
+            "en": "Standard terms apply",
+            "es": "Se aplican términos estándar"
+          },
+          "intervals": [
+            {
+              "name": "BaseRate1",
+              "ratePlanId": 123,
+              "roomTypeId": 456,
+              "startDate": "2025-07-03",
+              "endDate": "2025-07-10",
+              "days": [
+                60,
+                50,
+                50,
+                50,
+                50,
+                65.99,
+                65.99
+              ]
+            }
+          ],
+          "createdAt": "2023-10-01T12:00:00+00:00",
+          "updatedAt": "2023-10-01T12:00:00+00:00",
+          "policyId": "9888000",
+          "segmentId": "789",
+          "mealPlans": [
+            "breakfast",
+            "dinner"
+          ],
+          "internalNotes": "Corporate contract. Renew in March.",
+          "code": "BAR1",
+          "category": "RACK",
+          "derivationRules": [
+            {}
+          ],
+          "photo": {
+            "id": "4567",
+            "url": "https://cdn.example.com/uploads/1234/standard-rate_thumb.jpg"
+          },
+          "startDate": "2025-07-03",
+          "minLosMode": "custom",
+          "maxLosMode": "custom",
+          "cutOffMode": "custom",
+          "lastMinuteBookingMode": "custom",
+          "closedToArrivalMode": "custom",
+          "closedToDepartureMode": "custom",
+          "inheritFrom": "parent",
+          "derivedRatePlansCount": 3,
+          "derivedRatePlanName": {
+            "en": "Standard Rate",
+            "es": "Tarifa Estándar"
+          },
+          "linkedReservationsCount": 2,
+          "isUsedInAllotmentBlock": false
+        }
+      ],
+      "total": 1,
+      "success": true
+    }
+  },
+  "output": {
+    "rate_plans": [
+      {
+        "id": "exemple",
+        "propertyId": "9876",
+        "isActive": true,
+        "status": "active",
+        "isDeleted": false,
+        "derivedRatePlanId": "456",
+        "isDerived": true,
+        "derivedType": "fixed",
+        "derivedValue": 150.5,
+        "addons": [
+          {
+            "id": "1234567",
+            "addonId": "4674899",
+            "settings": "package_inclusive"
+          }
+        ],
+        "promoCode": "SUMMER2023",
+        "sources": [
+          "source1",
+          "source2"
+        ],
+        "name": {
+          "en": "Standard Rate",
+          "es": "Tarifa Estándar"
+        },
+        "description": {
+          "en": "Our standard rate plan",
+          "es": "Nuestro plan de tarifas estándar"
+        },
+        "namePrivate": {
+          "en": "Standard Internal",
+          "es": "Estándar Interno"
+        },
+        "terms": {
+          "en": "Standard terms apply",
+          "es": "Se aplican términos estándar"
+        },
+        "intervals": [
+          {
+            "name": "BaseRate1",
+            "ratePlanId": 123,
+            "roomTypeId": 456,
+            "startDate": "2025-07-03",
+            "endDate": "2025-07-10",
+            "days": [
+              60,
+              50,
+              50,
+              50,
+              50,
+              65.99,
+              65.99
+            ]
+          }
+        ],
+        "createdAt": "2023-10-01T12:00:00+00:00",
+        "updatedAt": "2023-10-01T12:00:00+00:00",
+        "policyId": "9888000",
+        "segmentId": "789",
+        "mealPlans": [
+          "breakfast",
+          "dinner"
+        ],
+        "internalNotes": "Corporate contract. Renew in March.",
+        "code": "BAR1",
+        "category": "RACK",
+        "derivationRules": [
+          {}
+        ],
+        "photo": {
+          "id": "4567",
+          "url": "https://cdn.example.com/uploads/1234/standard-rate_thumb.jpg"
+        },
+        "startDate": "2025-07-03",
+        "minLosMode": "custom",
+        "maxLosMode": "custom",
+        "cutOffMode": "custom",
+        "lastMinuteBookingMode": "custom",
+        "closedToArrivalMode": "custom",
+        "closedToDepartureMode": "custom",
+        "inheritFrom": "parent",
+        "derivedRatePlansCount": 3,
+        "derivedRatePlanName": {
+          "en": "Standard Rate",
+          "es": "Tarifa Estándar"
+        },
+        "linkedReservationsCount": 2,
+        "isUsedInAllotmentBlock": false
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

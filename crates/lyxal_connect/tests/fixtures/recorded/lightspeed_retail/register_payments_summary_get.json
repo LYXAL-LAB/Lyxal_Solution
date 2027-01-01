@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payments:read",
+    "payment_types:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/registers/exemple/payments_summary",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "payments": [
+          {
+            "payment_type_id": "06564c2b-6841-11eb-f2da-d2fb9abb0c90",
+            "payment_type_name": "Cash",
+            "total": "2.56"
+          }
+        ],
+        "register_closure_id": "06564c2b-6841-11eb-f2da-d2fb9abb0c90",
+        "register_closure_sequence_number": 3,
+        "register_open_time": "2026-10-30T12:00:00+00:00"
+      },
+      "includes": null
+    }
+  },
+  "output": {
+    "data": {
+      "payments": [
+        {
+          "payment_type_id": "06564c2b-6841-11eb-f2da-d2fb9abb0c90",
+          "payment_type_name": "Cash",
+          "total": "2.56"
+        }
+      ],
+      "register_closure_id": "06564c2b-6841-11eb-f2da-d2fb9abb0c90",
+      "register_closure_sequence_number": 3,
+      "register_open_time": "2026-10-30T12:00:00+00:00"
+    },
+    "includes": null
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "title": "Enquête de rentrée",
+    "questionnaire": {
+      "sections": [
+        {
+          "body": "Équipe",
+          "questions": [
+            {
+              "body": "Une question ?"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/spi/v3/surveys/templates",
+    "query": {},
+    "body_json": {
+      "title": "Enquête de rentrée",
+      "questionnaire": {
+        "sections": [
+          {
+            "body": "Équipe",
+            "questions": [
+              {
+                "body": "Une question ?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "b2f0c1de-5a7e-4c1b-9d2a-0f6c3e8a91d4",
+      "title": "Quarterly Engagement Pulse",
+      "updated_at": "2025-01-10T09:30:00Z",
+      "version": 1,
+      "questionnaire": {
+        "sections": [
+          {
+            "id": "2501ee00-0002-51cc-8e1c-6b29548a3d01",
+            "body": "Your experience",
+            "questions": [
+              {
+                "id": "2501ee00-0003-51cc-8e1c-6b29548a3d01",
+                "body": "What part of your role gives you the most energy right now?",
+                "type": "paragraph"
+              },
+              {
+                "id": "2501ee00-0004-51cc-8e1c-6b29548a3d01",
+                "body": "Do you feel supported by your manager?",
+                "type": "single_choice",
+                "metadata": {
+                  "mandatory": true,
+                  "answer_options": {
+                    "choices": {
+                      "yes": "Yes",
+                      "no": "No"
+                    }
+                  },
+                  "has_conditional_navigation": true,
+                  "navigation_config": {
+                    "rules": {
+                      "yes": {
+                        "type": "submit"
+                      },
+                      "no": {
+                        "type": "go_to_question",
+                        "id": "7d1e2f30-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "7d1e2f30-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                "body": "What could your manager do differently?",
+                "type": "paragraph"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "id": "b2f0c1de-5a7e-4c1b-9d2a-0f6c3e8a91d4",
+    "title": "Quarterly Engagement Pulse",
+    "updated_at": "2025-01-10T09:30:00Z",
+    "version": 1,
+    "questionnaire": {
+      "sections": [
+        {
+          "id": "2501ee00-0002-51cc-8e1c-6b29548a3d01",
+          "body": "Your experience",
+          "questions": [
+            {
+              "id": "2501ee00-0003-51cc-8e1c-6b29548a3d01",
+              "body": "What part of your role gives you the most energy right now?",
+              "type": "paragraph"
+            },
+            {
+              "id": "2501ee00-0004-51cc-8e1c-6b29548a3d01",
+              "body": "Do you feel supported by your manager?",
+              "type": "single_choice",
+              "metadata": {
+                "mandatory": true,
+                "answer_options": {
+                  "choices": {
+                    "yes": "Yes",
+                    "no": "No"
+                  }
+                },
+                "has_conditional_navigation": true,
+                "navigation_config": {
+                  "rules": {
+                    "yes": {
+                      "type": "submit"
+                    },
+                    "no": {
+                      "type": "go_to_question",
+                      "id": "7d1e2f30-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "7d1e2f30-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+              "body": "What could your manager do differently?",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

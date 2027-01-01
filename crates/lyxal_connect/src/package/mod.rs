@@ -93,6 +93,9 @@ pub struct ConnectorPackage {
     pub services: Vec<String>,
     /// Fonctions propres définies (noms sans `fn::`, triés).
     pub functions: Vec<String>,
+    /// Liasse d'origine d'un paquet embarqué ou gardé en base : rendue telle quelle, jamais
+    /// recompressée.
+    bundle: Option<Vec<u8>>,
 }
 
 fn rule(rule: &'static str, file: &str, detail: impl Into<String>) -> Violation {
@@ -124,6 +127,12 @@ fn header_name(name: &str) -> bool {
         && name
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+/// En-tête de réponse qui n'est jamais un résultat ni un curseur : transport, témoin,
+/// authentification.
+fn secret_header(name: &str) -> bool {
+    RESERVED_HEADERS.contains(&name) || name == "set-cookie" || name.contains("token")
 }
 
 /// Pointeur JSON (RFC 6901) : vide, ou segments précédés de `/` (512 caractères au plus).
@@ -158,10 +167,13 @@ pub fn files_from_bundle(bundle: &[u8]) -> ConnectResult<BTreeMap<String, String
 
 /// Fichiers d'une liasse en Base64 (forme gardée en base).
 pub fn files_from_bundle_base64(bundle: &str) -> ConnectResult<BTreeMap<String, String>> {
-    let bytes = STANDARD
+    files_from_bundle(&bundle_bytes(bundle)?)
+}
+
+fn bundle_bytes(bundle: &str) -> ConnectResult<Vec<u8>> {
+    STANDARD
         .decode(bundle)
-        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse : Base64 invalide"))?;
-    files_from_bundle(&bytes)
+        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse : Base64 invalide"))
 }
 
 /// Liasse des fichiers (même forme que celle de `build.rs`).
@@ -340,7 +352,17 @@ impl ConnectorPackage {
             .map(|(name, _)| name);
         // Textes d'hôte pris par l'adresse propre d'une opération
         let mut own_texts = BTreeSet::new();
-        for (path, _, operation) in &parsed {
+        for ((path, _, operation), value) in parsed.iter().zip(&operations) {
+            for name in unused_inputs(operation, value) {
+                violations.push(rule(
+                    "declaration",
+                    path,
+                    format!(
+                        "{} : entrée {name} jamais employée par la requête",
+                        operation.id
+                    ),
+                ));
+            }
             operation_check(
                 operation,
                 path,
@@ -351,6 +373,13 @@ impl ConnectorPackage {
                 &mut used,
                 &mut violations,
             );
+            for detail in crate::body_key::operation_problems(operation, &header.auth) {
+                violations.push(rule(
+                    "declaration",
+                    path,
+                    format!("{} : {detail}", operation.id),
+                ));
+            }
             // Hôte de base pris dans un choix fermé : les appels d'une connexion restent sur les
             // hôtes de sa valeur, une adresse propre à l'opération en prend donc un autre texte
             let own_base = operation.http.as_ref().and_then(|h| h.base_url.as_deref());
@@ -452,6 +481,7 @@ impl ConnectorPackage {
             for detail in crate::composite::auth_problems(index, auth, &header.address_labels)
                 .into_iter()
                 .chain(crate::session::auth_problems(index, auth))
+                .chain(crate::body_key::auth_problems(index, auth))
                 .chain(crate::signing::auth_problems(
                     index,
                     auth,
@@ -499,25 +529,37 @@ impl ConnectorPackage {
             operations,
             services: declared.iter().map(|s| (*s).to_string()).collect(),
             functions: functions.into_iter().collect(),
+            bundle: None,
         })
     }
 
     /// Paquet d'une liasse compressée (embarquée ou gardée en base).
     pub fn from_bundle(bundle: &[u8], expected_id: Option<&str>) -> ConnectResult<Self> {
         let files = files_from_bundle(bundle)?;
-        Self::check(files, expected_id).map_err(|violations| {
+        let checked = Self::check(files, expected_id).map_err(|violations| {
             ConnectError::Forbidden(violations.into_iter().next().unwrap_or(Violation {
                 rule: "layout",
                 file: String::new(),
                 line: 1,
                 detail: String::new(),
             }))
+        })?;
+        Ok(Self {
+            bundle: Some(bundle.to_vec()),
+            ..checked
         })
     }
 
-    /// Liasse compressée du paquet.
+    /// Paquet d'une liasse en Base64 (forme gardée en base).
+    pub fn from_bundle_base64(bundle: &str, expected_id: Option<&str>) -> ConnectResult<Self> {
+        Self::from_bundle(&bundle_bytes(bundle)?, expected_id)
+    }
+
+    /// Liasse compressée du paquet : celle d'origine, ou compressée ici (publication à chaud).
     pub fn bundle(&self) -> Vec<u8> {
-        bundle_of(&self.files)
+        self.bundle
+            .clone()
+            .unwrap_or_else(|| bundle_of(&self.files))
     }
 
     /// Liasse en Base64 (forme gardée en base).
@@ -1219,7 +1261,19 @@ fn operation_check(
         {
             refuse(format!("pagination.param : exigé par {style} seulement"));
         }
-        if needs_next != pagination.next.as_deref().is_some_and(pointer) {
+        if let Some(header) = &pagination.next_header {
+            if style != "cursor_param" || pagination.next.is_some() {
+                refuse(
+                    "pagination.next_header : cursor_param seulement, à la place de next".into(),
+                );
+            }
+            if !header_name(header) || secret_header(header) {
+                refuse(format!("pagination.next_header : en-tête refusé {header}"));
+            }
+        }
+        if needs_next
+            != (pagination.next.as_deref().is_some_and(pointer) || pagination.next_header.is_some())
+        {
             refuse(format!(
                 "pagination.next : pointeur exigé par {style} seulement"
             ));
@@ -1279,9 +1333,13 @@ fn operation_check(
         {
             refuse("pagination.total : pointeur de offset_limit et page_number seulement".into());
         }
-        // Total d'une liste par numéro de page : la taille d'une page doit être connue à chaque
-        // appel (nombre, ou entrée obligatoire ou à valeur par défaut)
-        if style == "page_number" && pagination.total.is_some() {
+        if pagination.step_by_size && (style != "offset_limit" || pagination.total.is_none()) {
+            refuse("pagination.step_by_size : offset_limit avec total seulement".into());
+        }
+        // Total d'une liste par numéro de page, ou décalage qui avance de la taille demandée : la
+        // taille d'une page doit être connue à chaque appel (nombre, ou entrée obligatoire ou à
+        // valeur par défaut)
+        if (style == "page_number" && pagination.total.is_some()) || pagination.step_by_size {
             let known = pagination.size.as_ref().is_some_and(|size| {
                 size.is_u64()
                     || size
@@ -1419,11 +1477,7 @@ fn output_extras_check(output: &format::Output, refuse: &mut impl FnMut(String))
                 ));
             }
             // Un en-tête du transport, d'un témoin ou d'une authentification n'est pas un résultat
-            if field == "headers"
-                && (RESERVED_HEADERS.contains(&value.as_str())
-                    || value == "set-cookie"
-                    || value.contains("token"))
-            {
+            if field == "headers" && secret_header(value) {
                 refuse(format!("output.headers.{key} : en-tête refusé {value}"));
             }
         }
@@ -1440,6 +1494,57 @@ fn output_extras_check(output: &format::Output, refuse: &mut impl FnMut(String))
             .is_some_and(|format| format != "any")
     {
         refuse("output.keep et output.headers : réponse JSON seulement".into());
+    }
+}
+
+/// Entrées déclarées que ni la requête ni la pagination n'emploient : l'appelant les donnerait
+/// pour rien (paramètre oublié dans le chemin, ou à retirer). Une opération à fonction propre lit
+/// ses entrées elle-même : non contrôlée.
+fn unused_inputs(op: &Operation, declared: &Value) -> Vec<String> {
+    fn bound<'a>(value: &'a Value, names: &mut BTreeSet<&'a str>) {
+        match value {
+            Value::String(text) => {
+                if let Some(path) = text.strip_prefix("input.") {
+                    names.insert(path.split('.').next().unwrap_or(path));
+                }
+            }
+            Value::Array(items) => items.iter().for_each(|item| bound(item, names)),
+            // Un littéral échappé n'est jamais une liaison
+            Value::Object(_) if literal(value).is_some() => {}
+            Value::Object(object) => object.values().for_each(|item| bound(item, names)),
+            _ => {}
+        }
+    }
+    if op.functions.request || op.functions.response {
+        return Vec::new();
+    }
+    let mut names = BTreeSet::new();
+    for part in ["http", "pagination"] {
+        if let Some(value) = declared.get(part) {
+            bound(value, &mut names);
+        }
+    }
+    op.input
+        .as_ref()
+        .and_then(|input| input.get("fields")?.as_object())
+        .into_iter()
+        .flat_map(|fields| fields.keys())
+        .filter(|name| !names.contains(name.as_str()))
+        .cloned()
+        .collect()
+}
+
+/// Accolade dans un texte du chemin : étiquette de la description prise pour un texte
+/// (`{contentType}-ids`), qui serait envoyée telle quelle au service.
+fn braced(segment: &Value) -> bool {
+    match segment {
+        Value::String(text) => text.contains(['{', '}']),
+        Value::Object(object) => match object.get("join").or_else(|| object.get("$value")) {
+            Some(Value::Array(parts)) => parts.iter().any(braced),
+            Some(text) => braced(text),
+            None => false,
+        },
+        _ => false,
     }
 }
 
@@ -1460,6 +1565,9 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
         refuse("http.path : trop de segments".into());
     }
     for segment in &http.path {
+        if braced(segment) {
+            refuse("http.path : accolade dans un texte (liaison input.<champ> ou segment { \"join\": [parties] } attendu)".into());
+        }
         let ok = match segment {
             Value::String(text) => !text.is_empty() && text != "." && text != "..",
             Value::Object(object) => match object.get("join") {

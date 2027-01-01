@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "sources": [
+      "Indeed",
+      "LinkedIn"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/sources",
+    "query": {},
+    "body_json": {
+      "sources": [
+        "Indeed",
+        "LinkedIn"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sources": [
+        {
+          "id": 89,
+          "name": "Indeed",
+          "status": null,
+          "context": "sources",
+          "taggings_count": 0,
+          "searchable_name": "indeed"
+        },
+        {
+          "id": 90,
+          "name": "LinkedIn",
+          "status": "created",
+          "context": "sources",
+          "taggings_count": 0,
+          "searchable_name": "linkedin"
+        }
+      ]
+    }
+  },
+  "output": {
+    "sources": [
+      {
+        "id": 89,
+        "name": "Indeed",
+        "status": null,
+        "context": "sources",
+        "taggings_count": 0,
+        "searchable_name": "indeed"
+      },
+      {
+        "id": 90,
+        "name": "LinkedIn",
+        "status": "created",
+        "context": "sources",
+        "taggings_count": 0,
+        "searchable_name": "linkedin"
+      }
+    ]
+  }
+}

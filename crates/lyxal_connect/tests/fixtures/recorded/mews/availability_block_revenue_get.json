@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "availability_block_ids": [
+      "5ee074b1-6c86-48e8-915f-c7aa4702086f"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/availabilityBlocks/getRevenue",
+    "query": {},
+    "body_json": {
+      "AvailabilityBlockIds": [
+        "5ee074b1-6c86-48e8-915f-c7aa4702086f"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AvailabilityBlockRevenues": [
+        {
+          "AvailabilityBlockId": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "ForecastedRevenue": {
+            "WithoutProducts": {
+              "Currency": "USD",
+              "Value": 1200.0
+            },
+            "ProductsOnly": {
+              "Currency": "USD",
+              "Value": 150.0
+            },
+            "Total": {
+              "Currency": "USD",
+              "Value": 1350.0
+            }
+          },
+          "ActualisedRevenue": {
+            "WithoutProducts": {
+              "Currency": "USD",
+              "Value": 800.0
+            },
+            "ProductsOnly": {
+              "Currency": "USD",
+              "Value": 100.0
+            },
+            "Total": {
+              "Currency": "USD",
+              "Value": 900.0
+            }
+          },
+          "ReleasedRevenue": {
+            "WithoutProducts": {
+              "Currency": "USD",
+              "Value": 400.0
+            },
+            "ProductsOnly": {
+              "Currency": "USD",
+              "Value": 50.0
+            },
+            "Total": {
+              "Currency": "USD",
+              "Value": 450.0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "availability_block_revenues": [
+      {
+        "AvailabilityBlockId": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "ForecastedRevenue": {
+          "WithoutProducts": {
+            "Currency": "USD",
+            "Value": 1200.0
+          },
+          "ProductsOnly": {
+            "Currency": "USD",
+            "Value": 150.0
+          },
+          "Total": {
+            "Currency": "USD",
+            "Value": 1350.0
+          }
+        },
+        "ActualisedRevenue": {
+          "WithoutProducts": {
+            "Currency": "USD",
+            "Value": 800.0
+          },
+          "ProductsOnly": {
+            "Currency": "USD",
+            "Value": 100.0
+          },
+          "Total": {
+            "Currency": "USD",
+            "Value": 900.0
+          }
+        },
+        "ReleasedRevenue": {
+          "WithoutProducts": {
+            "Currency": "USD",
+            "Value": 400.0
+          },
+          "ProductsOnly": {
+            "Currency": "USD",
+            "Value": 50.0
+          },
+          "Total": {
+            "Currency": "USD",
+            "Value": 450.0
+          }
+        }
+      }
+    ]
+  }
+}

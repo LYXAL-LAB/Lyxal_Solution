@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "custom_title_group_ids": [
+      "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+      "7a2e6d3c-3f8b-4b2a-8b6a-1e5c9d3a7f42"
+    ],
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/customTitleGroups/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "CustomTitleGroupIds": [
+        "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+        "7a2e6d3c-3f8b-4b2a-8b6a-1e5c9d3a7f42"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CustomTitleGroups": [
+        {
+          "Id": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Military ranks",
+          "IsEditable": true,
+          "IsActive": true
+        }
+      ],
+      "Cursor": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c"
+    }
+  },
+  "output": {
+    "CustomTitleGroups": [
+      {
+        "Id": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Military ranks",
+        "IsEditable": true,
+        "IsActive": true
+      }
+    ],
+    "Cursor": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c"
+  }
+}

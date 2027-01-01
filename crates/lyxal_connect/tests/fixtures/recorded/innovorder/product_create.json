@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "name": "Cheeseburger",
+    "price": 1200,
+    "description": "Beef patty, cheddar, pickles",
+    "vat": 1000,
+    "vat_sit_in": 1000,
+    "vat_take_away": 550,
+    "vat_delivery": 1000,
+    "vat_group_id": 12,
+    "consumption_flags": 7,
+    "web_availability": true,
+    "kiosk_availability": true,
+    "is_sit_in_enabled": true,
+    "is_take_away_enabled": true,
+    "is_delivery_enabled": true,
+    "measurement_unit": "unit",
+    "image_id": 1001,
+    "tags": [
+      101,
+      102
+    ],
+    "categories": [
+      30085
+    ],
+    "sku": {
+      "value": "BURGER-001"
+    },
+    "product_step": []
+  },
+  "request": {
+    "method": "POST",
+    "path": "/menus/1/products",
+    "query": {},
+    "body_json": {
+      "name": "Cheeseburger",
+      "price": 1200,
+      "description": "Beef patty, cheddar, pickles",
+      "vat": 1000,
+      "vatSitIn": 1000,
+      "vatTakeAway": 550,
+      "vatDelivery": 1000,
+      "vatGroupId": 12,
+      "consumptionFlags": 7,
+      "webAvailability": true,
+      "kioskAvailability": true,
+      "isSitInEnabled": true,
+      "isTakeAwayEnabled": true,
+      "isDeliveryEnabled": true,
+      "measurementUnit": "unit",
+      "imageId": 1001,
+      "tags": [
+        101,
+        102
+      ],
+      "categories": [
+        30085
+      ],
+      "sku": {
+        "value": "BURGER-001"
+      },
+      "productStep": []
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "product_create_succeed",
+      "data": {
+        "productId": 464470,
+        "menuId": 106477,
+        "signature": "9b2f4c1a7e3d",
+        "name": "Cheeseburger",
+        "price": 1200
+      }
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "product_create_succeed",
+    "data": {
+      "productId": 464470,
+      "menuId": 106477,
+      "signature": "9b2f4c1a7e3d",
+      "name": "Cheeseburger",
+      "price": 1200
+    }
+  }
+}

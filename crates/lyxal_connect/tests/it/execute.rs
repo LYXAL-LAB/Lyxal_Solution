@@ -23,24 +23,27 @@ use lyxal_connect::{
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, ACUITY,
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
-    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITBUCKET, BITLY, BOAMP, BODACC, BOX,
-    BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE,
-    CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD,
-    DOLIBARR, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK,
-    FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP,
-    HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
+    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BEDS24, BITBUCKET, BITLY, BOAMP,
+    BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP,
+    CLOSE, CLOUDBEDS, CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR,
+    DATA_LAPOSTE, DENDREO, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EDUSIGN, EVOLIZ, FACTORIAL,
+    FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB,
+    GOCARDLESS, GOOGLE, GRIST, GUESTY, HELLOASSO, HIBOB, HOSTAWAY, HTTP, HUBRISE, HUBSPOT, HUNTER,
+    IADVIZE, INFOMANIAK, INFO_FINANCIERE, INNOVORDER, INPI_RNE, INQOM, INSEE_MELODI,
     INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL,
-    JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
-    LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO,
-    MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT,
-    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG,
-    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SAGE_ACCOUNTING,
+    JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE, LEARNING360, LEGIFRANCE,
+    LEMLIST, LIGHTSPEED_RESTAURANT, LIGHTSPEED_RETAIL, LINEAR, LIVESTORM, LUCCA, MAGENTO,
+    MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO, MEWS, MICROSOFT, MIRO, MOLLIE, MONDAY,
+    MON_ENTREPRISE, MOODLE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD,
+    PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PERSONIO, PIPEDRIVE, POSTHOG, PRESTASHOP,
+    PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RECRUITEE, RINGOVER, RNB, SAGE_ACCOUNTING,
     SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
     SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ,
-    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
-    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES,
-    WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, YUMAN, ZENDESK,
-    ZOHO_CRM, ZOOM,
+    TALLY, TEAMTAILOR, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
+    TEST_REGION, TEST_SHOP, TEST_STONE, THEFORK, TODOIST, TRELLO, TWILIO, TYPEFORM,
+    URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF, WEEZEVENT,
+    WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE, WORDPRESS, WORKABLE, XERO, YOUSIGN, YUMAN,
+    ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -302,6 +305,35 @@ const HOSTS: &[&str] = &[
     "api.dashdoc.eu",
     "app.mapotempo.com",
     "api.eu.samsara.com",
+    "moodle.example",
+    "manager.hubrise.com",
+    "api.hubrise.com",
+    "api-preprod.innovorder.fr",
+    "api.innovorder.fr",
+    "auth.thefork.io",
+    "api.thefork.io",
+    "auth.lsk-demo.app",
+    "auth.lsk-prod.app",
+    "api.trial.lsk.lightspeed.app",
+    "api.lsk.lightspeed.app",
+    "ma-boutique.retail.lightspeed.app",
+    "api.beds24.com",
+    "api.hostaway.com",
+    "open-api.guesty.com",
+    "api.cloudbeds.com",
+    "api.mews-demo.com",
+    "api.mews.com",
+    "exemple.workable.com",
+    "api.recruitee.com",
+    "api.hibob.com",
+    "api.personio.de",
+    "api.na.teamtailor.com",
+    "api.teamtailor.com",
+    "www.welcomekit.co",
+    "api.dendreo.com",
+    "www.wedof.fr",
+    "ext.edusign.fr",
+    "app.360learning.com",
     "api.smartsheet.com",
     "api.smartsheet.eu",
     "api.smartsheet.au",
@@ -1914,6 +1946,22 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "mapotempo",
         "samsara",
     ],
+    // Lot P7 : formation
+    &["learning360", "edusign", "wedof", "dendreo", "moodle"],
+    // Lot P8 : RH et recrutement
+    &[
+        "welcome_to_the_jungle",
+        "teamtailor",
+        "personio",
+        "hibob",
+        "recruitee",
+        "workable",
+    ],
+    // Lot P9 : hôtellerie et location saisonnière
+    &["mews", "cloudbeds", "guesty", "hostaway", "beds24"],
+    // Lot P10 : caisse et restauration (deux groupes : durée des essais)
+    &["lightspeed_retail", "thefork"],
+    &["lightspeed_restaurant", "innovorder", "hubrise"],
     &[
         "http",
         "test_shop",
@@ -2071,6 +2119,27 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "dashdoc" => DASHDOC,
         "mapotempo" => MAPOTEMPO,
         "samsara" => SAMSARA,
+        "learning360" => LEARNING360,
+        "edusign" => EDUSIGN,
+        "wedof" => WEDOF,
+        "dendreo" => DENDREO,
+        "moodle" => MOODLE,
+        "welcome_to_the_jungle" => WELCOME_TO_THE_JUNGLE,
+        "teamtailor" => TEAMTAILOR,
+        "personio" => PERSONIO,
+        "hibob" => HIBOB,
+        "recruitee" => RECRUITEE,
+        "workable" => WORKABLE,
+        "mews" => MEWS,
+        "cloudbeds" => CLOUDBEDS,
+        "guesty" => GUESTY,
+        "hostaway" => HOSTAWAY,
+        "beds24" => BEDS24,
+        "lightspeed_retail" => LIGHTSPEED_RETAIL,
+        "lightspeed_restaurant" => LIGHTSPEED_RESTAURANT,
+        "thefork" => THEFORK,
+        "innovorder" => INNOVORDER,
+        "hubrise" => HUBRISE,
         "smartsheet" => SMARTSHEET,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
@@ -2329,8 +2398,33 @@ async fn recorded_cases_lot_p6() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p7() {
     replay_group(43).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p8() {
+    replay_group(44).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p9() {
+    replay_group(45).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p10_retail() {
+    replay_group(46).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p10_restaurant() {
+    replay_group(47).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(48).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -2341,7 +2435,7 @@ async fn replay_group(index: usize) {
     let user = marie(&world).await;
     run(
         &world.bench.client,
-        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'gitlab.example', 'portail.example', 'site.example'], suffixes: [] } };",
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'gitlab.example', 'moodle.example', 'portail.example', 'site.example'], suffixes: [] } };",
     )
     .await;
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");
@@ -2554,7 +2648,7 @@ async fn replay_group(index: usize) {
                                 password: secret("mot-de-passe-essai"),
                             },
                             // Parties saisies du cas (`credentials.parts`)
-                            Some("session" | "composite_key") => case_parts(&case),
+                            Some("session" | "composite_key" | "body_key") => case_parts(&case),
                             _ => StaticCredentials::Bearer(secret("jeton-essai")),
                         };
                         world

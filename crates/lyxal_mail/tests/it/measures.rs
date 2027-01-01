@@ -274,6 +274,7 @@ async fn deliver(
             reception: reception(),
             terms: None,
             learn: None,
+            notice: false,
         })
         .await
 }
@@ -359,6 +360,7 @@ async fn measures_steps_and_file_keys() {
                 account: account.clone(),
                 size: raw.len() as i64,
                 delivery_key: key.clone(),
+                notice: false,
             })
             .await
             .expect("ouverture");
@@ -433,6 +435,7 @@ async fn measures_steps_and_file_keys() {
             .delivery_commit(DeliveryCommitParams {
                 account: account.clone(),
                 items: vec![item],
+                notice: false,
             })
             .await
             .expect("inscription");

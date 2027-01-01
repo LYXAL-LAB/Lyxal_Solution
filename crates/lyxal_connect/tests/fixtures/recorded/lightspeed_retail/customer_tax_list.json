@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "customers:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/customer_taxes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "customer_id": "30a4eb97-ccc9-4c59-84a1-39a553a23ddf",
+          "deleted_at": null,
+          "tax_id": "00000000-0002-0002-0002-000000000003",
+          "tax_note": "",
+          "version": 4500989
+        }
+      ],
+      "version": {
+        "max": 4500989,
+        "min": 4500989
+      }
+    }
+  },
+  "output": {
+    "customer_taxes": [
+      {
+        "customer_id": "30a4eb97-ccc9-4c59-84a1-39a553a23ddf",
+        "deleted_at": null,
+        "tax_id": "00000000-0002-0002-0002-000000000003",
+        "tax_note": "",
+        "version": 4500989
+      }
+    ]
+  },
+  "next": {
+    "after": "4500989"
+  }
+}

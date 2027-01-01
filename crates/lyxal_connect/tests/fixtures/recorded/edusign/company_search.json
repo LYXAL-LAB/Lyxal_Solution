@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "external_reference_ids": [
+      "CRM-ACC-0042",
+      "CRM-ACC-0043"
+    ],
+    "include_students": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/companies:search",
+    "query": {},
+    "body_json": {
+      "externalReferenceIds": [
+        "CRM-ACC-0042",
+        "CRM-ACC-0043"
+      ],
+      "includeStudents": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "01J9Z6Q2M4V8X3K7N5R2T0WBHC",
+          "name": "Garage Martin SAS",
+          "displayName": "Garage Martin",
+          "businessIdentifier": "83204567800021",
+          "businessIdentifierType": "SIRET",
+          "businessIdentifierCountry": "FR",
+          "address": {
+            "line1": "12 rue des Lilas",
+            "postalCode": "69003",
+            "city": "Lyon",
+            "country": "FR"
+          },
+          "externalReferenceId": "CRM-ACC-0042",
+          "externalReferenceType": "CRM",
+          "createdAt": "2026-10-02T09:41:07.000Z",
+          "updatedAt": "2026-10-02T09:41:07.000Z",
+          "students": [
+            {
+              "id": "k3j9x2m8q1w7",
+              "firstName": "Hugo",
+              "lastName": "Bernard"
+            },
+            {
+              "id": "p8d2v6n4c0z5",
+              "firstName": "Léa",
+              "lastName": "Dupont",
+              "externalReferenceId": "SIS-2026-0042"
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "total": 1,
+        "limit": 50,
+        "page": 1,
+        "offset": 0,
+        "pageCount": 1,
+        "hasPrevPage": false,
+        "hasNextPage": false
+      }
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "id": "01J9Z6Q2M4V8X3K7N5R2T0WBHC",
+        "name": "Garage Martin SAS",
+        "displayName": "Garage Martin",
+        "businessIdentifier": "83204567800021",
+        "businessIdentifierType": "SIRET",
+        "businessIdentifierCountry": "FR",
+        "address": {
+          "line1": "12 rue des Lilas",
+          "postalCode": "69003",
+          "city": "Lyon",
+          "country": "FR"
+        },
+        "externalReferenceId": "CRM-ACC-0042",
+        "externalReferenceType": "CRM",
+        "createdAt": "2026-10-02T09:41:07.000Z",
+        "updatedAt": "2026-10-02T09:41:07.000Z",
+        "students": [
+          {
+            "id": "k3j9x2m8q1w7",
+            "firstName": "Hugo",
+            "lastName": "Bernard"
+          },
+          {
+            "id": "p8d2v6n4c0z5",
+            "firstName": "Léa",
+            "lastName": "Dupont",
+            "externalReferenceId": "SIS-2026-0042"
+          }
+        ]
+      }
+    ],
+    "pagination": {
+      "total": 1,
+      "limit": 50,
+      "page": 1,
+      "offset": 0,
+      "pageCount": 1,
+      "hasPrevPage": false,
+      "hasNextPage": false
+    }
+  }
+}

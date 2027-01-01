@@ -1,0 +1,437 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur learning360 (lot P7 ; plan §17.51).
+# API v2 de 360Learning : utilisateurs, groupes, cours, parcours et sessions, classes, présences,
+# compétences, champs personnalisés, traitements en lot.
+#
+# 360Learning ne publie pas de description complète : chaque page de la référence
+# (https://360learning.readme.io/llms.txt, pages .md) porte le bloc OpenAPI 3.0 de son opération.
+# Blocs « Core API » et « Bulk API » réunis en un fichier, sans licence : non recopiés dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/learning360 --spec <fichier>
+#
+# Jeton d'une heure demandé en JSON (page « Authentication ») : moyen session, l'appel de connexion
+# déclaré écrit ce corps. Région du compte (choix fermé d'hôtes region) : eu ou us, jamais devinée.
+
+# Corps multipart/form-data que le générateur n'écrit pas : parcours (textes seuls) et certificat (fichier)
+keep = ["path_create", "path_update", "user_certificate_create"]
+
+[connector]
+id = "learning360"
+version = "0.1.0"
+stability = "beta"
+categories = ["training"]
+documentation = "https://360learning.readme.io/docs/introduction"
+base_url = "https://{region.app}/api/v2"
+max_pages = 100
+
+[source]
+url = "https://360learning.readme.io/llms.txt"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, pages lues le 2026-12-30), lue pour les noms, chemins et schémas"
+
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", parts = ["client_id", "client_secret"], login = { url = "https://{region.app}/api/v2/oauth2/token", body = { json = { grant_type = "client_credentials", client_id = "secret.client_id", client_secret = "secret.client_secret" } }, token = "/access_token", expires_in = "/expires_in", ttl_seconds = 3600 } },
+]
+
+[headers]
+"360-api-version" = "v2.0"
+
+# Essai : exige la permission groups:read des identifiants
+[test]
+operation = "group_list"
+
+# 10 écritures par seconde et 50 lectures par seconde et par adresse, partagées par toute l'entreprise
+[rate_limit]
+level = "connection"
+per_second = 10
+
+# { error: { code, message } } ; { error: "invalid_token" } pour une clé refusée (statut seul lu)
+[errors]
+style = "json_pointer"
+code = "/error/code"
+
+# Page suivante : en-tête Link, absent à la dernière page
+[pagination]
+default = { style = "link_header" }
+
+[inputs]
+headers_omitted = ["360-api-version"]
+deep_object = true
+# Numéro écrit librement
+plain = ["phone"]
+
+# Description contradictoire (texte ou listes) : la documentation du champ dit une liste de textes ou de dates
+[inputs.body_omitted]
+"PUT /custom-fields/{customFieldId}/authorized-values" = ["authorizedValues"]
+
+[inputs.added."PUT /custom-fields/{customFieldId}/authorized-values"]
+authorizedValues = { type = "array", required = true, maxItems = 300, items = { type = "string", example = "Marketing" } }
+
+[services.map]
+"Groups" = "groups"
+"Integrations" = "integrations"
+"External IDs" = "integrations"
+"Operations" = "operations"
+"Subscriptions" = "operations"
+"Skills" = "skills"
+"Learning Needs" = "skills"
+"Certificate Outlines" = "users"
+"Users" = "users"
+"Classrooms" = "classrooms"
+"Courses" = "courses"
+"Projects" = "courses"
+"Tags" = "courses"
+"Paths" = "paths"
+"Custom Fields" = "customization"
+"Custom Links" = "customization"
+
+[services.labels.groups]
+fr = "Groupes"
+en = "Groups"
+
+[services.labels.integrations]
+fr = "Intégrations et identifiants externes"
+en = "Integrations and external IDs"
+
+[services.labels.operations]
+fr = "Traitements en lot"
+en = "Bulk operations"
+
+[services.labels.skills]
+fr = "Compétences et besoins de formation"
+en = "Skills and learning needs"
+
+[services.labels.users]
+fr = "Utilisateurs et certificats"
+en = "Users and certificates"
+
+[services.labels.classrooms]
+fr = "Classes, créneaux et présences"
+en = "Classrooms, slots and attendance"
+
+[services.labels.courses]
+fr = "Cours, projets et étiquettes"
+en = "Courses, projects and tags"
+
+[services.labels.paths]
+fr = "Parcours et sessions"
+en = "Paths and sessions"
+
+[services.labels.customization]
+fr = "Champs et liens personnalisés"
+en = "Custom fields and links"
+
+# Pseudonymisation définitive, jetons d'inscription achetés, contenu produit par une IA
+[writes]
+sensitive = ["user_pseudonymize", "path_token_add", "course_generate_from_prompt"]
+
+[cases]
+auth = "session"
+config = { region = "eu" }
+
+[exclude]
+"POST /courses/elearning-standard" = "paquet de cours (SCORM…) en multipart/form-data, au-delà des 4 Mio d'une requête"
+"PATCH /courses/elearning-standard/{courseId}" = "paquet de cours (SCORM…) en multipart/form-data, au-delà des 4 Mio d'une requête"
+"PATCH /courses/native/{courseId}" = "corps multipart/form-data avec image de couverture : modification dans 360Learning"
+"POST /groups/{groupId}/media" = "images d'un groupe en multipart/form-data : réglage dans 360Learning"
+"POST /users/{userId}/media" = "photo d'une personne en multipart/form-data : réglage dans 360Learning"
+"POST /paths" = "corps multipart/form-data : écrite à la main (path_create)"
+"PATCH /paths/{pathId}" = "corps multipart/form-data : écrite à la main (path_update)"
+"POST /users/{userId}/certificates" = "corps multipart/form-data : écrite à la main (user_certificate_create)"
+"POST /oauth2/token" = "appel de connexion du moyen session : une opération ne rend jamais de jeton"
+"GET /uaa/users/me" = "jeton d'un utilisateur précis (user_id de la demande de jeton), jamais celui de l'entreprise"
+"PATCH /uaa/users/{userId}" = "jeton d'un utilisateur précis (user_id de la demande de jeton), jamais celui de l'entreprise"
+"PUT /users/{userId}/password" = "change le mot de passe d'une personne : un secret ne passe jamais par une opération"
+
+[labels_fr]
+bulk_group_catalog_create = "Ajouter en lot des contenus aux catalogues des groupes"
+bulk_group_catalog_delete = "Retirer en lot des contenus des catalogues des groupes"
+bulk_group_delete = "Supprimer des groupes en lot"
+bulk_group_library_create = "Ajouter en lot des contenus aux bibliothèques des groupes"
+bulk_group_library_delete = "Retirer en lot des contenus des bibliothèques des groupes"
+bulk_group_membership_create = "Ajouter en lot des personnes aux groupes"
+bulk_group_membership_delete = "Retirer en lot des personnes des groupes"
+bulk_integration_course_delete = "Supprimer en lot les cours d'une intégration"
+bulk_integration_course_update = "Créer ou modifier en lot les cours d'une intégration"
+bulk_integration_stat_create = "Envoyer en lot les résultats des cours d'une intégration"
+bulk_job_skill_update = "Modifier en lot les compétences des métiers"
+bulk_notification_subscription_create = "Régler en lot les abonnements aux notifications"
+bulk_operation_get = "Lire un traitement en lot"
+bulk_operation_list = "Lister les traitements en lot"
+bulk_operation_result_list = "Lister les résultats d'un traitement en lot"
+bulk_skill_delete = "Supprimer en lot des compétences"
+bulk_skill_job_delete = "Supprimer en lot des métiers"
+bulk_skill_job_update = "Créer ou modifier en lot des métiers"
+bulk_skill_library_delete = "Supprimer en lot des référentiels de compétences"
+bulk_skill_library_update = "Créer ou modifier en lot des référentiels de compétences"
+bulk_skill_review_create = "Ajouter en lot des évaluations de compétences"
+bulk_skill_update = "Créer ou modifier en lot des compétences"
+bulk_skill_user_job_update = "Modifier en lot les métiers des utilisateurs"
+certificate_outline_create = "Créer un modèle de certificat"
+certificate_outline_delete = "Supprimer un modèle de certificat"
+certificate_outline_list = "Lister les modèles de certificat"
+certificate_outline_update = "Modifier un modèle de certificat"
+classroom_create = "Créer une classe"
+classroom_get = "Lire une classe"
+classroom_list = "Lister les classes"
+classroom_registration_by_classroom_list = "Lister les inscriptions d'une classe"
+classroom_registration_list = "Lister les inscriptions à toutes les classes"
+classroom_slot_attendance_sheet_attendance_list = "Lister les présences d'une feuille d'émargement"
+classroom_slot_attendance_sheet_create = "Créer une feuille d'émargement d'un créneau"
+classroom_slot_attendance_sheet_delete = "Supprimer une feuille d'émargement d'un créneau"
+classroom_slot_attendance_sheet_list = "Lister les feuilles d'émargement d'un créneau"
+classroom_slot_attendance_sheet_update = "Modifier une feuille d'émargement d'un créneau"
+classroom_slot_create = "Créer un créneau de classe"
+classroom_slot_delete = "Supprimer un créneau de classe"
+classroom_slot_list = "Lister les créneaux d'une classe"
+classroom_slot_register = "Inscrire une personne à un créneau de classe"
+classroom_slot_registration_delete = "Supprimer l'inscription d'une personne à un créneau de classe"
+classroom_slot_registration_list = "Lister les inscriptions à un créneau de classe"
+classroom_slot_registration_update = "Modifier l'inscription d'une personne à un créneau de classe"
+classroom_slot_update = "Modifier un créneau de classe"
+classroom_slot_waitlist_add = "Ajouter une personne à la liste d'attente d'un créneau"
+classroom_slot_waitlist_get = "Lire la liste d'attente d'un créneau de classe"
+classroom_slot_waitlist_remove = "Retirer une personne de la liste d'attente d'un créneau"
+classroom_update = "Modifier une classe"
+course_archive = "Archiver un cours"
+course_custom_field_value_list = "Lister les champs personnalisés d'un cours"
+course_custom_field_value_update = "Remplacer les champs personnalisés d'un cours"
+course_generate_from_prompt = "Produire un cours depuis une consigne écrite"
+course_get = "Lire un cours"
+course_list = "Lister les cours"
+course_stat_list = "Lister les statistiques des cours"
+course_tag_list = "Lister les étiquettes d'un cours"
+course_tag_replace = "Remplacer les étiquettes d'un cours"
+custom_field_authorized_value_list = "Lister les valeurs permises d'un champ personnalisé"
+custom_field_authorized_value_update = "Remplacer les valeurs permises d'un champ personnalisé"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_delete = "Supprimer un champ personnalisé"
+custom_field_list = "Lister les champs personnalisés"
+custom_field_update = "Modifier un champ personnalisé"
+custom_link_create = "Créer un lien personnalisé"
+custom_link_delete = "Supprimer un lien personnalisé"
+custom_link_list = "Lister les liens personnalisés"
+custom_link_update = "Modifier un lien personnalisé"
+external_id_create = "Créer une correspondance d'identifiant externe"
+external_id_delete = "Supprimer une correspondance d'identifiant externe"
+external_id_list = "Lister les correspondances d'identifiants externes"
+external_id_update = "Modifier une correspondance d'identifiant externe"
+group_branding_update = "Modifier l'apparence d'un groupe"
+group_catalog_id_list = "Lister les contenus du catalogue d'un groupe"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_library_id_list = "Lister les contenus de la bibliothèque d'un groupe"
+group_list = "Lister les groupes"
+group_role_assign = "Donner un rôle à une personne dans un groupe"
+group_role_list = "Lister les rôles d'un groupe"
+group_role_remove = "Retirer un rôle à une personne dans un groupe"
+group_update = "Modifier un groupe"
+integration_course_get = "Lire un cours d'une intégration"
+integration_create = "Créer une intégration"
+integration_delete = "Supprimer une intégration"
+integration_list = "Lister les intégrations"
+integration_update = "Modifier une intégration"
+learning_need_list = "Lister les besoins de formation"
+path_archive = "Archiver un parcours"
+path_child_session_update = "Modifier une session enfant d'un parcours"
+path_delete = "Supprimer un parcours"
+path_enrollment_list = "Lister les inscriptions à un parcours"
+path_enrollment_unlock_stats = "Déverrouiller les résultats d'inscrits à un parcours"
+path_get = "Lire un parcours"
+path_list = "Lister les parcours"
+path_session_audience_list = "Lister le public d'une session de parcours"
+path_session_audience_replace = "Remplacer le public d'une session de parcours"
+path_session_by_path_list = "Lister les sessions d'un parcours"
+path_session_create = "Créer une session de parcours"
+path_session_custom_field_value_list = "Lister les champs personnalisés d'une session"
+path_session_custom_field_value_update = "Remplacer les champs personnalisés d'une session"
+path_session_delete = "Supprimer une session de parcours"
+path_session_get = "Lire une session de parcours"
+path_session_list = "Lister les sessions de tous les parcours"
+path_session_self_enrollment_delete = "Annuler l'auto-inscription d'une personne à une session"
+path_session_update = "Modifier une session de parcours"
+path_session_user_stat_list = "Lister les résultats des participants d'une session"
+path_session_user_status_list = "Lister l'état des participants d'une session"
+path_stat_list = "Lister les statistiques des parcours"
+path_step_replace = "Remplacer les étapes d'un parcours"
+path_tag_list = "Lister les étiquettes d'un parcours"
+path_tag_replace = "Remplacer les étiquettes d'un parcours"
+path_token_add = "Ajouter des jetons d'inscription à un parcours"
+path_translation_replace = "Remplacer les traductions d'un parcours"
+project_list = "Lister les projets"
+skill_list = "Lister les compétences"
+skill_power_list = "Lister les droits sur les compétences"
+skill_user_job_update = "Modifier les métiers d'un utilisateur"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_update = "Modifier une étiquette"
+user_activate = "Activer un utilisateur"
+user_certificate_list = "Lister les certificats d'un utilisateur"
+user_certificate_pdf_get = "Télécharger le certificat d'un utilisateur"
+user_certificate_privacy_level_update = "Modifier la visibilité des certificats d'un utilisateur"
+user_create = "Créer un utilisateur"
+user_custom_field_value_list = "Lister les champs personnalisés d'un utilisateur"
+user_custom_field_value_update = "Remplacer les champs personnalisés d'un utilisateur"
+user_custom_link_create = "Créer un lien personnalisé d'un utilisateur"
+user_custom_link_delete = "Supprimer un lien personnalisé d'un utilisateur"
+user_custom_link_list = "Lister les liens personnalisés d'un utilisateur"
+user_custom_link_update = "Modifier un lien personnalisé d'un utilisateur"
+user_delete = "Supprimer un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_manager_add = "Ajouter un responsable à un utilisateur"
+user_manager_list = "Lister les responsables d'un utilisateur"
+user_manager_remove = "Retirer un responsable à un utilisateur"
+user_pseudonymize = "Pseudonymiser un utilisateur"
+user_role_list = "Lister les rôles d'un utilisateur"
+user_subordinate_list = "Lister les personnes encadrées par un utilisateur"
+user_update = "Modifier un utilisateur"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /bulk/groups" = "bulk_group_delete"
+"DELETE /bulk/groups/catalog" = "bulk_group_catalog_delete"
+"DELETE /bulk/groups/library" = "bulk_group_library_delete"
+"DELETE /bulk/groups/memberships" = "bulk_group_membership_delete"
+"DELETE /bulk/integrations/{integrationId}/courses" = "bulk_integration_course_delete"
+"DELETE /bulk/skills" = "bulk_skill_delete"
+"DELETE /bulk/skills/jobs" = "bulk_skill_job_delete"
+"DELETE /bulk/skills/libraries" = "bulk_skill_library_delete"
+"DELETE /certificate-outlines/{certificateOutlineId}" = "certificate_outline_delete"
+"DELETE /classroom-slots/{classroomSlotId}/attendance-sheets/{attendanceSheetId}" = "classroom_slot_attendance_sheet_delete"
+"DELETE /classroom-slots/{classroomSlotId}/registrations/{slotRegistrationId}" = "classroom_slot_registration_delete"
+"DELETE /classroom-slots/{classroomSlotId}/waitlist/{userId}" = "classroom_slot_waitlist_remove"
+"DELETE /classrooms/{classroomId}/slots/{classroomSlotId}" = "classroom_slot_delete"
+"DELETE /custom-fields/{customFieldId}" = "custom_field_delete"
+"DELETE /custom-links/{customLinkId}" = "custom_link_delete"
+"DELETE /external-ids/{mappingId}" = "external_id_delete"
+"DELETE /groups/{groupId}" = "group_delete"
+"DELETE /groups/{groupId}/{role}/{userId}" = "group_role_remove"
+"DELETE /integrations/{integrationId}" = "integration_delete"
+"DELETE /paths/{pathId}" = "path_delete"
+"DELETE /paths/{pathId}/sessions/{sessionId}" = "path_session_delete"
+"DELETE /paths/{pathId}/sessions/{sessionId}/self-enrollments/{userId}" = "path_session_self_enrollment_delete"
+"DELETE /tags/{tagId}" = "tag_delete"
+"DELETE /users/{userId}" = "user_delete"
+"DELETE /users/{userId}/custom-links/{customUserLinkId}" = "user_custom_link_delete"
+"DELETE /users/{userId}/managers/{managerId}" = "user_manager_remove"
+"GET /bulk/operations" = "bulk_operation_list"
+"GET /bulk/operations/{bulkOperationId}" = "bulk_operation_get"
+"GET /bulk/operations/{bulkOperationId}/results" = "bulk_operation_result_list"
+"GET /certificate-outlines" = "certificate_outline_list"
+"GET /classroom-slots/{classroomSlotId}/attendance-sheets" = "classroom_slot_attendance_sheet_list"
+"GET /classroom-slots/{classroomSlotId}/attendance-sheets/{attendanceSheetId}/attendances" = "classroom_slot_attendance_sheet_attendance_list"
+"GET /classroom-slots/{classroomSlotId}/registrations" = "classroom_slot_registration_list"
+"GET /classroom-slots/{classroomSlotId}/waitlist" = "classroom_slot_waitlist_get"
+"GET /classrooms" = "classroom_list"
+"GET /classrooms/registrations" = "classroom_registration_list"
+"GET /classrooms/{classroomId}" = "classroom_get"
+"GET /classrooms/{classroomId}/registrations" = "classroom_registration_by_classroom_list"
+"GET /classrooms/{classroomId}/slots" = "classroom_slot_list"
+"GET /courses" = "course_list"
+"GET /courses/stats" = "course_stat_list"
+"GET /courses/{courseId}" = "course_get"
+"GET /courses/{courseId}/custom-fields/values" = "course_custom_field_value_list"
+"GET /courses/{courseId}/tags" = "course_tag_list"
+"GET /custom-fields" = "custom_field_list"
+"GET /custom-fields/{customFieldId}/authorized-values" = "custom_field_authorized_value_list"
+"GET /custom-links" = "custom_link_list"
+"GET /external-ids" = "external_id_list"
+"GET /groups" = "group_list"
+"GET /groups/{groupId}" = "group_get"
+"GET /groups/{groupId}/catalog/{contentType}-ids" = "group_catalog_id_list"
+"GET /groups/{groupId}/library/{contentType}-ids" = "group_library_id_list"
+"GET /groups/{groupId}/roles" = "group_role_list"
+"GET /integrations" = "integration_list"
+"GET /integrations/{integrationId}/courses/{externalId}" = "integration_course_get"
+"GET /learning-needs" = "learning_need_list"
+"GET /paths" = "path_list"
+"GET /paths/sessions" = "path_session_list"
+"GET /paths/stats" = "path_stat_list"
+"GET /paths/{pathId}" = "path_get"
+"GET /paths/{pathId}/enrollments" = "path_enrollment_list"
+"GET /paths/{pathId}/sessions" = "path_session_by_path_list"
+"GET /paths/{pathId}/sessions/{sessionId}" = "path_session_get"
+"GET /paths/{pathId}/sessions/{sessionId}/audiences" = "path_session_audience_list"
+"GET /paths/{pathId}/sessions/{sessionId}/custom-fields/values" = "path_session_custom_field_value_list"
+"GET /paths/{pathId}/sessions/{sessionId}/user-stats" = "path_session_user_stat_list"
+"GET /paths/{pathId}/sessions/{sessionId}/user-statuses" = "path_session_user_status_list"
+"GET /paths/{pathId}/tags" = "path_tag_list"
+"GET /projects" = "project_list"
+"GET /skills" = "skill_list"
+"GET /skills/powers" = "skill_power_list"
+"GET /tags" = "tag_list"
+"GET /tags/{tagId}" = "tag_get"
+"GET /users" = "user_list"
+"GET /users/{userId}" = "user_get"
+"GET /users/{userId}/certificates" = "user_certificate_list"
+"GET /users/{userId}/certificates/{certificateId}/pdf" = "user_certificate_pdf_get"
+"GET /users/{userId}/custom-fields/values" = "user_custom_field_value_list"
+"GET /users/{userId}/custom-links" = "user_custom_link_list"
+"GET /users/{userId}/managers" = "user_manager_list"
+"GET /users/{userId}/roles" = "user_role_list"
+"GET /users/{userId}/subordinates" = "user_subordinate_list"
+"PATCH /certificate-outlines/{certificateOutlineId}" = "certificate_outline_update"
+"PATCH /classroom-slots/{classroomSlotId}/registrations/{slotRegistrationId}" = "classroom_slot_registration_update"
+"PATCH /classrooms/{classroomId}" = "classroom_update"
+"PATCH /classrooms/{classroomId}/slots/{classroomSlotId}" = "classroom_slot_update"
+"PATCH /custom-fields/{customFieldId}" = "custom_field_update"
+"PATCH /groups/{groupId}" = "group_update"
+"PATCH /groups/{groupId}/branding" = "group_branding_update"
+"PATCH /integrations/{integrationId}" = "integration_update"
+"PATCH /paths/{pathId}/child-sessions/{childSessionId}" = "path_child_session_update"
+"PATCH /paths/{pathId}/sessions/{sessionId}" = "path_session_update"
+"PATCH /users/{userId}" = "user_update"
+"PATCH /users/{userId}/certificates/privacy-level" = "user_certificate_privacy_level_update"
+"POST /bulk/groups/catalog" = "bulk_group_catalog_create"
+"POST /bulk/groups/library" = "bulk_group_library_create"
+"POST /bulk/groups/memberships" = "bulk_group_membership_create"
+"POST /bulk/integrations/{integrationId}/stats" = "bulk_integration_stat_create"
+"POST /bulk/notifications/subscriptions" = "bulk_notification_subscription_create"
+"POST /bulk/skills/reviews" = "bulk_skill_review_create"
+"POST /certificate-outlines" = "certificate_outline_create"
+"POST /classroom-slots/{classroomSlotId}/attendance-sheets" = "classroom_slot_attendance_sheet_create"
+"POST /classroom-slots/{classroomSlotId}/registrations/{userId}" = "classroom_slot_register"
+"POST /classroom-slots/{classroomSlotId}/waitlist/{userId}" = "classroom_slot_waitlist_add"
+"POST /classrooms" = "classroom_create"
+"POST /classrooms/{classroomId}/slots" = "classroom_slot_create"
+"POST /courses/generate-from-prompt" = "course_generate_from_prompt"
+"POST /custom-fields" = "custom_field_create"
+"POST /custom-links" = "custom_link_create"
+"POST /external-ids" = "external_id_create"
+"POST /groups" = "group_create"
+"POST /groups/{groupId}/{role}/{userId}" = "group_role_assign"
+"POST /integrations" = "integration_create"
+"POST /paths/add-tokens" = "path_token_add"
+"POST /paths/{pathId}/sessions" = "path_session_create"
+"POST /tags" = "tag_create"
+"POST /users" = "user_create"
+"POST /users/{userId}/custom-links" = "user_custom_link_create"
+"POST /users/{userId}/managers/{managerId}" = "user_manager_add"
+"PUT /bulk/integrations/{integrationId}/courses" = "bulk_integration_course_update"
+"PUT /bulk/skills" = "bulk_skill_update"
+"PUT /bulk/skills/jobs" = "bulk_skill_job_update"
+"PUT /bulk/skills/jobs-skills" = "bulk_job_skill_update"
+"PUT /bulk/skills/libraries" = "bulk_skill_library_update"
+"PUT /bulk/skills/users/jobs" = "bulk_skill_user_job_update"
+"PUT /classroom-slots/{classroomSlotId}/attendance-sheets/{attendanceSheetId}" = "classroom_slot_attendance_sheet_update"
+"PUT /courses/{courseId}/archive" = "course_archive"
+"PUT /courses/{courseId}/custom-fields/values" = "course_custom_field_value_update"
+"PUT /courses/{courseId}/tags" = "course_tag_replace"
+"PUT /custom-fields/{customFieldId}/authorized-values" = "custom_field_authorized_value_update"
+"PUT /custom-links/{customLinkId}" = "custom_link_update"
+"PUT /external-ids/{mappingId}" = "external_id_update"
+"PUT /paths/{pathId}/archive" = "path_archive"
+"PUT /paths/{pathId}/enrollments/unlock-stats" = "path_enrollment_unlock_stats"
+"PUT /paths/{pathId}/sessions/{sessionId}/audiences" = "path_session_audience_replace"
+"PUT /paths/{pathId}/sessions/{sessionId}/custom-fields/values" = "path_session_custom_field_value_update"
+"PUT /paths/{pathId}/steps" = "path_step_replace"
+"PUT /paths/{pathId}/tags" = "path_tag_replace"
+"PUT /paths/{pathId}/translations" = "path_translation_replace"
+"PUT /skills/users/{userId}/jobs" = "skill_user_job_update"
+"PUT /tags/{tagId}" = "tag_update"
+"PUT /users/{userId}/activate" = "user_activate"
+"PUT /users/{userId}/custom-fields/values" = "user_custom_field_value_update"
+"PUT /users/{userId}/custom-links/{customUserLinkId}" = "user_custom_link_update"
+"PUT /users/{userId}/pseudonymize" = "user_pseudonymize"

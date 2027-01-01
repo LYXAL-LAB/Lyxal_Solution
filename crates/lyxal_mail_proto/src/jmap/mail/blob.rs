@@ -5,23 +5,32 @@
 //!
 //! * `M<message>` : message entier ;
 //! * `U<téléversement>` : contenu téléversé ;
+//! * `S<version>_<script>` : texte d'un script Sieve. La version en fait un contenu immuable : un
+//!   texte remplacé laisse un ancien `blobId` introuvable ;
 //! * `P<chemin>_<contenant>` : partie décodée d'un message, lui-même `M…` ou `U…`. Le chemin est
 //!   celui des parties d'IMAP (`1`, `2-1`) : la partie 1 du message joint en partie 2 est `2-1`.
 
 use std::fmt;
 
-use crate::jmap::core::types::Id;
+use lyxal_jmap::types::Id;
 
 /// Numéros d'un chemin de partie au plus.
 pub const MAX_PART_PATH: usize = 64;
 
-/// Contenant : message rangé ou contenu téléversé.
+/// Contenant : message rangé, contenu téléversé ou script.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum BlobSource {
     /// Message (`email_id`).
     Email(Id),
     /// Contenu téléversé.
     Upload(Id),
+    /// Script Sieve à une version de son texte ; n'a pas de parties.
+    Sieve {
+        /// Script.
+        script: Id,
+        /// Version du texte.
+        version: u32,
+    },
 }
 
 /// Contenu désigné.
@@ -107,6 +116,13 @@ impl BlobRef {
             }
             None => (PartPath::default(), id.as_str()),
         };
+        if let Some(script) = source.strip_prefix('S') {
+            let (number, script) = script.split_once('_')?;
+            let version: u32 = number.parse().ok()?;
+            let written = version > 0 && version.to_string() == number && part.0.is_empty();
+            let script = Id::new(script).filter(|_| written)?;
+            return Some(Self::whole(BlobSource::Sieve { script, version }));
+        }
         let source = if let Some(email) = source.strip_prefix('M') {
             BlobSource::Email(Id::new(email)?)
         } else {
@@ -117,14 +133,15 @@ impl BlobRef {
 
     /// `blobId` ; `None` s'il dépasse 255 caractères.
     pub fn id(&self) -> Option<Id> {
-        let (kind, id) = match &self.source {
-            BlobSource::Email(id) => ('M', id),
-            BlobSource::Upload(id) => ('U', id),
+        let source = match &self.source {
+            BlobSource::Email(id) => format!("M{id}"),
+            BlobSource::Upload(id) => format!("U{id}"),
+            BlobSource::Sieve { script, version } => format!("S{version}_{script}"),
         };
         Id::new(if self.part.0.is_empty() {
-            format!("{kind}{id}")
+            source
         } else {
-            format!("P{}_{kind}{id}", self.part)
+            format!("P{}_{source}", self.part)
         })
     }
 }
@@ -144,6 +161,13 @@ mod tests {
         for (blob, text) in [
             (BlobRef::whole(BlobSource::Email(id("a_b"))), "Ma_b"),
             (BlobRef::whole(BlobSource::Upload(id("9"))), "U9"),
+            (
+                BlobRef::whole(BlobSource::Sieve {
+                    script: id("a_b"),
+                    version: 12,
+                }),
+                "S12_a_b",
+            ),
             (
                 BlobRef {
                     source: BlobSource::Email(id("1_2-3")),
@@ -182,6 +206,13 @@ mod tests {
             "P65536_Mx",
             "P1_P1_Mx",
             "Gabc",
+            "S7",
+            "S_x",
+            "S0_x",
+            "S07_x",
+            "S7_",
+            "S4294967296_x",
+            "P1_S7_x",
         ] {
             assert_eq!(BlobRef::parse(&id(text)), None, "{text}");
         }

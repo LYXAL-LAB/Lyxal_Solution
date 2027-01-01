@@ -318,7 +318,44 @@ pub fn token_param_name(name: &str) -> bool {
         && !RESERVED_TOKEN_PARAMS.contains(&name)
 }
 
-/// Contrôle des champs supplémentaires d'une demande de jeton, avant tout envoi.
+/// Vrai si `value` est une adresse HTTPS fixe permise comme **valeur** d'un champ supplémentaire
+/// (`audience` : `https://api.exemple.test`) : 256 caractères au plus, hôte DNS en minuscules (ni
+/// adresse IP, ni port, ni identifiant), segments de caractères non réservés, ni paramètre ni
+/// fragment. Ce n'est qu'un texte du formulaire, jamais une destination.
+pub fn token_param_url(value: &str) -> bool {
+    let Some(rest) = value
+        .strip_prefix("https://")
+        .filter(|_| value.len() <= 256)
+    else {
+        return false;
+    };
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let label = |label: &str| {
+        (1..=63).contains(&label.len())
+            && !label.starts_with('-')
+            && !label.ends_with('-')
+            && label
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    };
+    let named = host.contains('.')
+        && host.split('.').all(label)
+        && host
+            .rsplit('.')
+            .next()
+            .is_some_and(|last| last.starts_with(|c: char| c.is_ascii_lowercase()));
+    let path = path.strip_suffix('/').unwrap_or(path);
+    let segment = |segment: &str| {
+        !segment.is_empty()
+            && segment
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~'))
+    };
+    named && (path.is_empty() || path.split('/').all(segment))
+}
+
+/// Contrôle des champs supplémentaires d'une demande de jeton, avant tout envoi : noms, et
+/// valeurs sans caractère de contrôle, une adresse étant fixe et en HTTPS ([`token_param_url`]).
 fn extra_params(extra: &[(&str, &str)]) -> Result<(), TokenError> {
     let distinct = extra
         .iter()
@@ -327,6 +364,10 @@ fn extra_params(extra: &[(&str, &str)]) -> Result<(), TokenError> {
     if extra.len() > TOKEN_PARAMS_MAX
         || !distinct
         || !extra.iter().all(|(name, _)| token_param_name(name))
+        || !extra.iter().all(|(_, value)| {
+            !value.chars().any(char::is_control)
+                && (!value.contains("://") || token_param_url(value))
+        })
     {
         return Err(
             OutboundError::invalid("champ supplémentaire de la demande de jeton refusé").into(),

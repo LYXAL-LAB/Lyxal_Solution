@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "credentials": {
+    "parts": {
+      "token": "jeton-essai"
+    }
+  },
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_id": 12,
+    "user_id": 7
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "gradereport_user_get_grade_items",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courseid": "12",
+      "userid": "7",
+      "wstoken": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "usergrades": [
+        {
+          "courseid": 12,
+          "userid": 7,
+          "gradeitems": [
+            {
+              "id": 71,
+              "itemname": "Évacuation",
+              "graderaw": 8
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "grades": [
+      {
+        "courseid": 12,
+        "userid": 7,
+        "gradeitems": [
+          {
+            "id": 71,
+            "itemname": "Évacuation",
+            "graderaw": 8
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/restaurants/1/shifts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "shifts_found",
+      "message": "Shifts found.",
+      "data": [
+        {
+          "shiftId": 301,
+          "brandId": 15,
+          "restaurantId": 4200,
+          "name": "Lunch Service",
+          "daysOfWeek": "1,2,3,4,5",
+          "start": 690,
+          "end": 900,
+          "endsTomorrow": false,
+          "color": "#4CAF50",
+          "isEnabled": true,
+          "isDefault": true
+        },
+        {
+          "shiftId": 302,
+          "brandId": 15,
+          "restaurantId": 4200,
+          "name": "Dinner Service",
+          "daysOfWeek": "1,2,3,4,5,6",
+          "start": 1140,
+          "end": 1380,
+          "endsTomorrow": false,
+          "color": "#2196F3",
+          "isEnabled": true,
+          "isDefault": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "shifts": [
+      {
+        "shiftId": 301,
+        "brandId": 15,
+        "restaurantId": 4200,
+        "name": "Lunch Service",
+        "daysOfWeek": "1,2,3,4,5",
+        "start": 690,
+        "end": 900,
+        "endsTomorrow": false,
+        "color": "#4CAF50",
+        "isEnabled": true,
+        "isDefault": true
+      },
+      {
+        "shiftId": 302,
+        "brandId": 15,
+        "restaurantId": 4200,
+        "name": "Dinner Service",
+        "daysOfWeek": "1,2,3,4,5,6",
+        "start": 1140,
+        "end": 1380,
+        "endsTomorrow": false,
+        "color": "#2196F3",
+        "isEnabled": true,
+        "isDefault": false
+      }
+    ]
+  }
+}

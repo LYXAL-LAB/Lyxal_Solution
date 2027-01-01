@@ -33,8 +33,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_missing($connector: string, $ma
     IF $package IS NOT NONE {
         RETURN fn::error_result("CONNECT_DEFINITION_INSTALL_REQUIRED", $language, { connector: $connector, major: $package });
     };
+    IF (SELECT VALUE state FROM ONLY type::record("connect_catalog_entry", $connector)) = "pending" {
+        RETURN fn::error_result("CONNECT_CATALOG_REGISTERING", $language, { connector: $connector, major: $major });
+    };
     RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $language, { connector: $connector, major: $major });
-} COMMENT "Interne : refus d'un connecteur sans version en service ($connector, $major : la plus haute si NONE) : CONNECT_DEFINITION_INSTALL_REQUIRED (avec la majeure) si un paquet est enregistré, que l'hôte installe à l'activation (DefinitionInstaller::ensure_installed) ; sinon CONNECT_DEFINITION_NOT_FOUND";
+} COMMENT "Interne : refus d'un connecteur sans version en service ($connector, $major : la plus haute si NONE) : CONNECT_DEFINITION_INSTALL_REQUIRED (avec la majeure) si un paquet est enregistré, que l'hôte installe à l'activation (DefinitionInstaller::ensure_installed) ; CONNECT_CATALOG_REGISTERING si le paquet de la release est encore en cours d'enregistrement ; sinon CONNECT_DEFINITION_NOT_FOUND";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_summary (interne)

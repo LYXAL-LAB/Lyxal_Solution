@@ -6,12 +6,12 @@
 -- Appelées par le worker d'envoi (lyxal_mail:mail.outbound) de chaque nœud de lyxal-groupware,
 -- sous la session système ou un compte de service (mail.worker), plan du lot 6 §5 (décisions E2
 -- à E7). La réservation (fn::mail_queue_claim) lit les baux expirés après un arrêt brutal (index
--- (state, locked_until), repris sans essai compté), puis les secondes de l'échéancier
--- mail_queue_due par une plage bornée, de l'origine à l'instant présent, et pour chacune ses
--- destinataires échus par l'index (state, next_attempt_at), lecture bornée aux deux bouts. Toute écriture d'un résultat
--- exige le jeton de la réservation et un bail non échu (garde, « fencing ») : sinon le
--- destinataire est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien
--- n'est écrit pour lui. Les éléments des lots du worker sont contrôlés par appels directs des
+-- (state, locked_until), repris sans essai compté), puis les destinataires échus par pages de
+-- l'index due_second, dans l'ordre de leur échéance : aucune fiche à part à tenir ni à retirer (un
+-- DELETE coûte de 4 à 30 ms sur disque). Toute écriture d'un résultat exige le jeton de la
+-- réservation (garde, « fencing »), même bail échu tant que personne n'a repris le destinataire :
+-- sinon il est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien n'est
+-- écrit pour lui. Les éléments des lots du worker sont contrôlés par appels directs des
 -- primitives de lyxal_core et fn::validation_checks_report (décision E32 du CTO,
 -- .agents/AGENTS.md §5.7.8) ; les fonctions appelées une fois par passage gardent
 -- fn::validation_fields_execute.
@@ -28,18 +28,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_key($submission: record<mail_
     RETURN type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($submission, $rank));
 } COMMENT "Interne : identifiant du destinataire de rang $rank (0 à 999 ; 1 000 : borne haute exclue d'une plage) de l'envoi $submission (mail_queue_recipient:⟨<clé de l'envoi>_<10^3 + rang>⟩) : les destinataires d'un envoi se lisent par une plage bornée";
 
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_key($at: datetime) -> record<mail_queue_due> {
-    RETURN type::record("mail_queue_due", <string> (10000000000 + time::unix($at)));
-} COMMENT "Interne : identifiant de la seconde de l'échéancier qui contient l'instant $at (mail_queue_due:⟨<10^10 + seconde Unix>⟩, décision E5) : l'ordre des clés est celui des secondes";
-
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_second($at: datetime) -> datetime {
-    RETURN time::floor($at, 1s);
-} COMMENT "Interne : début de la seconde qui contient l'instant $at (champ at d'une fiche de l'échéancier)";
-
-DEFINE FUNCTION OVERWRITE fn::mail_queue_held($recipient: record<mail_queue_recipient>, $claim: string, $now: datetime) -> option<object> {
+DEFINE FUNCTION OVERWRITE fn::mail_queue_held($recipient: record<mail_queue_recipient>, $claim: string) -> option<object> {
     LET $row = (SELECT * FROM ONLY $recipient);
-    RETURN IF $row IS NOT NONE AND $row.state = "running" AND $row.claim = $claim AND $row.locked_until > $now { $row } ELSE { NONE };
-} COMMENT "Interne : destinataire tenu par la réservation $claim à l'instant $now (running, même jeton, bail non échu), sinon NONE : garde de toute écriture d'un résultat (§5.3)";
+    RETURN IF $row IS NOT NONE AND $row.state = "running" AND $row.claim = $claim { $row } ELSE { NONE };
+} COMMENT "Interne : destinataire tenu par la réservation $claim (running, même jeton), sinon NONE : garde de toute écriture d'un résultat (§5.3) ; un bail échu que personne n'a repris est encore tenu : le résultat connu est écrit plutôt que le message renvoyé";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_next_attempt($attempts: int, $settings: object, $now: datetime) -> datetime {
     LET $intervals = $settings.retry_intervals;
@@ -149,44 +141,37 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_due_blocked($rows: array, $excluded: ar
     RETURN array::union($excluded, $suspended);
 } COMMENT "Interne : domaines écartés d'une réservation parmi ceux de $rows : domaines saturés du nœud ($excluded) et destinations suspendues à l'instant $now";
 
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_second_read($second: object, $now: datetime) -> array {
-    -- Égalité sur l'index de la seconde : seuls les destinataires programmés dans cette seconde sont lus
-    LET $key = time::unix($second.at);
-    RETURN (SELECT id, domain, next_attempt_at FROM mail_queue_recipient WHERE due_second = $key AND next_attempt_at <= $now ORDER BY next_attempt_at);
-} COMMENT "Interne : destinataires programmés (scheduled) d'une seconde de l'échéancier ($second : { id, at }) lus par l'index de leur seconde (due_second), échus à l'instant $now, dans l'ordre des échéances : [{ id, domain, next_attempt_at }]";
-
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_read($now: datetime, $limit: int, $excluded: array) -> object {
+DEFINE FUNCTION OVERWRITE fn::mail_queue_due_read($now: datetime, $limit: int, $excluded: array) -> array {
     -- Baux expirés (reprise après un arrêt brutal) : index (state, locked_until), seuls les baux échus sont lus
     LET $expired = (SELECT id, domain, locked_until FROM mail_queue_recipient WHERE state = "running" AND locked_until <= $now ORDER BY locked_until);
     LET $blocked = fn::mail_queue_due_blocked($expired, $excluded, $now);
     LET $start = array::slice(array::filter($expired, |$d| $d.domain NOTINSIDE $blocked), 0, $limit);
-    LET $upper = <string> (10000000000 + time::unix($now) + 1);
-    LET $stale = $now - 1m;
-    -- Secondes de l'échéancier par pages de 100 (10 au plus) : des destinataires d'une destination
-    -- suspendue ou d'un domaine exclu en tête n'affament pas les autres
-    LET $state = array::fold(<array> (0..10), { rows: $start, empty: [], from: "0", done: array::len($start) >= $limit }, |$acc, $step| {
+    LET $last = time::unix($now);
+    -- Destinataires programmés par pages (10 au plus) de l'index due_second : deux bornes, index nommé et
+    -- sans ORDER BY, la lecture s'arrête à LIMIT et rend les secondes dans l'ordre (SurrealDB 3.3.4).
+    -- Un domaine trouvé écarté dans une page n'est plus rendu dans les suivantes : une destination
+    -- suspendue en tête n'affame pas les autres
+    LET $state = array::fold(<array> (0..10), { rows: $start, blocked: $blocked, seen: -1, done: array::len($start) >= $limit }, |$acc, $step| {
         IF $acc.done { RETURN $acc; };
-        LET $page = (SELECT id, at FROM type::record("mail_queue_due", $acc.from..$upper) LIMIT 101);
-        -- Borne basse incluse : la dernière seconde de la page précédente est relue, puis écartée
-        LET $fresh = IF $step = 0 { $page } ELSE { array::slice($page, 1) };
-        LET $read = array::fold($fresh, { rows: $acc.rows, empty: $acc.empty }, |$inner, $second| {
-            IF array::len($inner.rows) >= $limit { RETURN $inner; };
-            LET $found = fn::mail_queue_due_second_read($second, $now);
-            LET $unusable = fn::mail_queue_due_blocked($found, $excluded, $now);
-            RETURN {
-                rows: array::concat($inner.rows, array::filter($found, |$d| $d.domain NOTINSIDE $unusable)),
-                empty: IF array::len($found) = 0 AND $second.at < $stale { array::append($inner.empty, $second.id) } ELSE { $inner.empty }
-            };
-        });
-        RETURN {
-            rows: $read.rows,
-            empty: $read.empty,
-            from: IF array::len($page) = 0 { $acc.from } ELSE { <string> record::id(array::last($page).id) },
-            done: array::len($read.rows) >= $limit OR array::len($fresh) < 100
+        LET $seen = $acc.seen;
+        LET $skipped = $acc.blocked;
+        LET $page = (SELECT id, domain, due_second, next_attempt_at FROM mail_queue_recipient WITH INDEX mail_queue_recipient_due
+            WHERE due_second > $seen AND due_second <= $last AND next_attempt_at <= $now AND domain NOTINSIDE $skipped LIMIT 500);
+        IF array::len($page) = 0 { RETURN object::extend($acc, { done: true }); };
+        -- Page pleine : sa dernière seconde, peut-être coupée, est relue entière
+        LET $cut = array::last($page).due_second;
+        LET $whole = array::len($page) < 500;
+        LET $found = IF $whole { $page } ELSE {
+            array::concat(array::filter($page, |$d| $d.due_second != $cut),
+                (SELECT id, domain, due_second, next_attempt_at FROM mail_queue_recipient WHERE due_second = $cut AND next_attempt_at <= $now AND domain NOTINSIDE $skipped))
         };
+        LET $unusable = fn::mail_queue_due_blocked($found, $skipped, $now);
+        LET $rows = (SELECT id, domain, next_attempt_at FROM array::filter($found, |$d| $d.domain NOTINSIDE $unusable) ORDER BY next_attempt_at);
+        LET $all = array::concat($acc.rows, $rows);
+        RETURN { rows: $all, blocked: $unusable, seen: $cut, done: $whole OR array::len($all) >= $limit };
     });
-    RETURN { rows: array::slice($state.rows, 0, $limit), empty: $state.empty };
-} COMMENT "Interne : jusqu'à $limit destinataires échus à l'instant $now : baux expirés d'abord (index (state, locked_until)), puis destinataires programmés lus seconde par seconde (secondes de l'échéancier par plages bornées de 100, 10 pages au plus ; destinataires de chaque seconde par l'index (state, next_attempt_at)), destinations suspendues et domaines de $excluded écartés ; { rows : [{ id, domain }], empty : secondes passées depuis plus d'une minute sans destinataire programmé }";
+    RETURN array::slice($state.rows, 0, $limit);
+} COMMENT "Interne : jusqu'à $limit destinataires échus à l'instant $now : [{ id, domain }], baux expirés d'abord (index (state, locked_until)), puis destinataires programmés dans l'ordre de leur échéance (index due_second, par pages de 500, 10 au plus, la dernière seconde d'une page lue entière), destinations suspendues et domaines de $excluded écartés";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_claim
@@ -206,10 +191,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
-    LET $due = fn::mail_queue_due_read($now, $p.limit, array::map($p.exclude_domains, |$d| fn::sanitize_lowercase($d)));
-    -- Secondes vides : dix au plus par réservation (un DELETE coûte environ 1 ms, une seconde vide relue coûte une lecture d'index à chaque réservation), le reste par la maintenance
-    IF array::len($due.empty) > 0 { DELETE array::slice($due.empty, 0, 10); };
-    LET $picked = $due.rows;
+    LET $picked = fn::mail_queue_due_read($now, $p.limit, array::map($p.exclude_domains, |$d| fn::sanitize_lowercase($d)));
     IF array::len($picked) = 0 { RETURN fn::result_ok({ claim: NONE, items: [] }); };
     LET $claim = <string> rand::uuid::v7();
     LET $until = $now + duration::from_secs($p.lease_seconds);
@@ -234,7 +216,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
             };
         })
     });
-} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus lus seconde par seconde dans l'ordre de l'échéancier (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, account (compte d'un dépôt authentifié), sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
+} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus dans l'ordre de leur échéance (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, account (compte d'un dépôt authentifié), sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_renew
@@ -254,9 +236,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_renew($params: object) {
     LET $now = time::now();
     LET $claim = <string> $p.claim;
     LET $until = $now + duration::from_secs($p.lease_seconds);
-    LET $renewed = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET locked_until = $until WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE).id;
+    LET $renewed = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET locked_until = $until WHERE state = "running" AND claim = $claim)), |$row| $row IS NOT NONE).id;
     RETURN fn::mail_queue_lost(array::complement($p.recipients, $renewed), $p.language, { renewed: array::len($renewed), locked_until: $until, done: $renewed });
-} COMMENT "Renouvelle le bail de destinataires réservés ({ claim, recipients : 1 à 500, lease_seconds (600 ; 60 à 1 800) }) pendant un envoi long : seuls ceux que tient la réservation (même jeton, bail non échu) ; { renewed, locked_until, lost : destinataires perdus } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 500 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
+} COMMENT "Renouvelle le bail de destinataires réservés ({ claim, recipients : 1 à 500, lease_seconds (600 ; 60 à 1 800) }) pendant un envoi long : seuls ceux que tient la réservation (même jeton ; bail échu compris tant que personne ne les a repris) ; { renewed, locked_until, lost : destinataires perdus } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 500 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_prepare
@@ -276,10 +258,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $row = (SELECT id, origin, sender, notify, forward, state, prepared_at, expires_at FROM ONLY $p.submission);
+    LET $row = (SELECT id, tenant, account, origin, sender, header_from, sender_identity, hold, forward, state, prepared_at, canceled_at, expires_at FROM ONLY $p.submission);
     IF $row == NONE { RETURN fn::error_result("MAIL_SUBMISSION_NOT_FOUND", $p.language, { submission: <string> $p.submission }); };
-    IF $row.origin NOTINSIDE ["submission", "module", "report", "forward", "redirect"] OR $row.state != "queued" OR $row.prepared_at IS NOT NONE {
-        RETURN fn::error_result("MAIL_SUBMISSION_STATE_INVALID", $p.language, { state: $row.state, prepared: $row.prepared_at IS NOT NONE });
+    IF $row.origin NOTINSIDE ["submission", "module", "report", "forward", "redirect"] OR fn::mail_submission_undo($row) != "pending" {
+        RETURN fn::error_result("MAIL_SUBMISSION_STATE_INVALID", $p.language, { state: $row.state, prepared: $row.prepared_at IS NOT NONE, canceled: $row.canceled_at IS NOT NONE });
     };
     -- Transfert, redirection (sous-lot 7d) : sceau ARC seul, adresse de retour posée au dépôt
     LET $sealed = $row.origin IN ["forward", "redirect"];
@@ -296,6 +278,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     IF array::len(SELECT VALUE id FROM type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($row.id, 0)..fn::mail_queue_recipient_key_text($row.id, 1000)) WHERE state = "running" AND claim = $claim AND locked_until > $now LIMIT 1) = 0 {
         RETURN fn::error_result("MAIL_QUEUE_CLAIM_LOST", $p.language, {});
     };
+    -- Départ différé (sous-lot 12f) : droit d'envoyer relu, il a pu être retiré depuis le dépôt
+    LET $departure = IF $row.hold IS NONE OR $p.malformed { {} } ELSE { fn::mail_submission_departure($row) };
+    IF $departure.error IS NOT NONE { RETURN fn::error_result($departure.error, $p.language, {}); };
     LET $updated = IF $sealed {
         (UPDATE ONLY $row.id SET prepared_at = $now, prefix = $p.prefix)
     } ELSE {
@@ -304,16 +289,31 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
             return_expires_at = IF $p.return_token IS NONE { NONE } ELSE { $row.expires_at + 14d })
     };
     IF $updated == NONE OR $updated.prepared_at IS NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_submission" }); };
-    -- Message illisible (§12.3) : ses destinataires en attente ou tenus par cette réservation échouent (5.6.0)
-    LET $failed = IF $p.malformed {
+    -- Message illisible (§12.3, 5.6.0) ou départ refusé (5.7.1) : tous ses destinataires
+    -- échouent, même tenus par une autre réservation, qui n'a rien pu envoyer avant cette préparation
+    LET $stopped = $p.malformed OR ($departure.refused ?? false);
+    LET $failed = IF $stopped {
         (UPDATE type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($row.id, 0)..fn::mail_queue_recipient_key_text($row.id, 1000)) SET state = "failed", final_at = $now, claim = NONE, locked_until = NONE, claimed_by = NONE,
-            last_result = { stage: "content", code: 554, enhanced: "5.6.0", at: $now }
-            WHERE state = "scheduled" OR (state = "running" AND claim = $claim))
+            last_result = IF $p.malformed { { stage: "content", code: 554, enhanced: "5.6.0", at: $now } } ELSE { { stage: "sender", code: 550, enhanced: "5.7.1", at: $now } }
+            WHERE state IN ["scheduled", "running"])
     } ELSE { [] };
     LET $submission = (SELECT id, origin, sender, forward FROM ONLY $row.id);
     LET $due = array::filter(array::map($failed, |$r| IF fn::mail_queue_dsn_wanted($submission, $r, "failed") { { submission: $row.id, action: "failed", recipient: $r.id } } ELSE { NONE }), |$d| $d IS NOT NONE);
-    RETURN fn::result_ok({ prepared: true, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
-} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, pas encore préparé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible : destinataires en attente ou tenus en échec définitif (5.6.0) ; { prepared, envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+    RETURN fn::result_ok({ prepared: true, stopped: $stopped, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
+} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, ni préparé ni annulé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible (5.6.0), ou envoi différé dont la personne a perdu le droit d'envoyer (5.7.1, fn::mail_submission_departure) : tous ses destinataires en échec définitif, même tenus par une autre réservation ; { prepared, stopped (rien à envoyer), envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+
+DEFINE FUNCTION OVERWRITE fn::mail_submission_departure($row: object) -> object {
+    LET $account = (SELECT identity, state FROM ONLY $row.account);
+    IF $account == NONE OR $account.state != "active" OR $account.identity IS NONE { RETURN { refused: true }; };
+    -- Le droit d'abord : une session qui ne peut pas lire l'organisation est une erreur, jamais une organisation absente
+    LET $able = fn::auth_members_permitted({ organization: <string> $row.tenant, permission: "mail.send", identities: [<string> $account.identity] });
+    IF !$able.ok { RETURN { error: $able.error.code }; };
+    LET $organization = fn::auth_organization_get({ organization: <string> $row.tenant });
+    IF !$organization.ok AND $organization.error.code != "AUTH_ORGANIZATION_NOT_FOUND" { RETURN { error: $organization.error.code }; };
+    RETURN { refused: ($organization.data.state ?? NONE) != "active" OR !($able.data CONTAINS $account.identity)
+        OR fn::mail_identity_find($row.account, $row.sender_identity) IS NONE
+        OR !array::all(fn::mail_sender_allowed($row.tenant, $row.account, array::concat([$row.sender ?? ""], $row.header_from)), |$ok| $ok) };
+} COMMENT "Interne : droit d'envoyer relu au départ d'un envoi différé ($row : { tenant, account, sender, header_from, sender_identity }) : compte et organisation actifs, identité d'envoi vivante, adresses toujours permises, membre actif qui a mail.send : { refused }, ou { error } si le droit n'a pas pu être lu (l'envoi est repris plus tard)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_complete
@@ -328,7 +328,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) {
     LET $claim = <string> $p.claim;
     LET $written = array::filter(array::map($p.items, |$item| (UPDATE ONLY $item.recipient SET state = $item.outcome, final_at = $now, claim = NONE, locked_until = NONE, claimed_by = NONE,
         last_result = { stage: IF local { "local" } ELSE { "data" }, code: $item.code, enhanced: $item.enhanced, host: $item.host, tls: $item.tls, at: $item.at ?? $now }
-        WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE);
+        WHERE state = "running" AND claim = $claim)), |$row| $row IS NOT NONE);
     LET $submissions = (SELECT id, origin, sender, forward FROM array::distinct($written.submission));
     LET $due = array::filter(array::map($written, |$r| {
         LET $s = array::find($submissions, |$x| $x.id = $r.submission);
@@ -360,7 +360,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_fail($params: object) {
     -- une réponse de serveur remet le compteur à zéro (décision E7)
     -- Destination écrite seulement si le lot tient encore au moins un destinataire : un nœud dont
     -- la réservation est perdue ne suspend ni ne remet à zéro une destination
-    LET $holds = array::any($p.items, |$i| fn::mail_queue_held($i.recipient, <string> $p.claim, $now) IS NOT NONE);
+    LET $holds = array::any($p.items, |$i| fn::mail_queue_held($i.recipient, <string> $p.claim) IS NOT NONE);
     LET $suspended_until = IF $holds { fn::mail_queue_destination_record($p.destination, $now) } ELSE { NONE };
     LET $results = array::map($p.items, |$item| fn::mail_queue_fail_item($item, <string> $p.claim, $now, $settings, $suspended_until));
     LET $written = array::filter($results, |$r| $r IS NOT NONE);
@@ -393,17 +393,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_expired_status($expired: bool, $enhance
 } COMMENT "Interne : code étendu d'un échec temporaire ($enhanced) écrit par fn::mail_queue_fail_item ; à l'expiration ($expired) : 4.4.7, ou 5.7.10 et 5.7.30 pour un échec de REQUIRETLS (4.7.10, 4.7.30 ; RFC 8689 §4.2.1, sous-lot 7f)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_fail_item($item: object, $claim: string, $now: datetime, $settings: object, $suspended_until: option<datetime>) -> option<object> {
-    LET $row = fn::mail_queue_held($item.recipient, $claim, $now);
+    LET $row = fn::mail_queue_held($item.recipient, $claim);
     IF $row IS NONE { RETURN NONE; };
-    LET $submission = (SELECT id, origin, sender, forward, created_at, queued_at, expires_at FROM ONLY $row.submission);
+    LET $submission = (SELECT id, origin, sender, forward, created_at, queued_at, send_at, expires_at FROM ONLY $row.submission);
     LET $attempts = $row.attempts + 1;
     LET $expired = !$item.permanent AND $now >= $submission.expires_at;
     LET $state = IF $item.permanent { "failed" } ELSE IF $expired { "expired" } ELSE { "scheduled" };
     LET $computed = fn::mail_queue_next_attempt($attempts, $settings, $now);
     LET $later = IF $suspended_until IS NOT NONE AND $suspended_until > $computed { $suspended_until } ELSE { $computed };
     LET $next = IF $later > $submission.expires_at { $submission.expires_at } ELSE { $later };
-    -- Toujours en file après delay_notice_hours depuis sa mise en file : avis de retard, une fois
-    LET $delayed = $state = "scheduled" AND $row.delayed_at IS NONE AND $now >= ($submission.queued_at ?? $submission.created_at) + duration::from_hours($settings.delay_notice_hours);
+    -- Toujours en file après delay_notice_hours depuis son départ demandé, sinon sa mise en file : avis de retard, une fois
+    LET $delayed = $state = "scheduled" AND $row.delayed_at IS NONE AND $now >= ($submission.send_at ?? $submission.queued_at ?? $submission.created_at) + duration::from_hours($settings.delay_notice_hours);
     LET $updated = (UPDATE ONLY $row.id SET state = $state, attempts = $attempts, claim = NONE, locked_until = NONE, claimed_by = NONE,
         next_attempt_at = IF $state = "scheduled" { $next } ELSE { next_attempt_at },
         final_at = IF $state = "scheduled" { NONE } ELSE { $now },
@@ -435,10 +435,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_release($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
     LET $claim = <string> $p.claim;
-    -- Jamais dans le passé : une seconde passée de l'échéancier peut être retirée
+    -- Jamais dans le passé : un destinataire rendu ne passe pas devant les autres
     LET $at = IF $p.not_before IS NONE OR $p.not_before < $now { $now } ELSE { $p.not_before };
     LET $released = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET state = "scheduled", next_attempt_at = $at, claim = NONE, locked_until = NONE, claimed_by = NONE
-        WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE).id;
+        WHERE state = "running" AND claim = $claim)), |$row| $row IS NOT NONE).id;
     RETURN fn::mail_queue_lost(array::complement($p.recipients, $released), $p.language, { released: array::len($released), done: $released });
 } COMMENT "Rend à la file des destinataires réservés et non commencés ({ claim, recipients : 1 à 500, not_before (échéance, maintenant par défaut et au plus tôt : cadence de la destination) }) sans essai compté : arrêt propre, cadence d'une destination, connexion coupée avant leur tour ; { released, lost } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 500 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
 
@@ -508,13 +508,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_stats($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
-    -- Échus et baux expirés : index (state, next_attempt_at) et (state, locked_until), lectures bornées à l'instant présent
-    LET $due = (SELECT id, next_attempt_at FROM mail_queue_recipient WHERE state = "scheduled" AND next_attempt_at <= $now ORDER BY next_attempt_at).next_attempt_at;
-    LET $expired = (SELECT id, locked_until FROM mail_queue_recipient WHERE state = "running" AND locked_until <= $now ORDER BY locked_until).locked_until;
-    LET $oldest = array::min(array::concat(array::slice($due, 0, 1), array::slice($expired, 0, 1)));
+    LET $last = time::unix($now);
+    -- Échus : index due_second borné à l'instant présent ; comptes tirés de l'index d'état (GROUP ALL).
+    -- 50 000 en attente, 500 échus, sur disque : 25 ms au lieu de 450
+    LET $due = (SELECT VALUE next_attempt_at FROM mail_queue_recipient WITH INDEX mail_queue_recipient_due WHERE due_second > -1 AND due_second <= $last AND next_attempt_at <= $now);
+    LET $expired = (SELECT VALUE locked_until FROM mail_queue_recipient WHERE state = "running" AND locked_until <= $now);
+    LET $oldest = array::min(array::concat($due, $expired));
     RETURN fn::result_ok({
-        scheduled: count(SELECT VALUE id FROM mail_queue_recipient WHERE state = "scheduled"),
-        running: count(SELECT VALUE id FROM mail_queue_recipient WHERE state = "running"),
+        scheduled: (SELECT count() FROM mail_queue_recipient WHERE state = "scheduled" GROUP ALL)[0].count ?? 0,
+        running: (SELECT count() FROM mail_queue_recipient WHERE state = "running" GROUP ALL)[0].count ?? 0,
         due: array::len($due) + array::len($expired),
         oldest_due_at: $oldest,
         suspended_destinations: count(SELECT VALUE id FROM mail_queue_destination WHERE suspended_until > $now)
@@ -546,19 +548,25 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_purge($params: object) {
         UPDATE $row.id SET content.removed_at = $now;
     };
     -- Envois finis depuis 14 jours (destinataires emportés), dépôts abandonnés ou jamais clos avec leur fichier
-    LET $old = (SELECT VALUE id FROM mail_submission WHERE state = "done" AND done_at < $now - 14d ORDER BY done_at LIMIT $p.limit);
+    -- Envoi JMAP : retiré de l'historique au même moment, supprimé 30 jours après son retrait
+    LET $listed = (SELECT VALUE id FROM mail_submission WHERE state = "done" AND done_at < $now - 14d AND modseq IS NOT NONE AND destroyed_at IS NONE ORDER BY done_at LIMIT $p.limit);
+    FOR $one IN $listed { UPDATE $one SET destroyed_at = $now; };
+    LET $old = (SELECT VALUE id FROM mail_submission WHERE state = "done" AND done_at < $now - 14d AND (modseq IS NONE OR (destroyed_at IS NOT NONE AND destroyed_at < $now - 30d)) ORDER BY done_at LIMIT $p.limit);
     LET $abandoned = (SELECT id, tenant, content FROM mail_submission WHERE state = "pending" AND (aborted_at IS NOT NONE OR pending_expires_at < $now) ORDER BY pending_expires_at LIMIT $p.limit);
     FOR $row IN $abandoned { fn::mail_submission_file_remove($row); };
     LET $removed = (DELETE array::concat($old, $abandoned.id) RETURN BEFORE);
+    -- Identités retirées depuis 30 jours ; les changements plus anciens que ce qui est supprimé ne se calculent plus
+    -- (deux bornes : NONE, plus petit que toute date, désigne une identité vivante)
+    LET $identities = (DELETE (SELECT VALUE id FROM mail_identity WHERE destroyed_at > d"1970-01-01T00:00:00Z" AND destroyed_at < $now - 30d LIMIT $p.limit) RETURN BEFORE);
+    FOR $row IN array::filter($removed, |$r| $r.modseq IS NOT NONE AND record::exists($r.account)) {
+        UPDATE fn::mail_object_state_key($row.account) SET submission_floor = math::max([submission_floor, $row.modseq]);
+    };
+    FOR $row IN $identities { UPDATE fn::mail_object_state_key($row.account) SET identity_floor = math::max([identity_floor, $row.modseq]); };
     -- Adresses de retour échues, compteurs d'envoi dont la fenêtre est passée
     LET $tokens = (UPDATE mail_submission SET return_token = NONE WHERE return_token IS NOT NONE AND return_expires_at < $now);
     LET $counters = (DELETE mail_send_counter WHERE expires_at < $now RETURN BEFORE);
-    -- Secondes de l'échéancier passées depuis plus d'une minute et sans destinataire programmé
-    LET $seconds = (SELECT id, at FROM type::record("mail_queue_due", "0"..<string> (10000000000 + time::unix($now - 1m))) LIMIT $p.limit);
-    LET $empty = array::filter($seconds, |$second| array::len(fn::mail_queue_due_second_read($second, $now)) = 0).id;
-    IF array::len($empty) > 0 { DELETE $empty; };
-    RETURN fn::result_ok({ submissions: array::len($removed), contents: array::len($finished) + array::len($abandoned), tokens: array::len($tokens), counters: array::len($counters), seconds: array::len($empty) });
-} COMMENT "Maintenance de la file ({ limit : 100 }) : fichiers des envois finis supprimés (gardés 3 jours au plus tant qu'un avis final reste dû) ; envois finis depuis 14 jours retirés avec leurs destinataires ; dépôts abandonnés ou non clos dans l'heure retirés avec leur fichier (compteurs rendus) ; jetons de retour échus effacés ; compteurs d'envoi échus retirés ; secondes vides de l'échéancier retirées ; { submissions, contents, tokens, counters, seconds }. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+    RETURN fn::result_ok({ submissions: array::len($removed), contents: array::len($finished) + array::len($abandoned), tokens: array::len($tokens), counters: array::len($counters), identities: array::len($identities) });
+} COMMENT "Maintenance de la file ({ limit : 100 }) : fichiers des envois finis supprimés (gardés 3 jours au plus tant qu'un avis final reste dû) ; envois finis depuis 14 jours retirés avec leurs destinataires (envoi JMAP : retiré de l'historique, supprimé 30 jours après) ; identités retirées depuis 30 jours supprimées ; dépôts abandonnés ou non clos dans l'heure retirés avec leur fichier (compteurs rendus) ; jetons de retour échus effacés ; compteurs d'envoi échus retirés ; { submissions, contents, tokens, counters, identities }. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_submission_file_remove($row: object) -> bool {
     LET $object = IF $row.content.object IS NOT NONE {

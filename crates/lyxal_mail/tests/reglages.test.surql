@@ -72,7 +72,7 @@ RETURN fn::mail_settings_effective({}) == {
         retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
         sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
         sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800,
-        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000,
+        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000, send_undo_seconds: 0,
         arc_trusted_sealers: [],
         spam_dnsbl: [], spam_dnsbl_key: NONE, spam_model_bits: 20, spam_min_samples: 100, spam_sample_retention_days: 180, spam_quarantine_retention_days: 30,
         spam_enabled: true, spam_junk_score: 5.0, spam_quarantine_score: NONE, spam_reject_score: NONE, spam_scores: {}, spam_learning: true, spam_learn_replies: true, spam_traps: true
@@ -106,7 +106,7 @@ RETURN fn::mail_settings_set({ max_message_bytes: 4096 }).error.code == "MAIL_PE
             retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
             sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
             sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800,
-        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000,
+        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000, send_undo_seconds: 0,
         arc_trusted_sealers: [],
         spam_dnsbl: [], spam_dnsbl_key: NONE, spam_model_bits: 20, spam_min_samples: 100, spam_sample_retention_days: 180, spam_quarantine_retention_days: 30,
         spam_enabled: true, spam_junk_score: 5.0, spam_quarantine_score: NONE, spam_reject_score: NONE, spam_scores: {}, spam_learning: true, spam_learn_replies: true, spam_traps: true

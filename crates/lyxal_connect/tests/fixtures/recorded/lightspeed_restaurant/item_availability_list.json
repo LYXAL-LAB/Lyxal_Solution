@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "skus": [
+      "SKU1"
+    ],
+    "page": 0,
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/o/op/1/itemAvailability",
+    "query": {
+      "businessLocationId": "45454565682155",
+      "skus": [
+        "SKU1"
+      ],
+      "page": "0",
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "sku": "SKU1",
+          "count": 50,
+          "updatedAt": "2025-07-08T14:20:00Z"
+        }
+      ],
+      "metadata": {
+        "warnings": [
+          {
+            "information": "exemple",
+            "type": "exemple"
+          }
+        ],
+        "current": {
+          "page": 0,
+          "pageSize": 50
+        },
+        "total": 1,
+        "totalPages": 10
+      }
+    }
+  },
+  "output": {
+    "item_availability": [
+      {
+        "sku": "SKU1",
+        "count": 50,
+        "updatedAt": "2025-07-08T14:20:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 1
+  }
+}

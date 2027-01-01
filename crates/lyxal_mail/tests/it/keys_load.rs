@@ -18,7 +18,8 @@
 //! `STAT` d'une boîte de 50 000 messages ≤ 2 s (authentification et photographie comprises),
 //! `RETR` de 10 Kio p95 ≤ 60 ms.
 
-use lyxal_mail::imap::{ChangeHub, ImapConfig};
+use lyxal_mail::changes::ChangeHub;
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::pop3::Pop3Config;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -60,7 +61,7 @@ async fn keyed_load(bench: &Bench, owner: &str, account: &str, inbox: &str, tota
                     LET $reply = $n > 1 AND $n % 2 = 0;
                     LET $parent = string::concat('m', <string> ($n - 1 - ($n % 7)), '@charge.test');
                     CREATE fn::mail_message_key({inbox}, $n) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: {owner}, mailbox: {inbox},
-                        content: $c, origin: 'import', uid: $n, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+                        content: $c, origin: 'import', uid: $n, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
                         received_at: time::now(), sent_at: d'2026-01-01T00:00:00Z' + <duration> string::concat(<string> (($n * 7919) % 31536000), 's'),
                         sent_offset: (($n % 5) - 2) * 60, size: 4096, keywords: [], seen: $n % 3 = 0,
                         message_id: string::concat('m', <string> $n, '@charge.test'), base_subject: string::concat('Sujet ', <string> ($n % 997)), subject_reply: $reply,

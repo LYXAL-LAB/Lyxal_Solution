@@ -1,0 +1,152 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1,
+    "role": "customer",
+    "body_brand_id": 22,
+    "badge_number": 10390970,
+    "first_name": "First",
+    "last_name": "Last",
+    "phone": "0101010101",
+    "email": "user@example.com",
+    "student": {
+      "pricingRuleCode": "TEST",
+      "accountPaymentType": "CASH",
+      "accountType": null,
+      "accessFrom": "2025/01/01",
+      "accessUntil": "2045/01/01",
+      "class": "Groupe",
+      "section": "Section",
+      "subSection": "SubSection",
+      "studentNumber": "XXXXXXX",
+      "tariffCode": "XXX"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/brands/1/customers",
+    "query": {},
+    "body_json": {
+      "role": "customer",
+      "brandId": 22,
+      "badgeNumber": 10390970,
+      "firstName": "First",
+      "lastName": "Last",
+      "phone": "0101010101",
+      "email": "user@example.com",
+      "student": {
+        "pricingRuleCode": "TEST",
+        "accountPaymentType": "CASH",
+        "accountType": null,
+        "accessFrom": "2025/01/01",
+        "accessUntil": "2045/01/01",
+        "class": "Groupe",
+        "section": "Section",
+        "subSection": "SubSection",
+        "studentNumber": "XXXXXXX",
+        "tariffCode": "XXX"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "customer_create_succeed",
+      "message": "L'utilisateur a été créé avec succès.",
+      "data": {
+        "customerId": 5337578,
+        "brandId": 22,
+        "badgeNumber": "10390970",
+        "firstName": "First",
+        "lastName": "Last",
+        "email": "user@example.com",
+        "student": {
+          "studentId": 3703477,
+          "pricingRuleCode": "TEST",
+          "accountPaymentType": "CASH",
+          "class": "Groupe",
+          "section": "Section",
+          "studentNumber": "XXXXXXX",
+          "customerId": 5337578
+        },
+        "badges": [
+          {
+            "badgeId": 5778270,
+            "value": "10390970",
+            "type": "classic",
+            "isDefault": true
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "customer_create_succeed",
+    "message": "L'utilisateur a été créé avec succès.",
+    "data": {
+      "customerId": 5337578,
+      "brandId": 22,
+      "badgeNumber": "10390970",
+      "firstName": "First",
+      "lastName": "Last",
+      "email": "user@example.com",
+      "student": {
+        "studentId": 3703477,
+        "pricingRuleCode": "TEST",
+        "accountPaymentType": "CASH",
+        "class": "Groupe",
+        "section": "Section",
+        "studentNumber": "XXXXXXX",
+        "customerId": 5337578
+      },
+      "badges": [
+        {
+          "badgeId": 5778270,
+          "value": "10390970",
+          "type": "classic",
+          "isDefault": true
+        }
+      ]
+    }
+  }
+}

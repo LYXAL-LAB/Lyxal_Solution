@@ -1,0 +1,129 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "category_id": 1,
+    "name": "Desserts & Pastries",
+    "description": "Sweet treats",
+    "position": 2,
+    "image_id": 1001,
+    "products": [
+      {
+        "productId": 464490,
+        "category_product": {
+          "position": 1
+        }
+      },
+      {
+        "productId": 464491,
+        "category_product": {
+          "position": 2
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/menus/1/categories/1",
+    "query": {},
+    "body_json": {
+      "name": "Desserts & Pastries",
+      "description": "Sweet treats",
+      "position": 2,
+      "imageId": 1001,
+      "products": [
+        {
+          "productId": 464490,
+          "category_product": {
+            "position": 1
+          }
+        },
+        {
+          "productId": 464491,
+          "category_product": {
+            "position": 2
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "category_has_been_updated",
+      "message": "The category has been successfully updated",
+      "data": {
+        "categoryId": 30090,
+        "menuId": 106477,
+        "name": "Desserts & Pastries",
+        "products": [
+          {
+            "productId": 464490
+          },
+          {
+            "productId": 464491
+          }
+        ],
+        "subCategory": []
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "category_has_been_updated",
+    "message": "The category has been successfully updated",
+    "data": {
+      "categoryId": 30090,
+      "menuId": 106477,
+      "name": "Desserts & Pastries",
+      "products": [
+        {
+          "productId": 464490
+        },
+        {
+          "productId": 464491
+        }
+      ],
+      "subCategory": []
+    }
+  }
+}

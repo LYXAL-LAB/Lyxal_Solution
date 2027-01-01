@@ -5495,7 +5495,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste :
-les essais réels. La suite est le lot P7.
+les essais réels. La suite est le lot P7 (§17.51).
 
 Bilan : `kizeo_forms` (50 opérations), `yuman` (152), `synchroteam` (107), `dashdoc` (169), `mapotempo` (182) et
 `samsara` (268), soit 928, un cas enregistré par opération au moins. Catalogue : 166 connecteurs dont 8 d'essai,
@@ -5565,6 +5565,564 @@ liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
 obtenue le 2026-12-30 (délégation).
 
+### 17.51. Lot P7 : 360Learning, Edusign, Wedof, Dendreo et Moodle (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P7 », « Décisions prises au lot P7 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P7 »). Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste :
+Digiforma (un compte est nécessaire pour lire son schéma), les essais réels. La suite est le lot P8 (§17.53).
+
+Bilan : `learning360` (148 opérations), `edusign` (240), `wedof` (228), `dendreo` (85) et `moodle` (55), soit 756, un cas
+enregistré par opération au moins. Catalogue : 171 connecteurs dont 8 d'essai, 26 304 opérations déclarées.
+
+Décisions hors plan, **validées par le CTO le 2026-12-30** (délégation) :
+
+1. **Moodle, jeton** : Moodle le lit dans l'adresse ou dans le corps (`array_merge($_GET, $_POST)` dans
+   `webservice/rest/server.php`), jamais dans un en-tête. Il est posé par Rust dans le corps du formulaire (moyen
+   `api_key_form`, §17.54), jamais par une opération : il n'est pas dans le journal d'accès du serveur du client.
+2. **Moodle, paquet écrit à la main** : toutes les fonctions ont la même adresse et la même méthode, distinguées par un
+   paramètre ; le générateur nomme une opération par sa méthode et son chemin. 55 fonctions courantes, un objet par
+   appel ; mot de passe d'une personne créé et envoyé par Moodle.
+3. **Dendreo** : API V2 seulement. Contacts, créneaux, inscriptions et règlements n'existent que dans la V1, sans description
+   lisible par machine.
+4. **Dendreo et Wedof, alertes** : interrogation, faute de calcul de signature publié.
+5. **Wedof** : ajouté au lot à la demande du CTO. `GET /users/me` n'est jamais appelé (il rend les clés d'API du
+   compte) ; deux envois de fichier écrits à la main ; sept réponses de liste mal décrites corrigées à la génération.
+6. **Edusign** : liens et codes de signature exclus, car ils signent à la place d'une personne.
+7. **Catégorie** `training`, « Formation ».
+8. **Digiforma** : non fait, rien deviné.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_iso8601` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_edusign_v0_school_whoami_*`, `_wedof_v0_organism_whoami_*`, `_moodle_v0_site_whoami_*` | « qui suis-je », sans adresse électronique ni clé |
+| `fn::connect_op_wedof_v0_registration_folder_changes_*`, `_certification_folder_changes_*`, `_dendreo_v0_action_de_formation_changes_*`, `_participant_changes_*`, `_moodle_v0_submission_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_moodle_v0_refused`, `_error`, `_call` (`$name`, `$fields`) | refus rendu dans un `200`, sans texte du site ; requête d'une fonction |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **format** : page demandée dans le corps d'un `POST` (listes d'Edusign,
+  rendues entières) ;
+* **générateur** : opérations distinguées par un paramètre de requête ;
+* **`lyxal_core`**, **`lyxal_crypto`** : aucun besoin.
+
+**Risques** : un site Moodle n'ouvre que les fonctions
+choisies par son administrateur, un refus n'est donc pas une panne ; l'API V2 de Dendreo change encore ; plusieurs écritures de Wedof
+agissent sur un dossier CPF réel ; aucun service n'a de clé d'idempotence. Une liste longue à relire tient dans
+10 pages par passe ; la passe suivante reprend à la page gardée, rien n'est perdu.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p7`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+obtenue le 2026-12-30 (délégation).
+
+### 17.52. Durée d'installation du catalogue — enregistrement en arrière-plan (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+**Constat.** Le hook `install` de `lyxal_connect` enregistre tout le catalogue embarqué
+(`PackageRegistry::register_embedded`, une transaction `fn::connect_package_register` par paquet).
+Machine chargée, il dépasse les 120 s de `module_install_timeout_seconds` (essais `two_hosts` de
+`lyxal-groupware`), et il grandit avec chaque lot. Relever le délai ne ferait que déplacer la
+limite. Un paquet refusé fait en outre échouer le démarrage de l'hôte entier.
+
+**Mesures** (4 cœurs partagés avec d'autres compilations, charge d'environ 10 ; banc hors dépôt).
+Durée de l'enregistrement seul, tables de `lyxal_connect` déjà installées :
+
+| | P4 (146 paquets, 23 266 opérations) | P6 (158, 25 481) | P7 (163, 26 237) |
+| :--- | :--- | :--- | :--- |
+| `mem://`, essai, première fois | 45,8 s | 48,9 s | 49,9 s |
+| `mem://`, essai, sans changement | 10,5 s | 11,4 s | 11,7 s |
+| `mem://`, optimisée, première fois | 36,1 s | 38,6 s | 39,5 s |
+| `mem://`, optimisée, sans changement | 7,4 s | 8,1 s | 8,3 s |
+| Serveur 3.3.4 RocksDB, essai, première fois | 27,2 s | 29,5 s | 30,3 s |
+| Serveur 3.3.4 RocksDB, essai, sans changement | 10,3 s | 11,1 s | 11,3 s |
+| Serveur 3.3.4 RocksDB, optimisée, première fois | 21,9 s | 23,5 s | 24,1 s |
+| Serveur 3.3.4 RocksDB, optimisée, sans changement | 6,7 s | 7,2 s | 7,4 s |
+
+Répartition avec P7 :
+
+| | Décompression | Contrôle Rust (dont empreinte) | Recompression | Base |
+| :--- | :--- | :--- | :--- | :--- |
+| `mem://`, essai, première fois | 0,8 s | 3,2 s (0,1) | 3,5 s | 42,4 s |
+| `mem://`, essai, sans changement | 0,6 s | 3,0 s | 3,1 s | 5,0 s |
+| `mem://`, optimisée, première fois | 0,7 s | 2,2 s (0,1) | 3,0 s | 33,6 s |
+| `mem://`, optimisée, sans changement | 0,5 s | 1,9 s (0,1) | 2,5 s | 3,4 s |
+| RocksDB, essai, première fois | 0,6 s | 4,1 s (0,3) | 4,5 s | 21,2 s |
+| RocksDB, essai, sans changement | 0,5 s | 3,0 s (0,2) | 3,7 s | 4,0 s |
+| RocksDB, optimisée, première fois | 0,5 s | 2,2 s (0,1) | 3,2 s | 18,2 s |
+| RocksDB, optimisée, sans changement | 0,3 s | 1,7 s (0,1) | 2,8 s | 2,6 s |
+
+« Essai » : version non optimisée, celle des essais ; « optimisée » : celle de la production.
+Machine jamais calme : les durées sont des ordres de grandeur, les rapports entre elles sont stables.
+
+* Croissance linéaire : environ 1 ms par opération sur RocksDB et 1,5 à 2 ms sur `mem://`. À 50 000
+  opérations, compter environ 45 s sur RocksDB et 75 à 95 s en `mem://` (calcul à partir
+  de ces mesures, non mesuré). Trois hooks en même temps sur la même machine
+  (version d'essai, `mem://`) : 129 s chacun, ce qui reproduit le dépassement.
+* Un paquet « inchangé » n'est reconnu qu'après décompression, contrôle complet, recompression et
+  envoi de sa liasse à la base : c'est tout le coût d'une réinstallation.
+* La recompression produit des octets identiques à ceux déjà embarqués : 2,5 à 4,5 s sans utilité.
+* Écriture, `mem://`, version d'essai : 42 s ; sans l'index plein texte des opérations 27 s ; sans
+  les opérations 11 s ; `INSERT` direct par tranches de 200 lignes 10 s. Le temps va donc aux
+  lignes de `connect_operation` et à leurs index.
+* Lire l'empreinte des 163 paquets en une requête : 0,02 à 0,05 s. Reconnaître que rien n'a changé
+  (empreinte des liasses embarquées et lecture d'une ligne) : 0,02 s.
+* Même cause ailleurs : le jeton de publication dure 60 s, et l'installation de `google` ou de
+  `microsoft` à l'activation l'a dépassé dans 11 essais du lot P7 sur machine chargée
+  (`CONNECT_DEFINITION_PUBLISH_EXPIRED`).
+
+**Décisions**
+
+1. **Hook court.** `install` pose les planifications, écrit l'annonce du catalogue de la release
+   dans une ligne `connect_catalog:current` (empreinte de l'ensemble des liasses, identifiants et
+   empreintes attendus, dates) et demande une exécution immédiate et unique de
+   `connect.catalog_install`. Moins d'une seconde quel que soit le nombre de connecteurs.
+2. **Enregistrement en arrière-plan, repris paquet par paquet.** La tâche existante lit d'abord les
+   empreintes enregistrées en une requête ; un paquet déjà à jour est sauté avant toute
+   décompression ; les autres sont enregistrés un par transaction. Un arrêt ne perd que le paquet
+   en cours. Un paquet refusé est noté (identifiant et code) et n'arrête ni les autres, ni l'hôte.
+   Ensuite seulement viennent les réinstallations d'aujourd'hui.
+3. **Activation sans attendre.** Un connecteur choisi avant la fin est enregistré aussitôt depuis
+   le binaire par `DefinitionInstaller::ensure_installed`, puis installé comme aujourd'hui.
+4. **État visible.** `fn::connect_package_list` et la recherche d'opérations rendent
+   `catalog: { state: registering | ready | failed, registered, total }`. Un connecteur attendu
+   mais pas encore enregistré rend un code nouveau, `CONNECT_CATALOG_REGISTERING` (reprise
+   possible), au lieu de `CONNECT_PACKAGE_NOT_FOUND`. La sonde du module donne l'avancement et
+   passe à « dégradé » si un paquet est refusé ou si l'enregistrement dure plus de 30 minutes ;
+   `/ready` reste vrai.
+5. **Liasse embarquée réutilisée** telle quelle, sans recompression.
+6. **Essais des autres modules.** Réglage `[connect] packages` de l'hôte (absent : tous) ; les essais
+   qui ne parlent pas des connecteurs prennent un catalogue réduit. Avec le point 1, ils
+   n'attendent déjà plus le catalogue ; le réglage évite le travail en arrière-plan.
+7. **Jeton de publication.** Porté de 60 s à 5 minutes pour l'origine `release` seulement (session
+   système) ; la publication par une personne garde 60 s.
+
+**Pistes non retenues**
+
+* Contrôle complet fait en CI seulement, empreinte vérifiée au démarrage : le contrôle ne coûte que
+  2 à 4 s, hors du démarrage avec le point 2, et protège d'un binaire construit sans la CI.
+* `INSERT` par tranches sans contrôle ligne à ligne, index construits après coup : gain réel sur
+  `mem://` (42 s à 10 s), mais il contourne la vérification du paquet en base. À reprendre
+  seulement si le fond devient gênant.
+* Relever `module_install_timeout_seconds` : la limite serait atteinte de nouveau.
+
+**Plusieurs hôtes et plusieurs releases.** Le hook reste joué une fois par release. La tâche est
+exécutée par un nœud à la fois (réservation du planificateur). Un nœud dont les liasses ne sont pas
+celles de l'annonce (ancien binaire encore en marche) ne solde rien : il rend la main et la reprise
+va à un nœud de la bonne release.
+
+**Conditions du CTO et essais**
+
+| | Condition | Essai |
+| :--- | :--- | :--- |
+| a | Un paquet refusé n'arrête plus l'hôte mais arrête la CI | `catalog::the_whole_embedded_catalogue_is_registered_without_refusal` (catalogue embarqué entier, `ready`, aucun refus) ; seul essai qui le paie |
+| b | L'ancienne version sert pendant l'enregistrement de la nouvelle ; un paquet retiré reste | `catalog::the_installed_version_keeps_serving_while_the_next_one_is_registered` (opération exécutée en continu) |
+| c | Activation et tâche au même instant : un seul enregistrement, aucun conflit | `catalog::an_activation_and_the_task_on_one_package_never_conflict` (trois activations et la tâche) |
+| d | Identifiant inconnu refusé, réglage réservé aux essais, sonde « catalogue réduit » | `configuration::an_unknown_connector_of_the_reduced_catalogue_is_refused`, `catalog::a_reduced_catalogue_is_named_by_the_probe` |
+| e | Jeton de 5 minutes lié et à usage unique ; 60 s pour une personne | `tests/catalogue.test.surql` |
+| f | `/ready` avant la fin ; arrêt au milieu, reprise sans refaire | `startup::the_connector_catalogue_never_delays_readiness_and_resumes_after_a_stop` (un enregistrement par paquet au journal) |
+| g | Mesures avant et après | tableau ci-dessous |
+
+Mesures avant et après (catalogue de P6, 158 paquets ; `mem://`, version d'essai ; charge de la
+machine d'environ 10 avant, 3 à 6 après : ordres de grandeur) :
+
+| | Avant | Après |
+| :--- | :--- | :--- |
+| Hook `install`, première fois | 48,9 s | 0,5 s |
+| Hook `install`, release rejouée sans changement | 11,4 s | 0,4 s |
+| Enregistrement en arrière-plan du catalogue entier | dans le hook | 37 s, l'hôte étant prêt |
+| Essai `two_hosts` de `lyxal-server` | environ 110 s | 31 s (catalogue réduit) |
+| Essais `two_hosts` de `lyxal-groupware` | environ 110 s chacun | 38 s chacun en moyenne (trois en 113 s, catalogue réduit) |
+
+Les 110 s d'avant sont celles relevées par le CTO, non remesurées ici.
+
+**Contrats touchés.** Tables `connect_catalog` (une ligne) et `connect_catalog_entry` (une par
+paquet) ; `fn::connect_catalog_announce`, `_status`, `_refuse` ; `digest` facultatif et action
+`not_announced` de `fn::connect_package_register`, `pending` de `fn::connect_package_get`, `catalog`
+de `fn::connect_package_list`, `fn::connect_operation_search` et `fn::connect_health` ; code
+`CONNECT_CATALOG_REGISTERING` ; Rust : `PackageRegistry::register_pending`, `with_embedded`,
+`release_packages`, `EmbeddedPackage::digest`, `PackageOutcome::reinstall_needed` retiré ; hôte :
+`[connect] packages`, `modules::packages(client, &connect)`. Aucun changement de `lyxal_runtime`.
+
+**Écarts avec la proposition**, dans son esprit :
+
+* deux tables au lieu d'une : une ligne par paquet, pour que la tâche et une activation de deux
+  connecteurs différents n'écrivent jamais la même ligne ;
+* empreinte de chaque liasse au lieu d'une empreinte d'ensemble : elle suffit à sauter un paquet ;
+* pas de `0001_initial.surql` : le module n'a pas de migration, ses fichiers `schema/` font foi ;
+* l'installation en service est elle aussi rejouée quand une autre installation du même connecteur
+  passe entre-temps (l'état est relu, rien n'est journalisé comme un échec) ;
+* un nœud qui démarre et trouve des paquets en attente relance la tâche ;
+* le contrôle des noms de variables réservés demandé pour la CI existait déjà, sur tout le dépôt :
+  `scripts/ci/validate_surql.sh`.
+
+**`lyxal_core`.** Réutilisé : `fn::validation_fields_execute`, `fn::validation_hexadecimal` (empreintes),
+`fn::validation_snake_case_name`, `fn::validation_array_length`, `_objects`, `_unique`,
+`fn::validation_required_string`. Aucun besoin nouveau, aucune cryptographie nouvelle (`sha256` de
+`lyxal_crypto`).
+
+**Possibilités SurrealDB évaluées**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Transactions | Utilisées : une par paquet, qui solde aussi l'annonce ; annonce et lancement de la tâche ensemble |
+| Index `UNIQUE` et identifiants fixes | Utilisés : `connect_catalog:current`, une ligne `connect_catalog_entry:<connecteur>` ; index simple sur l'état |
+| Index plein texte | Gardé ; 15 s sur 42 en `mem://`, sorties du démarrage |
+| Index construits à part (`CONCURRENTLY`) | Non retenu : il faudrait retirer puis reposer l'index à chaque release, recherche muette pendant ce temps ; `DEFER` n'existe pas en 3.3.4 |
+| Vue calculée ou index `COUNT` pour l'avancement | Non retenu : seules les lignes en attente ou refusées sont comptées (index sur l'état), aucune une fois le catalogue complet |
+| `LIVE SELECT` pour l'avancement | Non retenu : l'écran relit un état court pendant quelques dizaines de secondes |
+| `CHANGEFEED` | Non retenu : le journal chaîné note déjà chaque enregistrement |
+| Séquences | Sans objet : aucun numéro à attribuer |
+| `DEFINE EVENT` | Non retenu : l'exécution est demandée par `fn::scheduler_run_enqueue`, dont le résultat est vérifié |
+| Relations | Sans objet : une opération porte l'identifiant de son paquet |
+| Objet souple (`FLEXIBLE`) | Non retenu : liste typée des identifiants et empreintes attendus |
+
+**Risques.** Recherche incomplète pendant l'enregistrement (dit par l'état) ; planificateur arrêté :
+le catalogue reste « en cours », la sonde passe à « dégradé », l'activation d'un connecteur marche
+toujours ; annonce et tâche écrites dans la même transaction, pour ne jamais annoncer sans lancer.
+
+**Validation CTO.** Points 1 à 7 et conditions a à g : obtenue le 2026-12-30 (délégation).
+
+### 17.53. Lot P8 : Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee et Workable (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation), sauf HMAC-SHA512
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P8 », « Décisions prises au lot P8 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P8 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la décision sur HMAC-SHA512 et les
+essais réels. La suite est le lot P9 (§17.56).
+
+Bilan : `welcome_to_the_jungle` (33 opérations), `teamtailor` (197), `personio` (69), `hibob` (202), `recruitee` (227) et
+`workable` (101), soit 829, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 133
+opérations déclarées.
+
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
+
+1. **Descriptions converties** : Teamtailor (collection publique), Recruitee (une page) et Welcome to the Jungle (pages en texte)
+   n'ont pas d'OpenAPI. La description vient de leur documentation, sans ajout ; elle n'est pas recopiée dans le dépôt.
+2. **Personio** : API v2 seule. L'abonnement aux webhooks se crée hors du connecteur, car il reçoit un jeton et rend un
+   secret ; il est à confirmer aux essais réels.
+3. **Hibob** : webhooks signés en HMAC-SHA512, non offerts. Interrogation des demandes de congé à la place, validée.
+   **À décider par le CTO** : admettre HMAC-SHA512 en vérification dans `lyxal_crypto`. Aucun code d'ici là.
+4. **Workable** : webhooks non signés selon la documentation, non offerts. Interrogation des candidats.
+5. **Recruitee** : groupes du recrutement seuls ; 48 opérations laissées de côté, chacune avec sa raison.
+6. **Welcome to the Jungle** : un abonnement suit une offre, l'API ne listant les candidats que par offre.
+7. **Données personnelles** : un événement d'interrogation ne porte ni nom, ni adresse, ni motif d'absence.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_regex` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_teamtailor_v0_company_whoami_*` | essai et « qui suis-je » : identifiant et nom de l'entreprise |
+| `fn::connect_op_teamtailor_v0_job_application_changes_*`, `_workable_v0_candidate_changes_*`, `_welcome_to_the_jungle_v0_candidate_changes_*`, `_hibob_v0_time_off_request_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les quatre mêmes) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **`lyxal_crypto`** : HMAC-SHA512 en vérification (Hibob) ;
+* **format** : plusieurs signatures dans un même en-tête (Personio pendant une rotation) ; curseur imbriqué dans le corps
+  (`pagination.cursor`, Hibob) ;
+* **`lyxal_core`** : aucun besoin.
+
+**Risques** : données très personnelles, à n'ouvrir qu'aux rôles RH du client ; une requête par seconde chez Workable et
+Hibob, donc de longues listes sont lentes ; Personio et Hibob rendent moins de champs quand un droit manque, sans erreur ; une
+date sans fuseau chez Hibob est lue en UTC, et la relecture d'un jour couvre l'écart.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p8`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+obtenue le 2026-12-30 (délégation), sauf HMAC-SHA512, à décider.
+
+### 17.54. Corrections après les lots P7 et P8 (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+**1. Interrogation : tout l'existant de la borne est retenu.** L'abonnement ne gardait que ses 500 dernières clés. Avec un
+curseur inclusif et plus de 500 éléments à la même date, les clés évincées revenaient comme des nouveautés. Le défaut
+était général.
+
+* Table `connect_poll_seen` : une ligne par clé, identifiant `[abonnement, clé]`, sans donnée de l'élément. Le champ `seen` de
+  l'abonnement disparaît.
+* Premier passage en deux lectures : la seconde part du curseur rendu par la première, sans rien signaler. Beaucoup de
+  connecteurs ne rendent aucun élément au premier passage puis relisent une borne inclusive : sans elle, l'existant de la borne
+  était signalé à la deuxième passe, même sous 500 éléments. La reprise d'un curseur refusé suit le même chemin.
+* Conséquences : un appel de plus par abonnement neuf ou curseur repris ; un changement survenu entre les deux lectures
+  (quelques secondes) est pris pour l'existant.
+* Purge : une clé que le service ne rend plus depuis 7 jours de passes réussies ; toutes celles d'un abonnement supprimé.
+  Celles d'un abonnement à l'arrêt sont gardées.
+* Écarté : ranger ces clés dans la boîte d'arrivée, marquées « déjà vues ». Sa purge suit l'âge du message : la borne d'un
+  service peu actif y serait oubliée, puis signalée. Il aurait fallu une seconde règle de purge et un filtre dans chaque
+  lecture.
+
+**2. Moyen `api_key_form`** (§17.51, point 1) : clé posée par Rust dans un champ du formulaire (`CONNECTORS.md`, §8). Le nom
+du champ est réservé, dans le paquet et à chaque requête ; un corps qui n'est pas un formulaire est refusé. `moodle` y passe,
+`api_key_query` n'y reste pas. Aucune primitive cryptographique. Preuve : `test_auth` (clé absente de l'adresse, des erreurs, du
+journal et de la fiche de la connexion).
+
+**3. Écritures sensibles** de `wedof` (132 relues), `edusign` (157) et `dendreo` (46) : état officiel d'un dossier, présence
+déclarée, envois aux apprenants, comptes, webhooks vers une adresse libre.
+
+**4. Cas de `jira`** : 146 réponses étaient un texte JSON, l'éditeur écrivant ainsi ses exemples. Le générateur les décode
+quand le schéma décrit un objet ou une liste. Seul `jira` est touché. Les corps **envoyés** étaient bons : leurs exemples sont
+des objets, et les trois opérations dont l'exemple est un texte (plans, `json-patch`) ne sont pas offertes.
+
+**5. Relecture du lot P8.**
+
+* `workable` : la signature d'une évaluation est retirée (`review_cycle_task_sign`) ; elle signe à la place d'une personne.
+* Écritures sensibles ajoutées : `hibob` 11, `personio` 3, `workable` 2, `welcome_to_the_jungle` 2, `teamtailor` 10,
+  `recruitee` 7. Vérifié à la source : l'exemple de Workable rend une demande de congé déjà `approved` ; un déplacement peut y
+  pourvoir une demande de recrutement avec un salaire ; créer ou modifier une offre peut la publier (Welcome to the Jungle,
+  Teamtailor) ; créer un candidat ou une candidature peut lui envoyer un courriel (Teamtailor).
+* Laissée hors liste : `application_create` de Personio. L'API ne dit pas si le candidat est prévenu ; l'aide de l'éditeur ne
+  cite que le formulaire et le courriel. À confirmer aux essais réels.
+* « token » : chez Personio, le jeton que nos alertes devraient présenter. Chez Recruitee, une valeur portée par un entretien,
+  une grille ou une lettre d'offre ; la page ne dit pas son usage, et ce n'est pas une suite de page. Tous deux sont retirés des
+  réponses et jamais demandés en entrée.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Identifiant composé `[abonnement, clé]` | Utilisé : lecture et écriture par identifiant, unicité sans index de plus |
+| Index | Utilisé : `seen_at`, pour la purge |
+| Transaction | Utilisée : clés notées, éléments rangés et curseur avancé dans la même écriture gardée par la génération |
+| Objet imbriqué (liste dans la fiche) | Retiré : borné, réécrit en entier à chaque page |
+| Relations | Non retenues : aucun parcours, une clé n'est lue que par son abonnement |
+| Durée de vie automatique d'une ligne | N'existe pas : purge par `connect.purge` |
+| Plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet |
+| Moyen à champ secret, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
+
+**Core réutilisé** : contrôles existants de `fn::connect_poll_commit` ; aucun besoin nouveau.
+
+### 17.55. Champs secrets du corps et connexion en `GET` (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+Deux ajouts de moyens demandés par le lot P9. Forme et règles : `CONNECTORS.md`, §8.1 et §8.5.
+
+**1. `body_key` remplace `api_key_form`** (§17.54, point 2) : un seul mécanisme pour 1 à 4 valeurs posées au premier niveau du
+corps, en formulaire ou en objet JSON. `moodle` y passe ; `api_key_form` n'existe plus. Mews lit ses deux jetons dans le corps
+JSON de chacune de ses requêtes.
+
+| Garantie demandée | Où |
+| :--- | :--- |
+| Noms réservés refusés au contrôle du paquet | `src/body_key.rs` |
+| Noms réservés refusés à l'exécution, fonctions propres comprises | `src/request.rs` (`RequestRules::body_key`) |
+| Valeur jamais dans l'adresse ni vue d'une fonction | `lyxal_outbound` (`Auth::BodyFields`), ajoutée au dernier moment |
+| Corps jamais journalisé ni rendu dans une erreur | aucune erreur ne porte le corps ; `Debug` masqué |
+| Valeur retirée d'une réponse qui la répète | `src/redact.rs` (`hide`) |
+
+**2. Connexion d'un moyen `session` en `GET`** (Beds24) : `login.method` écrit en toutes lettres. Sans corps, au moins un
+en-tête, et une adresse sans paramètre ni partie saisie : le paquet est refusé sinon.
+
+**Générateur** : cas des deux formes ; champs secrets retirés des entrées ; `[inputs.fixed."*"]` pour une propriété fixée dans
+toutes les opérations qui la décrivent.
+
+**Core réutilisé** : contrôles de `fn::connect_definition_check` et des connexions ; aucun besoin nouveau. **Cryptographie** :
+aucune primitive ; valeurs en `SecretString`. **Contrat** : `Auth::ApiKeyForm` et `form_key` supprimés, tous les appelants mis à
+jour.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Tables, champs, index | Inchangés : parties rangées dans `lyxal_secrets`, déclaration dans l'objet du moyen |
+| Objets imbriqués | Utilisés : `body_key` et `login.method` dans la déclaration existante |
+| Permissions, transactions, événements | Inchangés : mêmes fonctions de création et de préparation |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet : aucune donnée nouvelle |
+
+**Essais.** `test_auth` (formulaire : valeur absente de l'adresse, des erreurs, du journal et de la réponse ; déclarations
+refusées) ; contrôle du paquet ; `lyxal_outbound` (JSON, formulaire, `GET`) ; cas rejoués de `mews` (JSON) et `beds24` (`GET`).
+
+### 17.56. Lot P9 : Mews, Cloudbeds, Guesty, Hostaway et Beds24 (fait) — validé par le CTO le 2026-12-31 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P9 », « Décisions prises au lot P9 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P9 »). Aucune table, aucun code d'erreur, aucune dépendance
+nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Les deux ajouts de moyens sont au §17.55. Aucun compte créé, aucune
+API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : les essais
+réels. La suite est le lot P10 (§17.58).
+
+Bilan : `mews` (204 opérations), `cloudbeds` (277), `guesty` (335), `hostaway` (108) et `beds24` (26), soit 950, un cas
+enregistré par opération au moins. Catalogue : 182 connecteurs dont 8 d'essai, 28 084 opérations déclarées.
+
+**Validé par le CTO le 2026-12-30 (délégation)** : 1. Mews par `body_key` ; 2. Beds24 en écriture, connexion en `GET` ; 3. Smoobu
+non réalisé, sa signature de requête restant une décision cryptographique du CTO.
+
+**Validé par le CTO le 2026-12-31 (délégation)** :
+
+4. **Catégorie `hospitality`** ajoutée au catalogue, avec ses libellés français et anglais.
+5. **Cloudbeds** : clé d'API seule. Laissées de côté : API des agences en ligne, de la place de marché, des moyens de
+   paiement, et neuf opérations de serrures. L'abonnement aux alertes se crée hors du connecteur, car il porte le secret.
+6. **Guesty** : webhooks, codes de serrure, liens d'agenda ouverts et exports par courriel exclus ; versions dépréciées aussi.
+7. **Hostaway** : description écrite depuis la page publique, sans ajout ; elle n'est pas recopiée dans le dépôt.
+8. **Beds24** : suppression de réservations par lot, paiement par carte et réglages des canaux exclus.
+9. **Données personnelles** : un événement d'interrogation ne porte ni nom, ni prix, ni note, ni code de porte.
+
+**Générateur** : réglage `single_root` (Beds24) : un corps qui est une liste d'objets devient un seul objet, envoyé dans une liste
+d'un élément. Une écriture par appel : son issue se lit sans ambiguïté.
+Un membre fixe du corps (« Client » de Mews) peut être retiré d'un élément où il est répété ; une liste d'objets sans champ, donnée
+en textes par son exemple, est lue comme une liste de textes (Guesty). Les entrées des 950 cas sont acceptées par leur schéma.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_regex` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_mews_v0_enterprise_whoami_*`, `_cloudbeds_v0_account_whoami_*`, `_guesty_v0_account_whoami_*`, `_hostaway_v0_account_whoami_*`, `_beds24_v0_account_whoami_*` | essai et « qui suis-je » |
+| `fn::connect_op_<id>_v0_reservation_changes_*` (`_beds24_v0_booking_changes_*`) | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les cinq) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Signalé, rien d'écrit** :
+
+* **`lyxal_crypto` ou `lyxal_outbound`** : signature HMAC propre de chaque requête (Smoobu ; ajout A8) ;
+* **format** : curseur imbriqué dans un objet du corps (Mews ; aussi Hibob, §17.53) : la page suivante est demandée par
+  l'appelant ; webhook protégé par `Basic` (Hostaway) ;
+* **jeton entre deux redémarrages** : un jeton d'application n'est gardé qu'en mémoire ; Guesty n'en donne que cinq par jour.
+
+**Risques** : double débit si une écriture d'issue inconnue est relancée à la main ; prix et disponibilités envoyés aussitôt aux
+sites de réservation ; connexion Guesty bloquée jusqu'à 24 heures après cinq redémarrages ; heure des modifications de Cloudbeds et de
+Hostaway sans fuseau : le curseur est la valeur rendue par le service, jamais comparée à l'heure de Lyxal.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p9`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la liste blanche.
+Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du fournisseur recopié. Événements :
+inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation CTO : points 1 à 3 obtenus le 2026-12-30,
+4 à 9 le 2026-12-31 (délégation).
+
+### 17.57. Corrections après la relecture des lots P7 et P8 (fait) — validé par le CTO le 2026-12-31 (délégation)
+
+| Défaut | Constat | Correction |
+| :--- | :--- | :--- |
+| Étiquette envoyée telle quelle | 360Learning `group_catalog_id_list` et `group_library_id_list` : `{contentType}-ids` pris pour un texte | Segment composé `join` ; générateur : paramètre au milieu d'un segment lu, plusieurs dans un segment refusés ; `ConnectorPackage` refuse toute accolade dans un texte de chemin (décision de contrôle, essai) |
+| Entrée obligatoire jamais employée | 25 entrées de cinq connecteurs, aucune autre dans le catalogue, facultatives comprises | Wedof (3), Workable (17, sous-domaine déjà dans l'adresse de la connexion `https://{subdomain}.workable.com`) et Abby (1, `frequencyId` que l'API dit ignorer) : entrée retirée. Yuman (2) : la même donnée demandée deux fois, `workorder_id` liée au chemin et `path_workorder_id` retirée. Générateur : paramètre absent du chemin retiré et noté, entrée non employée refusée ; `ConnectorPackage` refuse de même, donc la CI |
+| « Créé » dit deux fois | Dendreo : comparaison au début de la lecture, deux heures avant le curseur. Comparaison `>=` au curseur, une répétition possible pour la fiche qui l'a donné : GitLab, Jira, Miro, Moodle, Smartsheet, Synchroteam, Yuman | Date de création strictement postérieure au curseur, à sa précision, ou fiche jamais modifiée |
+| « Créé » jamais dit | Fiche créée puis modifiée entre deux passes : Teamtailor, Welcome to the Jungle, Workable, Kizeo Forms, Confluence (version 1 seulement) | Même règle |
+
+Heure répétée d'octobre (Dendreo, dates en heure de Paris sans décalage) : curseur à 02:50 (heure
+d'été), fiche créée à 02:10 (heure d'hiver) : lue grâce à la marge et dite « créée » si elle n'a pas
+été modifiée depuis ; déjà modifiée, elle est dite « modifiée ». Rien n'est perdu ni dit deux fois.
+
+Abby : la description téléchargée le 2026-12-22 n'est plus servie à l'identique ; l'entrée a été
+retirée à la main, comme le ferait le générateur, sans reprendre les autres changements du service.
+
+Pour reprendre : les autres interrogations du catalogue ne disent que « modifié », ou un type
+rendu par le service ; relues, aucune n'est touchée.
+
+### 17.58. Lot P10 : Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et HubRise (fait) — validé par le CTO le 2026-12-31 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P10 », « Décisions prises au lot P10 »),
+`CONNECTORS.md` (§5, §8.4, §13, §14) et `ROADMAP.md` (« Compléments du lot P10 »). Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, les deux ajouts de format, leurs essais et les documents. Reste : les
+essais réels. La suite est le lot P11 (expédition et places de marché).
+
+Bilan : `lightspeed_retail` (196 opérations), `lightspeed_restaurant` (72), `thefork` (17), `innovorder` (120) et `hubrise` (62),
+soit 467, un cas enregistré par opération au moins. Catalogue : 187 connecteurs dont 8 d'essai, 28 551 opérations déclarées.
+
+**Validé par le CTO le 2026-12-31 (délégation)** :
+
+1. **`token_params.value` admet une adresse HTTPS fixe du paquet** (`audience` de TheFork) : 256 caractères au plus, hôte DNS (ni
+   adresse IP, ni port, ni identifiant), sans paramètre ni fragment, jamais saisie ni à étiquette. Même contrôle, mêmes essais de refus à
+   trois endroits : `ConnectorPackage` (`src/token_params.rs`), `fn::connect_definition_check` et `lyxal_outbound`. Cette valeur est
+   un champ de formulaire, jamais une destination.
+2. **`next_header` du style `cursor_param`** (HubRise), exclusif de `next` : nom d'en-tête en minuscules, jamais un en-tête qui porte
+   un secret ; valeur bornée, sans caractère de contrôle ; absente ou vide, la liste est finie ; égale à la précédente, la lecture
+   s'arrête en erreur (`CONNECT_RESPONSE_INVALID`).
+3. **Interrogation seule** pour les cinq services, aucun webhook.
+
+Décisions hors plan, **validées par le CTO le 2026-12-31 (délégation)** :
+
+4. **Catégorie `point_of_sale`** ajoutée au catalogue, avec ses libellés français et anglais.
+5. **HubRise** : niveau établissement seulement. Une demande ne porte qu'une portée `location[…]` ; aucune n'est donc mise par
+   défaut, et la personne choisit l'une des quatre offertes (lecture ; commandes en écriture ; tout en écriture ; tout en écriture, création de catalogues et de listes de clients comprise).
+6. **Innovorder** : 267 opérations exclues sur 385, chacune avec sa raison (utilisateurs et mots de passe, paiement par carte, accès de
+   caisse, remises à zéro, administration de la plateforme).
+7. **Lightspeed Restaurant** : réservations de plateforme, webhooks à mot de passe et logiciels hôteliers laissés de côté.
+8. **Lightspeed Retail** : facturation des partenaires, règles distantes, webhooks et envoi d'images laissés de côté.
+9. **TheFork** : opérations de caisse et recherche d'un client par téléphone dans l'adresse laissées de côté. Le service n'a pas de
+   « qui suis-je » : l'essai lit une réservation qui n'existe pas, et le refus attendu prouve l'accès.
+10. **`step_by_size` du style `offset_limit`** (Innovorder) : le service compte rang et total avant de réunir les versions d'une
+    commande ; le décalage avance donc de la taille demandée, et seul le total finit la liste. Exige `total` et une taille connue.
+
+**Générateur** : `next_header` dans les réglages et les cas ; valeur d'un `token_params` cherchée encodée dans le formulaire.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`
+(Lightspeed Restaurant, Innovorder) et `fn::validation_iso8601` (HubRise) dans les fonctions propres. **Manquante, signalée** : UUID en texte (la règle `uuid`
+n'accepte qu'un UUID natif) ; `regex` la remplace dans `thefork` et `innovorder`.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_<id>_v0_account_whoami_*` (`_thefork_v0_service_check_*`) | essai et « qui suis-je » (TheFork : essai seulement) |
+| `fn::connect_op_<id>_v0_sale_changes_*`, `_reservation_changes_*`, `_order_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les cinq) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Signalé, rien d'écrit** :
+
+* **curseur du corps (`next`)** : aucune comparaison avec le curseur précédent n'existait pour ce champ ; l'arrêt en erreur n'est posé
+  que pour `next_header`. L'extension à `next` est validée (2026-12-31, délégation) et faite au début du lot P11 (§17.59) ;
+* **format** : webhook protégé par `Basic` (Lightspeed Restaurant, comme Hostaway).
+
+**Risques** : commande envoyée deux fois si une écriture d'issue inconnue est relancée à la main ; prix et cartes visibles aussitôt par
+les clients ; accès de TheFork, d'Innovorder et de Lightspeed Restaurant soumis à l'accord de l'éditeur ; description d'Innovorder tirée
+d'exemples : un type peut différer en réel.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; refus des deux ajouts en Rust et en SurrealQL ; cas rejoués
+(`recorded_cases_lot_p10_retail`, `recorded_cases_lot_p10_restaurant`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`, et l'envoi du formulaire dans `lyxal_outbound`. SurrealQL : fonctions
+pures à `COMMENT`, sous la liste blanche. Rust : constantes des paquets, deux contrôles, listes d'essais. Erreurs : codes existants,
+aucun message du fournisseur recopié. Événements : inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation
+CTO : obtenue pour les points 1 à 9 (2026-12-31, délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

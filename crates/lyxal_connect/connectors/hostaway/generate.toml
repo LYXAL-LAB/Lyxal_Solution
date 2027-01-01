@@ -1,0 +1,537 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur hostaway (lot P9 ; plan §17.56).
+# API publique de Hostaway : logements, calendrier, réservations, messages, encaissements, avis et
+# tâches d'un gestionnaire de locations saisonnières.
+#
+# Aucune description lisible par machine : adresses, champs et types relevés sur la page publique de
+# la documentation, sans licence et non recopiée dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/hostaway --spec <fichier>
+
+
+[connector]
+id = "hostaway"
+version = "0.1.0"
+stability = "beta"
+categories = ["hospitality"]
+keep = ["account_whoami", "reservation_changes"]
+documentation = "https://api.hostaway.com/documentation"
+base_url = "https://api.hostaway.com/v1"
+
+[source]
+url = "https://api.hostaway.com/documentation"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md ; relevé de la page du 2026-12-30)"
+
+# Numéro du compte et clé d'API échangés contre un jeton de 24 mois. Le service demande une seconde
+# d'attente avant le premier appel
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.hostaway.com/v1/accessTokens", client_auth = "client_secret_post", default_scopes = ["general"] },
+]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# 200 appels par compte en 10 secondes ; envoi d'un message : 30 par minute
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# { status: "fail", result: <phrase> } : la phrase, parfois personnelle, n'est jamais recopiée
+[errors]
+style = "success_code"
+code = "/status"
+success = "success"
+
+[pagination.default]
+style = "offset_limit"
+param = "offset"
+size = "input.limit"
+items = "/result"
+total = "/count"
+
+[services.map]
+"listings" = "listings"
+"listing_settings" = "listing_settings"
+"cancellation_policies" = "listing_settings"
+"seasonal_rules" = "listing_settings"
+"reservations" = "reservations"
+"payment_cards" = "reservations"
+"calendar" = "calendar"
+"conversations" = "conversations"
+"custom_fields" = "references"
+"references" = "references"
+"stripe" = "finance"
+"finance" = "finance"
+"reviews" = "reviews"
+"users" = "users"
+"tasks" = "tasks"
+"webhooks" = "users"
+"authentication" = "users"
+
+[services.labels.listings]
+fr = "Logements"
+en = "Listings"
+
+[services.labels.listing_settings]
+fr = "Réglages des logements"
+en = "Listing settings"
+
+[services.labels.reservations]
+fr = "Réservations"
+en = "Reservations"
+
+[services.labels.calendar]
+fr = "Calendrier"
+en = "Calendar"
+
+[services.labels.conversations]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.references]
+fr = "Listes de référence"
+en = "Reference lists"
+
+[services.labels.finance]
+fr = "Finances"
+en = "Finance"
+
+[services.labels.reviews]
+fr = "Avis"
+en = "Reviews"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+# Codes d'accès, clés d'agenda et liens ouverts sans connexion (portail du voyageur, contrat signé)
+[secrets]
+redact = ["doorCode", "doorCodeInstruction", "doorSecurityCode", "wifiPassword", "guestAuthHash", "guestPortalUrl", "rentalAgreementFileUrl", "verificationCode", "icalKey", "ccCvc"]
+
+# Réservations rendues avec le calendrier (includeResources) ; pièces jointes : lien temporaire de 7 jours
+[secrets.operations]
+calendar_list = ["doorCode", "doorCodeInstruction", "guestAuthHash", "guestPortalUrl", "rentalAgreementFileUrl"]
+calendar_update = ["doorCode", "doorCodeInstruction", "guestAuthHash", "guestPortalUrl", "rentalAgreementFileUrl"]
+conversation_message_list = ["/result/*/attachments/*/url"]
+conversation_message_get = ["/result/attachments/*/url"]
+conversation_message_send = ["/result/attachments/*/url"]
+
+[secrets.exceptions]
+confirmationCode = "référence de la réservation chez le canal de vente, imprimée sur les documents du voyageur"
+doorCodeVendor = "nom du fournisseur de la serrure"
+
+[secrets.inputs]
+door_code_vendor = "nom du fournisseur de la serrure"
+
+[exclude]
+"POST /accessTokens" = "demande de jeton, tenue par lyxal_connect"
+"DELETE /accessTokens" = "révocation du jeton, qui passe dans l'adresse"
+"POST /paymentCards/{reservationId}" = "reçoit le numéro et le code d'une carte bancaire"
+"POST /paymentCards/{reservationId}/addPaymentMethodId" = "moyen de paiement créé dans le navigateur du voyageur par Stripe"
+"GET /stripe/publishableKey" = "clé Stripe d'un formulaire de paiement ; dépréciée"
+"GET /stripe/publishableKey/{listingMapId}" = "clé Stripe d'un formulaire de paiement"
+"POST /stripe/createSetupIntent" = "rend le secret d'un formulaire de paiement ; dépréciée"
+"POST /stripe/createSetupIntent/{listingMapId}" = "rend le secret d'un formulaire de paiement"
+"PUT /listings/{listingId}/calendarIntervals" = "jusqu'à 200 périodes par appel ; calendar_update modifie une période"
+"GET /reservationWebhooklogs" = "rend l'identifiant et le mot de passe des webhooks"
+"GET /unifiedWebhookId" = "rend l'identifiant et le mot de passe des webhooks"
+"GET /conversationMessageWebhooklogs" = "rend l'identifiant et le mot de passe des webhooks"
+"GET /webhooks/reservations" = "rend l'identifiant et le mot de passe des webhooks"
+"GET /webhooks/reservations/{webhookId}" = "rend l'identifiant et le mot de passe du webhook"
+"POST /webhooks/reservations" = "reçoit un mot de passe et enverrait les réservations vers une adresse libre"
+"PUT /webhooks/reservations/{webhookId}" = "reçoit un mot de passe et enverrait les réservations vers une adresse libre"
+"DELETE /webhooks/reservations/{webhookId}" = "les webhooks se gèrent dans Hostaway"
+"GET /webhooks/conversationMessages" = "rend l'identifiant et le mot de passe des webhooks"
+"GET /webhooks/conversationMessages/{webhookId}" = "rend l'identifiant et le mot de passe du webhook"
+"POST /webhooks/conversationMessages" = "reçoit un mot de passe et enverrait les messages vers une adresse libre"
+"PUT /webhooks/conversationMessages/{webhookId}" = "reçoit un mot de passe et enverrait les messages vers une adresse libre"
+"DELETE /webhooks/conversationMessages/{webhookId}" = "les webhooks se gèrent dans Hostaway"
+"GET /webhooks/unifiedWebhooks" = "rend l'identifiant et le mot de passe des webhooks"
+"GET /webhooks/unifiedWebhooks/{webhookId}" = "rend l'identifiant et le mot de passe du webhook"
+"POST /webhooks/unifiedWebhooks" = "reçoit un mot de passe et enverrait les données vers une adresse libre"
+"PUT /webhooks/unifiedWebhooks/{unifiedWebhookId}" = "reçoit un mot de passe et enverrait les données vers une adresse libre"
+"DELETE /webhooks/unifiedWebhooks/{webhookId}" = "les webhooks se gèrent dans Hostaway"
+
+[effects]
+"POST /listings/{listingId}/calendar/priceDetails" = "read"
+"POST /finance/report/standard" = "read"
+"POST /finance/report/consolidated" = "read"
+"POST /finance/report/calculated" = "read"
+"POST /finance/report/listingFinancials" = "read"
+
+[output]
+envelope = ["status", "limit", "offset", "count", "page", "totalPages"]
+
+[output.operations]
+listing_fee_list = { pointer = "/result", key = "listing_fees" }
+listing_tax_list = { pointer = "/result", key = "listing_taxes" }
+listing_unit_list = { pointer = "/result", key = "listing_units" }
+listing_agreement_get = { pointer = "/result", key = "listing_agreements" }
+listing_price_setting_get = { pointer = "/result", key = "listing_price_settings" }
+finance_field_list = { pointer = "/result", key = "finance_fields" }
+finance_formula_list = { pointer = "/result", key = "finance_formulas" }
+account_tax_list = { pointer = "/result", key = "account_taxes" }
+auto_payment_rule_list = { pointer = "/result", key = "auto_payment_rules" }
+airbnb_cancellation_policy_list = { pointer = "/result", key = "cancellation_policies" }
+booking_com_cancellation_policy_list = { pointer = "/result", key = "cancellation_policies" }
+marriott_cancellation_policy_list = { pointer = "/result", key = "cancellation_policies" }
+vrbo_cancellation_policy_list = { pointer = "/result", key = "cancellation_policies" }
+
+# Réservation, annulation, prix, message au voyageur, annonce publiée, avis public et encaissement
+[writes]
+sensitive = ["listing_create", "listing_update", "listing_airbnb_export", "listing_fee_create", "listing_fee_update", "listing_price_setting_update", "listing_agreement_create", "listing_agreement_update", "listing_agreement_duplicate", "cancellation_policy_create", "cancellation_policy_update", "reservation_create", "reservation_update", "reservation_cancel", "reservation_no_show_report", "finance_field_update", "calendar_update", "conversation_message_send", "review_respond", "reservation_coupon_create", "expense_create", "expense_update"]
+
+# Textes libres du service
+[inputs.defaults]
+reservation_price_calculate = { version = 2 }
+finance_standard_report_get = { format = "csv" }
+finance_consolidated_report_get = { format = "csv" }
+finance_calculated_report_get = { format = "csv" }
+listing_financial_report_get = { format = "csv" }
+
+[inputs]
+plain = ["country", "phone", "guestCountry", "contactPhone1", "contactPhone2", "invoicingContactPhone1", "invoicingContactPhone2", "invoicingContactCountry"]
+
+[body]
+form_encoder = "form_brackets"
+
+# Codes d'accès au logement et de son réseau : ni lus ni écrits par une opération
+[inputs.body_omitted]
+"POST /listings" = ["doorSecurityCode", "wifiPassword"]
+"PUT /listings/{listingId}" = ["doorSecurityCode", "wifiPassword"]
+"POST /reservations" = ["doorCode", "doorCodeInstruction"]
+"PUT /reservations/{reservationId}" = ["doorCode", "doorCodeInstruction"]
+
+[labels_fr]
+account_tax_list = "Lister les taxes du compte"
+airbnb_cancellation_policy_list = "Lister les politiques d'annulation Airbnb"
+amenity_list = "Lister les équipements"
+auto_payment_rule_list = "Lister les règles d'encaissement automatique"
+bed_type_list = "Lister les types de lit"
+booking_com_cancellation_policy_list = "Lister les politiques d'annulation Booking.com"
+calendar_list = "Lister les jours du calendrier d'un logement"
+calendar_update = "Modifier le calendrier d'un logement"
+cancellation_policy_create = "Créer une politique d'annulation"
+cancellation_policy_delete = "Supprimer une politique d'annulation"
+cancellation_policy_get = "Lire une politique d'annulation"
+cancellation_policy_list = "Lister les politiques d'annulation"
+cancellation_policy_update = "Modifier une politique d'annulation"
+conversation_get = "Lire une conversation"
+conversation_list = "Lister les conversations"
+conversation_message_get = "Lire un message d'une conversation"
+conversation_message_list = "Lister les messages d'une conversation"
+conversation_message_send = "Envoyer un message à un voyageur"
+country_list = "Lister les pays"
+coupon_list = "Lister les codes de réduction"
+currency_list = "Lister les devises"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_delete = "Supprimer un champ personnalisé"
+custom_field_list = "Lister les champs personnalisés"
+custom_field_update = "Modifier un champ personnalisé"
+expense_create = "Créer une dépense ou un supplément"
+expense_delete = "Supprimer une dépense ou un supplément"
+expense_get = "Lire une dépense ou un supplément"
+expense_list = "Lister les dépenses et suppléments"
+expense_update = "Modifier une dépense ou un supplément"
+finance_calculated_field_get = "Lire les montants calculés d'une réservation"
+finance_calculated_report_get = "Lire le rapport des montants calculés (CSV)"
+finance_consolidated_report_get = "Lire le rapport financier consolidé (CSV)"
+finance_field_list = "Lister les lignes de prix d'une réservation"
+finance_field_update = "Modifier une ligne de prix d'une réservation"
+finance_formula_list = "Lister les formules de calcul"
+finance_standard_field_get = "Lire les montants d'une réservation"
+finance_standard_report_get = "Lire le rapport financier standard (CSV)"
+guest_charge_get = "Lire un encaissement"
+guest_charge_list = "Lister les encaissements des voyageurs"
+language_list = "Lister les langues"
+listing_agreement_create = "Créer le contrat de location d'un logement"
+listing_agreement_delete = "Supprimer le contrat de location d'un logement"
+listing_agreement_duplicate = "Copier le contrat d'un logement vers d'autres logements"
+listing_agreement_get = "Lire le contrat de location d'un logement"
+listing_agreement_update = "Modifier le contrat de location d'un logement"
+listing_airbnb_export = "Publier un logement sur Airbnb"
+listing_create = "Créer un logement"
+listing_delete = "Supprimer un logement"
+listing_fee_create = "Créer un supplément d'un logement"
+listing_fee_delete = "Supprimer un supplément d'un logement"
+listing_fee_list = "Lister les suppléments d'un logement"
+listing_fee_update = "Modifier un supplément d'un logement"
+listing_financial_report_get = "Lire le rapport financier des logements (CSV)"
+listing_get = "Lire un logement"
+listing_image_add = "Ajouter des images à un logement"
+listing_list = "Lister les logements"
+listing_price_setting_get = "Lire les réglages de prix d'un logement"
+listing_price_setting_update = "Modifier les réglages de prix d'un logement"
+listing_tax_list = "Lister les taxes d'un logement"
+listing_unit_list = "Lister les unités d'un logement"
+listing_update = "Modifier un logement"
+marriott_cancellation_policy_list = "Lister les politiques d'annulation Marriott"
+message_template_get = "Lire un modèle de message"
+message_template_list = "Lister les modèles de message"
+offline_charge_create = "Créer un encaissement hors ligne"
+offline_charge_refund = "Enregistrer le remboursement d'un encaissement hors ligne"
+offline_charge_update = "Modifier un encaissement hors ligne"
+owner_statement_get = "Lire un relevé de propriétaire"
+owner_statement_list = "Lister les relevés de propriétaire"
+payment_card_report_invalid = "Signaler une carte refusée à Booking.com"
+payment_card_set_default = "Choisir la carte par défaut d'une réservation"
+payment_method_list = "Lister les moyens de paiement des réservations"
+property_type_list = "Lister les types de logement"
+rental_agreement_get = "Lire le contrat signé d'une réservation"
+reservation_cancel = "Annuler une réservation"
+reservation_cancel_invalid_card = "Annuler une réservation Booking.com pour carte refusée"
+reservation_conversation_list = "Lister les conversations d'une réservation"
+reservation_coupon_create = "Créer la réduction d'une réservation"
+reservation_coupon_list = "Lister les réductions des réservations"
+reservation_create = "Créer une réservation"
+reservation_custom_field_list = "Lister les champs personnalisés des réservations"
+reservation_delete = "Supprimer une réservation"
+reservation_get = "Lire une réservation"
+reservation_list = "Lister les réservations"
+reservation_log_list = "Lister les modifications d'une réservation"
+reservation_message_template_get = "Lire un modèle de message rempli pour une réservation"
+reservation_message_template_list = "Lister les modèles de message remplis pour une réservation"
+reservation_no_show_report = "Signaler l'absence d'un voyageur à Booking.com"
+reservation_price_calculate = "Calculer le prix d'un séjour"
+reservation_update = "Modifier une réservation"
+review_get = "Lire un avis"
+review_list = "Lister les avis"
+review_respond = "Publier une réponse à un avis"
+seasonal_rule_interval_list = "Lister les périodes des règles saisonnières d'un logement"
+seasonal_rule_list = "Lister les règles saisonnières"
+task_create = "Créer une tâche"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches"
+task_update = "Modifier une tâche"
+timezone_list = "Lister les fuseaux horaires"
+user_get = "Lire un utilisateur"
+user_group_list = "Lister les groupes d'utilisateurs"
+user_list = "Lister les utilisateurs"
+vrbo_cancellation_policy_list = "Lister les politiques d'annulation Vrbo"
+
+[labels_en]
+account_tax_list = "List the taxes of the account"
+airbnb_cancellation_policy_list = "List Airbnb cancellation policies"
+amenity_list = "List amenities"
+auto_payment_rule_list = "List auto-payment rules"
+bed_type_list = "List bed types"
+booking_com_cancellation_policy_list = "List Booking.com cancellation policies"
+calendar_list = "List the calendar days of a listing"
+calendar_update = "Update a listing calendar"
+cancellation_policy_create = "Create a cancellation policy"
+cancellation_policy_delete = "Delete a cancellation policy"
+cancellation_policy_get = "Get a cancellation policy"
+cancellation_policy_list = "List cancellation policies"
+cancellation_policy_update = "Update a cancellation policy"
+conversation_get = "Get a conversation"
+conversation_list = "List conversations"
+conversation_message_get = "Get a conversation message"
+conversation_message_list = "List the messages of a conversation"
+conversation_message_send = "Send a message to a guest"
+country_list = "List countries"
+coupon_list = "List coupons"
+currency_list = "List currencies"
+custom_field_create = "Create a custom field"
+custom_field_delete = "Delete a custom field"
+custom_field_list = "List custom fields"
+custom_field_update = "Update a custom field"
+expense_create = "Create an expense or extra"
+expense_delete = "Delete an expense or extra"
+expense_get = "Get an expense or extra"
+expense_list = "List expenses and extras"
+expense_update = "Update an expense or extra"
+finance_calculated_field_get = "Get the calculated amounts of a reservation"
+finance_calculated_report_get = "Get the calculated finance report (CSV)"
+finance_consolidated_report_get = "Get the consolidated finance report (CSV)"
+finance_field_list = "List the price lines of a reservation"
+finance_field_update = "Update a price line of a reservation"
+finance_formula_list = "List calculation formulas"
+finance_standard_field_get = "Get the amounts of a reservation"
+finance_standard_report_get = "Get the standard finance report (CSV)"
+guest_charge_get = "Get a guest charge"
+guest_charge_list = "List guest charges"
+language_list = "List languages"
+listing_agreement_create = "Create the rental agreement of a listing"
+listing_agreement_delete = "Delete the rental agreement of a listing"
+listing_agreement_duplicate = "Copy the agreement of a listing to other listings"
+listing_agreement_get = "Get the rental agreement of a listing"
+listing_agreement_update = "Update the rental agreement of a listing"
+listing_airbnb_export = "Export a listing to Airbnb"
+listing_create = "Create a listing"
+listing_delete = "Delete a listing"
+listing_fee_create = "Create a listing fee"
+listing_fee_delete = "Delete a listing fee"
+listing_fee_list = "List the fees of a listing"
+listing_fee_update = "Update a listing fee"
+listing_financial_report_get = "Get the listing financials report (CSV)"
+listing_get = "Get a listing"
+listing_image_add = "Add images to a listing"
+listing_list = "List listings"
+listing_price_setting_get = "Get the price settings of a listing"
+listing_price_setting_update = "Update the price settings of a listing"
+listing_tax_list = "List the taxes of a listing"
+listing_unit_list = "List the units of a listing"
+listing_update = "Update a listing"
+marriott_cancellation_policy_list = "List Marriott cancellation policies"
+message_template_get = "Get a message template"
+message_template_list = "List message templates"
+offline_charge_create = "Create an offline charge"
+offline_charge_refund = "Record a refund of an offline charge"
+offline_charge_update = "Update an offline charge"
+owner_statement_get = "Get an owner statement"
+owner_statement_list = "List owner statements"
+payment_card_report_invalid = "Report an invalid card to Booking.com"
+payment_card_set_default = "Set the default payment card of a reservation"
+payment_method_list = "List the payment methods of reservations"
+property_type_list = "List property types"
+rental_agreement_get = "Get the rental agreement of a reservation"
+reservation_cancel = "Cancel a reservation"
+reservation_cancel_invalid_card = "Cancel a Booking.com reservation for an invalid card"
+reservation_conversation_list = "List the conversations of a reservation"
+reservation_coupon_create = "Create a reservation coupon"
+reservation_coupon_list = "List reservation coupons"
+reservation_create = "Create a reservation"
+reservation_custom_field_list = "List the custom fields of reservations"
+reservation_delete = "Delete a reservation"
+reservation_get = "Get a reservation"
+reservation_list = "List reservations"
+reservation_log_list = "List the changes of a reservation"
+reservation_message_template_get = "Get a message template filled for a reservation"
+reservation_message_template_list = "List the message templates filled for a reservation"
+reservation_no_show_report = "Report a no-show to Booking.com"
+reservation_price_calculate = "Calculate the price of a stay"
+reservation_update = "Update a reservation"
+review_get = "Get a review"
+review_list = "List reviews"
+review_respond = "Publish a response to a review"
+seasonal_rule_interval_list = "List the seasonal rule periods of a listing"
+seasonal_rule_list = "List seasonal rules"
+task_create = "Create a task"
+task_delete = "Delete a task"
+task_get = "Get a task"
+task_list = "List tasks"
+task_update = "Update a task"
+timezone_list = "List time zones"
+user_get = "Get a user"
+user_group_list = "List user groups"
+user_list = "List users"
+vrbo_cancellation_policy_list = "List Vrbo cancellation policies"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /cancellationPolicies/{cancellationPolicyId}" = "cancellation_policy_delete"
+"DELETE /customFields/{customFieldId}" = "custom_field_delete"
+"DELETE /expenses/{expenseId}" = "expense_delete"
+"DELETE /listingAgreement/{listingId}" = "listing_agreement_delete"
+"DELETE /listingFeeSettings/{feeId}" = "listing_fee_delete"
+"DELETE /listings/{listingId}" = "listing_delete"
+"DELETE /reservations/{reservationId}" = "reservation_delete"
+"DELETE /reservations/{reservationId}/statuses/cancelledDueToInvalidCreditCard" = "reservation_cancel_invalid_card"
+"DELETE /tasks/{taskId}" = "task_delete"
+"GET /accountTaxSettings" = "account_tax_list"
+"GET /amenities" = "amenity_list"
+"GET /bedTypes" = "bed_type_list"
+"GET /cancellationPolicies" = "cancellation_policy_list"
+"GET /cancellationPolicies/airbnb" = "airbnb_cancellation_policy_list"
+"GET /cancellationPolicies/booking" = "booking_com_cancellation_policy_list"
+"GET /cancellationPolicies/marriott" = "marriott_cancellation_policy_list"
+"GET /cancellationPolicies/vrbo" = "vrbo_cancellation_policy_list"
+"GET /cancellationPolicies/{cancellationPolicyId}" = "cancellation_policy_get"
+"GET /conversations" = "conversation_list"
+"GET /conversations/{conversationId}" = "conversation_get"
+"GET /conversations/{conversationId}/messages" = "conversation_message_list"
+"GET /conversations/{conversationId}/messages/{conversationMessageId}" = "conversation_message_get"
+"GET /countries" = "country_list"
+"GET /coupons" = "coupon_list"
+"GET /currencies" = "currency_list"
+"GET /customFields" = "custom_field_list"
+"GET /expenses" = "expense_list"
+"GET /expenses/{expenseId}" = "expense_get"
+"GET /financeCalculatedField/reservation/{reservationId}" = "finance_calculated_field_get"
+"GET /financeCustomFormula" = "finance_formula_list"
+"GET /financeField/{reservationId}" = "finance_field_list"
+"GET /financeStandardField/reservation/{reservationId}" = "finance_standard_field_get"
+"GET /guestPayments/autoPayment" = "auto_payment_rule_list"
+"GET /guestPayments/charges" = "guest_charge_list"
+"GET /guestPayments/charges/{guestChargeId}" = "guest_charge_get"
+"GET /languages" = "language_list"
+"GET /listing/pricingSettings/{listingId}" = "listing_price_setting_get"
+"GET /listingAgreement/{listingId}" = "listing_agreement_get"
+"GET /listingFeeSettings/{listingId}" = "listing_fee_list"
+"GET /listingTaxSettings/{listingId}" = "listing_tax_list"
+"GET /listingUnits/{listingMapId}" = "listing_unit_list"
+"GET /listings" = "listing_list"
+"GET /listings/{listingId}" = "listing_get"
+"GET /listings/{listingId}/calendar" = "calendar_list"
+"GET /messageTemplates" = "message_template_list"
+"GET /messageTemplates/{messageTemplateId}" = "message_template_get"
+"GET /ownerStatement/{ownerStatementId}" = "owner_statement_get"
+"GET /ownerStatements" = "owner_statement_list"
+"GET /propertyTypes" = "property_type_list"
+"GET /reservationCoupons" = "reservation_coupon_list"
+"GET /reservations" = "reservation_list"
+"GET /reservations/customFields" = "reservation_custom_field_list"
+"GET /reservations/paymentMethods" = "payment_method_list"
+"GET /reservations/{reservationId}" = "reservation_get"
+"GET /reservations/{reservationId}/conversations" = "reservation_conversation_list"
+"GET /reservations/{reservationId}/logs" = "reservation_log_list"
+"GET /reservations/{reservationId}/messageTemplates" = "reservation_message_template_list"
+"GET /reservations/{reservationId}/messageTemplates/{messageTemplateId}" = "reservation_message_template_get"
+"GET /reservations/{reservationId}/rentalAgreement" = "rental_agreement_get"
+"GET /reviews" = "review_list"
+"GET /reviews/{reviewId}" = "review_get"
+"GET /seasonalRules" = "seasonal_rule_list"
+"GET /seasonalRules/intervals" = "seasonal_rule_interval_list"
+"GET /tasks" = "task_list"
+"GET /tasks/{taskId}" = "task_get"
+"GET /timezones" = "timezone_list"
+"GET /user/{userId}" = "user_get"
+"GET /userGroups" = "user_group_list"
+"GET /users" = "user_list"
+"POST /cancellationPolicies" = "cancellation_policy_create"
+"POST /conversations/{conversationId}/messages" = "conversation_message_send"
+"POST /customFields" = "custom_field_create"
+"POST /expenses" = "expense_create"
+"POST /finance/report/calculated" = "finance_calculated_report_get"
+"POST /finance/report/consolidated" = "finance_consolidated_report_get"
+"POST /finance/report/listingFinancials" = "listing_financial_report_get"
+"POST /finance/report/standard" = "finance_standard_report_get"
+"POST /guestPayments/charges/{reservationId}" = "offline_charge_create"
+"POST /guestPayments/charges/{reservationId}/{chargeId}/refund" = "offline_charge_refund"
+"POST /listingAgreement/duplicate" = "listing_agreement_duplicate"
+"POST /listingAgreement/{listingId}" = "listing_agreement_create"
+"POST /listingFeeSettings/{listingId}" = "listing_fee_create"
+"POST /listings" = "listing_create"
+"POST /listings/{listingId}/calendar/priceDetails" = "reservation_price_calculate"
+"POST /listings/{listingId}/export/airbnb" = "listing_airbnb_export"
+"POST /listings/{listingId}/images" = "listing_image_add"
+"POST /reservationCoupons" = "reservation_coupon_create"
+"POST /reservations" = "reservation_create"
+"POST /reviews/{reviewId}/respond" = "review_respond"
+"POST /tasks" = "task_create"
+"PUT /cancellationPolicies/{cancellationPolicyId}" = "cancellation_policy_update"
+"PUT /customFields/{customFieldId}" = "custom_field_update"
+"PUT /expenses/{expenseId}" = "expense_update"
+"PUT /financeField/{reservationId}/{financeFieldId}" = "finance_field_update"
+"PUT /guestPayments/charges/{reservationId}/{chargeId}" = "offline_charge_update"
+"PUT /listing/pricingSettings/{listingId}" = "listing_price_setting_update"
+"PUT /listingAgreement/{listingId}" = "listing_agreement_update"
+"PUT /listingFeeSettings/{listingId}/{feeId}" = "listing_fee_update"
+"PUT /listings/{listingId}" = "listing_update"
+"PUT /listings/{listingId}/calendar" = "calendar_update"
+"PUT /paymentCards/{reservationId}/defaultPaymentMethod/{paymentCardId}" = "payment_card_set_default"
+"PUT /paymentCards/{reservationId}/reportInvalidCard" = "payment_card_report_invalid"
+"PUT /reservations/{reservationId}" = "reservation_update"
+"PUT /reservations/{reservationId}/statuses/cancelled" = "reservation_cancel"
+"PUT /reservations/{reservationId}/statuses/noShow" = "reservation_no_show_report"
+"PUT /tasks/{taskId}" = "task_update"

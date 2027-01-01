@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/restaurants/1/vat-rates",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "fetch_restaurant_vat_rates_succeed",
+      "message": "The VAT rates for the given restaurant have been successfully fetched.",
+      "data": {
+        "restaurantId": 200,
+        "operationZone": {
+          "operationZoneId": 1,
+          "code": "FR_MAINLAND",
+          "name": "France (mainland)",
+          "countryCode": "FR",
+          "isPrimary": true,
+          "fiscalityType": "NONE"
+        },
+        "vatGroups": [
+          {
+            "vatGroupId": 1,
+            "code": "FOOD",
+            "name": "Food",
+            "eatIn": 1000,
+            "takeAway": 550,
+            "delivery": 550
+          },
+          {
+            "vatGroupId": 2,
+            "code": "ALCOHOL",
+            "name": "Alcoholic beverages",
+            "eatIn": 2000,
+            "takeAway": 2000,
+            "delivery": 2000
+          }
+        ],
+        "vatGroupsEnabled": true
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "fetch_restaurant_vat_rates_succeed",
+    "message": "The VAT rates for the given restaurant have been successfully fetched.",
+    "data": {
+      "restaurantId": 200,
+      "operationZone": {
+        "operationZoneId": 1,
+        "code": "FR_MAINLAND",
+        "name": "France (mainland)",
+        "countryCode": "FR",
+        "isPrimary": true,
+        "fiscalityType": "NONE"
+      },
+      "vatGroups": [
+        {
+          "vatGroupId": 1,
+          "code": "FOOD",
+          "name": "Food",
+          "eatIn": 1000,
+          "takeAway": 550,
+          "delivery": 550
+        },
+        {
+          "vatGroupId": 2,
+          "code": "ALCOHOL",
+          "name": "Alcoholic beverages",
+          "eatIn": 2000,
+          "takeAway": 2000,
+          "delivery": 2000
+        }
+      ],
+      "vatGroupsEnabled": true
+    }
+  }
+}

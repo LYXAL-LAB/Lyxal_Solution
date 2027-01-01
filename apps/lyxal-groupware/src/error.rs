@@ -236,6 +236,16 @@ pub(crate) const DAV_UNAVAILABLE: GroupwareErrorInfo = GroupwareErrorInfo {
     label: "Service DAV indisponible",
 };
 
+/// Toutes les places des sessions des personnes sont prises.
+pub(crate) const PERSON_SESSIONS_FULL: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_PERSON_SESSIONS_FULL",
+    category: "dependency",
+    http_status: 503,
+    retryable: true,
+    message: "Too many open sessions on this server, try again later",
+    label: "Trop de sessions ouvertes sur ce nœud",
+};
+
 /// Écriture non permise.
 pub(crate) const API_FORBIDDEN: GroupwareErrorInfo = GroupwareErrorInfo {
     code: "GROUPWARE_API_FORBIDDEN",
@@ -343,6 +353,7 @@ pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     DAV_RATE_LIMITED,
     DAV_TOO_LARGE,
     DAV_UNAVAILABLE,
+    PERSON_SESSIONS_FULL,
     API_FORBIDDEN,
     API_NOT_FOUND,
     API_MEDIA_TYPE,
