@@ -1832,3 +1832,109 @@ Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
 | Issue d'un envoi : accepté, repris, refusé, clos | et `unknown` : refus dont rien ne dit s'il vise cet abonnement, repris sans être compté |
 | Réservation dès qu'une place se libère | quand 16 places sur 32 sont libres, un compte par place : une réservation coûte presque autant pour un envoi que pour seize |
 | Personne désactivée : abonnement détruit | par le contrôle du mot de passe ; un compte de courrier désactivé garde les siens, sans envoi |
+
+---
+
+# Sous-lot 12j — conformité, mesures, corrections, documentation
+
+> **À valider.** Étude faite sur les sources publiques des suites et des logiciels, lues le 2027-01-01 ; aucune n'a encore été lancée.
+
+## Z1. Objet
+
+Dernier sous-lot du lot 12. Prouver que le serveur répond comme la norme et comme les vrais logiciels l'attendent, mesurer à grande échelle, corriger, puis rendre le README seul porteur de ce qui doit rester. Ni table, ni migration, ni primitive cryptographique.
+
+## Z2. Suites publiques
+
+| Suite | Contenu | Licence | Emploi |
+| :--- | :--- | :--- | :--- |
+| `fastmail/JMAP-TestSuite` `52161b5` | Perl ; cœur, courrier, envoi, absence, quota, contacts, comptes étrangers, WebSocket | MIT-0 (`COPYING` lu) | jouée : adaptateur écrit par nous, qui distribue des comptes vides créés d'avance |
+| `jmapio/jmap-test-suite` `0f2c117` | Node, environ 300 essais des RFC 8620 et 8621 | **aucune trouvée** | jouée, rien de recopié ; ses essais push passent par le service public `smee.io` : **non joués**, couverts par notre faux service |
+| Stalwart `8ce6bd7` | les essais JMAP ne sont pas aux chemins connus de la version publiée | AGPL-3.0 | lu pour ses réponses, jamais lancé |
+
+* **Serveur** : essai ignoré `jmaptest_server` de l'hôte, sur le modèle d'`imaptest_server` : hôte complet, TLS, base neuve, comptes vides et mots de passe d'application affichés au lancement.
+* **Script** : `scripts/conformance/jmap.sh`, commits figés, travail dans `.sources/` (ignoré par Git), hors CI comme `imaptest`. Aucun compte à créer, aucun service extérieur pendant les essais.
+* **À installer, hors du système et du dépôt** : modules Perl du `cpanfile` (Moose, `JMAP::Tester`, 50 environ) et TypeScript (npm). Chaque paquet est regardé avant.
+* **RFC** : tableau des erreurs et des exemples des RFC 8620, 8621, 8887, 9425, 9661 et 9749 contre nos essais ; un essai pour chaque case vide.
+
+Chaque échec est corrigé, ou inscrit au README avec sa raison. Écarts déjà connus : un message dans un seul dossier (J1), pas de `Bearer` ni de CORS (J3), `Blob/*` de la RFC 9404 et MDN absents (§2.2), agendas au 20h, partage de comptes absent.
+
+## Z3. Logiciels
+
+| Logiciel | Ce que montre son code | Emploi |
+| :--- | :--- | :--- |
+| **aerc** `e1e2c42` (Go) | Basic, EventSource, `*/changes` par références, **`Email/queryChanges` par dossier ouvert** | **lancé pour de vrai** dans un pseudo-terminal |
+| **meli** `04c9ce5` (Rust) | Basic, `Email/query`, `/changes` ; `queryChanges` écrit mais sans appel trouvé | **lancé** s'il se construit sous 2 Go de disque, sinon suites rejouées |
+| **jmapc** `e1b65ab` (Python), **jmap-client** `54f0fce` (Rust) | bibliothèques, toutes les méthodes du courrier | petits programmes, lancés ; jamais ajoutées au workspace |
+| **Bulwark** `9b731bb` | navigateur ; `Email/query`, `SearchSnippet`, filtres de fil, envoi, scripts, push ; pas de `queryChanges` | cœur TypeScript essayé sous Node si possible, sinon suites rejouées. Dans un navigateur, il a besoin de CORS : non servi (J3) |
+| **Twake Mail** `809e997` | `Email/query` et `SearchSnippet/get` par référence, `collapseThreads` ; pas de `queryChanges` | suites rejouées |
+| **Group-Office** `f42e54e` | client de son **propre** serveur, sur son dialecte | **écarté** : ne se connecte pas à un autre serveur |
+| **Mailtemps** | code fermé, téléphone | **écarté ici** : essais réels du lot 22 |
+
+Suites rejouées dans `apps/lyxal-groupware/tests/it/jmap_software.rs`, sur le modèle du 16d : requêtes écrites par nous d'après le comportement lu, sans code recopié.
+
+## Z4. Décisions
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **Z-1** (J5) | `Email/queryChanges` plus large ? | **oui, un peu.** Seul aerc l'appelle. Ses dossiers ordinaires sont déjà servis ; ses vues filtrées et « tous les messages » (`inMailboxOtherThan`) ne le sont pas, et il ne les tient alors plus à jour en direct. Ajouter les filtres qui ne dépendent que du message : dossiers, dates, taille, pièce jointe, mots-clés, et leurs `AND` / `OR` / `NOT`. Restent refusés : texte et en-têtes (un index refait changerait des messages sans les modifier), mots-clés de fil, `collapseThreads`, tout autre tri que `receivedAt` |
+| **Z-2** (F-7) | `dsnBlobIds` | **rester vide**, écart déclaré : aucun des logiciels lus ne s'en sert, hors la déclaration de son type ; l'avis est dans la boîte. Le lien coûterait un champ et une écriture à chaque avis |
+| **Z-3** | Journal `debug` | **un plafond dans `lyxal_host`**, voir Z6 |
+| **Z-4** | Suites en CI | **non** : elles téléchargent leurs sources ; avec `imaptest`, au lot 21 |
+
+**Z-1, comment.** En Rust, sans fonction nouvelle : `fn::mail_email_changes` donne les messages touchés ; la requête est refaite par le moteur d'`Email/query`, arrêtée au plus ancien touché. `removed` : tous les touchés et les détruits ; `added` : les touchés présents dans le résultat, avec leur rang. Les deux lectures doivent porter le même état, sinon une reprise, puis `cannotCalculateChanges`. Mêmes bornes qu'aujourd'hui : 1 000 apparus, 20 000 messages devant. Preuve : le modèle aléatoire de `jmap_sync.rs`, avec ces filtres.
+
+## Z5. Mesures
+
+Binaire optimisé, base RocksDB, machine dite calme ou non ; tout passage faussé est écarté et dit.
+
+| Mesure | Objectif p95 |
+| :--- | ---: |
+| Boîte de **100 000 messages** : requêtes du §14 (session, page de 50 avec et sans aperçu, tout le compte, 100 changements, 100 mots-clés) | ceux du §14 |
+| La même : tri par sujet, texte présent partout, mot-clé de fil rare, total de fils, ancre lointaine | relevé ; réponse ou refus nommé avant 30 s, mémoire sous la borne |
+| `queryChanges` filtré (Z-1) contre la requête relancée | pas plus lent qu'elle |
+| **1 000 personnes connectées** qui lisent, avec des remises en même temps | `Email/query` + `get` : 500 ms ; aucune erreur |
+| EventSource : 1 000 au repos, nœud et base | 5 % d'un cœur pour le nœud |
+| Remise, SMTP, IMAP, tri, POP3 : bancs `measures`, `smtp_load`, `imap_load`, `keys_load` | pas plus de 10 % de perte sur les chiffres du README, à conditions égales |
+| `imaptest` : scripts, `stress`, `stress-sort` | aucun échec neuf |
+
+Un objectif manqué est corrigé si la cause est simple, sinon écrit au README et dans la feuille de route avec sa cause.
+
+## Z6. Journal au niveau `debug`
+
+Un plafond suffit, à deux conditions.
+
+1. **Pas une directive ajoutée au filtre réglé** : une directive plus précise (`hyper_util::client=trace`) l'emporterait. Une couche à part dans `lyxal_host::telemetry`, qu'aucun réglage ne lève.
+2. **Pas `hyper_util` seule** : `reqwest` écrit aussi l'hôte (`starting new connection`). L'essai capture tout au niveau `trace` pendant un envoi vers un hôte au nom reconnaissable, et échoue si ce nom paraît ; toute autre bibliothèque trouvée ainsi entre dans la liste.
+
+Conséquence : `lyxal-server` en profite aussi ; on perd le détail des connexions sortantes au niveau `debug`.
+
+## Z7. Nettoyage
+
+* README de `lyxal_mail` : section « Lot 12 : décisions du CTO et bilan », comme aux lots 7, 9 et 10 (décisions J à Z encore valables, écarts à la norme, conformité, mesures).
+* Renvois vers ce plan (code, schémas, essais, textes) retirés ou dirigés vers le README ; contrôle par recherche.
+* ROADMAP : 12j, `queryChanges` et `dsnBlobIds` retirés ; restent partage, CORS et `Bearer`, aperçu à froid, suites en CI.
+* La suppression de ce fichier est **préparée, pas faite** : un commit à part, à prendre par le lot qui suit la fusion.
+
+## Z8. Possibilités SurrealDB évaluées
+
+| Possibilité | Avis |
+| :--- | :--- |
+| Relations, index vectoriels, séquences, vues calculées, champs souples | sans objet : aucune donnée nouvelle |
+| Recherche plein texte | non retenue pour Z-1 : les filtres à texte restent refusés |
+| `CHANGEFEED`, `SHOW CHANGES` | non retenue pour Z-1 : les numéros de modification donnent déjà les messages touchés, filtrés par compte |
+| `LIVE SELECT` | inchangée (12h) ; éprouvée par les mesures EventSource |
+| Index | aucun neuf ; `EXPLAIN` des requêtes les plus coûteuses relu sur 100 000 messages |
+| Transactions | Z-1 lit en deux appels ; l'égalité des états remplace une transaction commune |
+
+## Z9. Vérifications
+
+* [ ] Deux suites jouées ; chaque échec corrigé ou déclaré.
+* [ ] Tableau des RFC rempli ; cases vides essayées.
+* [ ] aerc, jmapc et jmap-client lancés ; meli et Bulwark lancés ou rejoués ; Twake rejoué.
+* [ ] `queryChanges` élargi, éprouvé par le modèle aléatoire.
+* [ ] Mesures du Z5 au README, conditions comprises.
+* [ ] Aucun nom d'hôte sortant au journal, niveau `trace` compris.
+* [ ] `fmt`, clippy, suites de `lyxal_mail`, `lyxal_mail_proto`, `lyxal_jmap`, `lyxal_host`, `lyxal-server` et `lyxal-groupware`, essais SurrealQL, `scripts/ci/check_*.py`.
+* [ ] README complet sans ce plan ; commit de suppression prêt.
+
+Ordre : journal ; suites ; logiciels ; `queryChanges` ; mesures ; documentation. Taille : environ 2 000 lignes, essais compris.
