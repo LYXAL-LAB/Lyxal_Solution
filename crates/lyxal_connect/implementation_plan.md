@@ -6339,6 +6339,8 @@ ensemble à la main : une régénération future redonne la même suite.
 **Besoin de format signalé, non écrit** : un entier de page ou de rang posé dans un corps JSON ou une variable GraphQL, et une suite à
 deux paramètres. Il couvrirait 20 de ces listes.
 
+Ajout validé par le CTO le 2027-01-01 (délégation), réalisé au lot F8 (§17.62).
+
 **2. Déclencheurs lus par numéro de page.** `gitlab` (`issue_changes`, `merge_request_changes`) et `sage_accounting`
 (`document_changes`) lisent une liste triée par date de modification croissante. Un élément modifié pendant la lecture passe en fin de
 liste et décale les pages : un autre pouvait être sauté. Les deux services filtrent par date, borne comprise (`updated_after`,
@@ -6380,6 +6382,9 @@ Aucune fonction nouvelle, aucune manquante.
 
 **Possibilités SurrealDB évaluées** : sans objet nouveau. Aucune table, requête ni événement n'est ajouté ; les suites et les deux
 déclencheurs restent des fonctions pures, et la déduplication reste celle de `connect_poll_seen` (lecture par identifiant).
+
+**Décisions, validées par le CTO le 2027-01-01 (délégation)** : reprise des déclencheurs `gitlab` et `sage_accounting` par la dernière
+date rendue ; rapport de trésorerie d'Innovorder exclu ; export e-reporting d'Innovorder exclu.
 
 Points non confirmés : `README.md`, « Lot F7 ».
 

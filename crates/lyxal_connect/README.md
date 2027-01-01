@@ -2897,7 +2897,7 @@ qui offrent une entrée de page sans suite déclarée (plan §17.60).
 * `innovorder` : place des éléments et du total de `reservation_list` et de `dish_rating_list`, décrits en prose ; réponses des règles et
   des créneaux, non décrites.
 
-## Décisions prises au lot F7 (à valider par le CTO)
+## Décisions prises au lot F7 (validées par le CTO le 2027-01-01, délégation)
 
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |
