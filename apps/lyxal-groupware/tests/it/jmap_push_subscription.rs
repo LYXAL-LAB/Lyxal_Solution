@@ -17,13 +17,14 @@ use axum::response::{IntoResponse, Response};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use lyxal_auth::AppProtocol;
-use lyxal_crypto::{hkdf_sha256, SecretBytes};
+use lyxal_crypto::{hkdf_sha256, EcdsaP256SigningKey, SecretBytes};
 use lyxal_groupware::net::bind::bind_listeners;
 use lyxal_groupware::runtime::{self, Started};
 use lyxal_host::database::Database;
 use lyxal_mail::{PushService, PushSettings, PushTransport};
 use lyxal_outbound::{HostResolver, OutboundClient};
 use lyxal_runtime::health::HealthStatus;
+use lyxal_secrets::{ClientWrite, SecretsClient, SecretsStore, Stage};
 use serde_json::{json, Value};
 
 use crate::dav::basic;
@@ -39,6 +40,8 @@ pub(crate) const PUSH: &str =
     "push = true\npush_contact = \"mailto:exploitant@example.test\"\npush_hosts = [\"push.example.test\"]\n";
 /// Jamais pendant un essai.
 const NEVER: Duration = Duration::from_secs(3_600);
+/// Le service reçoit, et ne répond pas.
+const SILENT: u16 = 0;
 const OFTEN: Duration = Duration::from_millis(200);
 /// Clé privée 1 de l'appareil : sa clé publique est le générateur de P-256, et le secret partagé
 /// l'abscisse de la clé éphémère du serveur. Le déchiffrement ne demande donc que HKDF et AES.
@@ -138,15 +141,21 @@ async fn receive(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let mut fake = host.fake();
     let path = uri.path().to_owned();
-    let (status, extra) = fake.answers.get(&path).copied().unwrap_or((201, None));
-    fake.received.push(Received {
-        path,
-        headers,
-        body,
-        at: Instant::now(),
-    });
+    let (status, extra) = {
+        let mut fake = host.fake();
+        let answer = fake.answers.get(&path).copied().unwrap_or((201, None));
+        fake.received.push(Received {
+            path,
+            headers,
+            body,
+            at: Instant::now(),
+        });
+        answer
+    };
+    if status == SILENT {
+        tokio::time::sleep(NEVER).await;
+    }
     let status = StatusCode::from_u16(status).unwrap();
     match extra.and_then(|extra| extra.split_once(": ")) {
         Some(header) => (status, [header]).into_response(),
@@ -628,6 +637,64 @@ async fn a_service_that_refuses_everyone_costs_no_subscription() {
     // Sans suspension, quinze tours de six envois
     assert!(push.count() < 30, "{}", push.count());
     assert!(degraded(&host).await);
+    host.stop().await;
+}
+
+/// Un service muet ne retient pas les autres envois. Une clé VAPID remplacée ferme les abonnements
+/// faits avec l'ancienne, et la session le dit.
+#[tokio::test]
+async fn a_silent_service_and_a_replaced_key() {
+    let push = PushHost::start().await;
+    let host = hosted("jmap_sub_key", "", &push, OFTEN).await;
+    let jean = host.jean();
+    subscribe(&jean, &push, "/muet").await;
+    subscribe(&jean, &push, "/sain").await;
+    push.taken();
+    push.answer("/muet", SILENT, None);
+    receive_mail(&host, 1).await;
+    eventually("les deux requêtes", || push.count() == 2).await;
+    eventually("l'autre envoi", || metric(&host, "accepted") == 1).await;
+    tokio::time::sleep(Duration::from_secs(8)).await;
+    assert_eq!(metric(&host, "busy"), 0);
+    eventually("délai de la requête", || metric(&host, "busy") == 1).await;
+    let counted =
+        "RETURN <string> (SELECT VALUE [attempts, refusals] FROM mail_push_subscription).sort()";
+    let counted: String = value(&host.client, counted).await;
+    assert_eq!(counted, "[[0, 0], [1, 0]]");
+
+    let before = jean.session().await;
+    let master = lyxal_host::services::master_keys(&host.config.secrets, "LYXAL_GROUPWARE");
+    let store = SecretsStore::new(Database::from(host.client.clone()));
+    let vault = SecretsClient::new(store, master.expect("clé maîtresse"), lyxal_mail::MODULE_ID);
+    let write = ClientWrite {
+        tenant: None,
+        path: "mail/jmap/vapid".to_owned(),
+        value: EcdsaP256SigningKey::generate().unwrap().export_pkcs8(),
+        stage: Stage::Current,
+    };
+    vault.write(write).await.expect("clé remplacée");
+    let mut after = before.clone();
+    for _ in 0..50 {
+        after = jean.session().await;
+        if after["capabilities"][VAPID] != before["capabilities"][VAPID] {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_ne!(after["capabilities"][VAPID], before["capabilities"][VAPID]);
+    assert_ne!(after["state"], before["state"]);
+    push.taken();
+    receive_mail(&host, 2).await;
+    later(&host).await;
+    for _ in 0..100 {
+        if kept(&host).await == 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert_eq!((kept(&host).await, push.count()), (0, 0));
+    push.fake().answers.clear();
+    subscribe(&jean, &push, "/neuf").await;
     host.stop().await;
 }
 

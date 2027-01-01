@@ -246,9 +246,11 @@ impl PushWorker {
                 pending.sends.spawn(send.run(one));
             }
             if claimed.stale_key {
-                // Clé remplacée : relue, puis tout est réservé de nouveau
+                // Clé remplacée : relue, puis tout est réservé de nouveau. Une version plus ancienne
+                // remise en service ne change rien : ces abonnements expirent
                 match bounded(push.vapid.refresh()).await {
-                    Ok(_) => pending.queue(accounts),
+                    Ok(now) if now.version != key.version => pending.queue(accounts),
+                    Ok(_) => {}
                     Err(error) => {
                         tracing::warn!(code = %error.code(), "clé VAPID des notifications JMAP illisible");
                         return;
