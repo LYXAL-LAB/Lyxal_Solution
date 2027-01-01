@@ -2,14 +2,27 @@
 
 //! Ce qu'une recherche garde en mémoire, et ce que cela pèse.
 
-use super::{EventOrder, EventSort};
+use super::{EventOrder, EventSort, SearchError};
 use crate::{models::EventRow, object::timestamp, CalendarError};
 use jiff::Timestamp;
 use lyxal_dav::jscalendar::RecurrenceKey;
 use surrealdb::types::RecordIdKey;
 
-/// Donne, ou non, la place de ces octets de plus.
-pub type Room<'a> = &'a mut (dyn FnMut(u64) -> bool + Send);
+/// Place en mémoire d'une recherche.
+pub trait Room: Send + Sized + 'static {
+    /// Prend `bytes` octets de plus.
+    ///
+    /// # Errors
+    ///
+    /// [`SearchError::NoRoom`] ou [`SearchError::Busy`].
+    fn take(&mut self, bytes: u64) -> Result<(), SearchError>;
+
+    /// Confie tout ce qui a été pris à un calcul, qui peut survivre à la recherche.
+    fn hand_over(&mut self) -> Self;
+
+    /// Reprend ce que [`Self::hand_over`] a confié.
+    fn take_back(&mut self, held: Self);
+}
 
 /// Place d'une page d'événements lue de la base, ou des textes ouverts ensemble ; une fois tout lu,
 /// place du tri et du résultat.

@@ -123,9 +123,12 @@ pub enum SearchError {
     /// Trop large : à dire au client.
     #[error(transparent)]
     TooWide(#[from] SearchLimit),
-    /// [`Room`] n'a pas donné la place demandée.
+    /// [`Room`] ne donne pas tant de place à une recherche.
     #[error("plus de place en mémoire pour ce qui est trouvé")]
     NoRoom,
+    /// Le nœud n'a plus de place pour l'instant.
+    #[error("plus de place en mémoire sur le nœud")]
+    Busy,
     /// Refus de la base ou panne.
     #[error(transparent)]
     Failed(#[from] ContactsError),
@@ -234,10 +237,13 @@ impl ContactsSearch {
     ///
     /// Toute la mémoire employée est demandée à `room` avant d'être prise : [`FIXED_BYTES`], puis ce
     /// qui est gardé de chaque page. L'appelant la rend quand il a fini du résultat.
-    pub async fn run(
+    ///
+    /// Abandonnée, la recherche s'arrête après le calcul en cours, qui garde toute sa place jusque-là :
+    /// 4 Mio de textes au plus.
+    pub async fn run<R: Room>(
         &self,
         mut search: CardSearch,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<Vec<ContactsRecordId>, SearchError> {
         let mut seen = Vec::new();
         search.sort.retain(|sort| {
@@ -251,19 +257,19 @@ impl ContactsSearch {
             Err(SearchError::TooWide(SearchLimit::Scanned)) => &self.counters.scanned,
             Err(SearchError::TooWide(SearchLimit::Opened)) => &self.counters.texts,
             Err(SearchError::TooWide(SearchLimit::Bytes)) => &self.counters.bytes,
-            Err(SearchError::NoRoom) => &self.counters.memory,
+            Err(SearchError::NoRoom | SearchError::Busy) => &self.counters.memory,
             Err(SearchError::Failed(_)) => return found,
         };
         counter.fetch_add(1, Relaxed);
         found
     }
 
-    async fn find(
+    async fn find<R: Room>(
         &self,
         search: CardSearch,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<Vec<ContactsRecordId>, SearchError> {
-        take(room, FIXED_BYTES)?;
+        room.take(FIXED_BYTES)?;
         let search = Arc::new(search);
         let kept = self.scan(&search, room).await?;
         let (mut found, mut unsure) = (Vec::with_capacity(kept.len()), Vec::new());
@@ -278,7 +284,7 @@ impl ContactsSearch {
             return Err(SearchLimit::Bytes.into());
         }
         found.extend(self.open(&search, unsure, room).await?);
-        Ok(blocking(move || {
+        Ok(blocking(room, move || {
             found.sort_unstable();
             let ids = found.into_iter().map(|(_, id)| id);
             ids.map(|id| ContactsRecordId::new("contacts_card", id))
@@ -288,7 +294,11 @@ impl ContactsSearch {
     }
 
     /// Fiches des carnets que ce qui est en clair n'écarte pas.
-    async fn scan(&self, search: &Arc<CardSearch>, room: Room<'_>) -> Result<Kept, SearchError> {
+    async fn scan<R: Room>(
+        &self,
+        search: &Arc<CardSearch>,
+        room: &mut R,
+    ) -> Result<Kept, SearchError> {
         let filter = &search.filter;
         let mut books = search.books.clone();
         let one = filter.required(&|condition| match condition {
@@ -329,7 +339,7 @@ impl ContactsSearch {
                 let next = rest.split_off(rest.len().min(JUDGED));
                 let cards = std::mem::replace(&mut rest, next);
                 let search = search.clone();
-                let judged = blocking(move || {
+                let judged = blocking(room, move || {
                     let judged = cards.into_iter().map(|card| {
                         let answer = search.filter.judge(&mut |one| one.judge(&card, None));
                         let id = name(&card)?;
@@ -344,7 +354,7 @@ impl ContactsSearch {
                 });
                 let judged = judged.await??;
                 let held = judged.iter().filter_map(|(_, one)| one.as_ref());
-                take(room, held.map(Judged::bytes).sum())?;
+                room.take(held.map(Judged::bytes).sum())?;
                 for (id, one) in judged {
                     // Modifiée entre deux pages, une fiche revient : la dernière lue vaut
                     unsure += usize::from(matches!(one, Some(Judged::Unsure(_))));
@@ -366,11 +376,11 @@ impl ContactsSearch {
     }
 
     /// Celles dont le texte remplit le filtre.
-    async fn open(
+    async fn open<R: Room>(
         &self,
         search: &Arc<CardSearch>,
         mut rest: Vec<LightCard>,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<Vec<Found>, SearchError> {
         let mut found = Vec::new();
         while !rest.is_empty() {
@@ -407,27 +417,28 @@ impl ContactsSearch {
                 .opened
                 .fetch_add(u64::try_from(opened.len()).unwrap_or(u64::MAX), Relaxed);
             let search = search.clone();
-            let judged = blocking(move || judge(opened, &search));
+            let judged = blocking(room, move || judge(opened, &search));
             let (cards, unreadable) = judged.await??;
             self.counters.unreadable.fetch_add(unreadable, Relaxed);
             let bytes = cards.iter().map(|(key, _)| FOUND_BYTES + key.len() as u64);
-            take(room, bytes.sum())?;
+            room.take(bytes.sum())?;
             found.extend(cards);
         }
         Ok(found)
     }
 }
 
-fn take(room: Room<'_>, bytes: u64) -> Result<(), SearchError> {
-    room(bytes).then_some(()).ok_or(SearchError::NoRoom)
-}
-
-/// Travail hors de la boucle asynchrone.
-pub(crate) async fn blocking<T: Send + 'static>(
+/// Travail hors de la boucle asynchrone. Il emporte toute la place de la recherche, et la rend avec son
+/// résultat ; si personne ne l'attend plus, une fois ce résultat libéré.
+async fn blocking<R: Room, T: Send + 'static>(
+    room: &mut R,
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, ContactsError> {
-    let done = tokio::task::spawn_blocking(work).await;
-    done.map_err(|_| ContactsError::Interrupted)
+    let held = room.hand_over();
+    let done = tokio::task::spawn_blocking(move || (work(), held)).await;
+    let (done, held) = done.map_err(|_| ContactsError::Interrupted)?;
+    room.take_back(held);
+    Ok(done)
 }
 
 /// Fiches trouvées, et combien ne se lisent pas.

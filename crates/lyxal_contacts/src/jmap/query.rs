@@ -5,7 +5,10 @@
 use super::{error::search_error, json_of, key, AccountView};
 use crate::{
     models::ContactsRecordId,
-    search::{CardCondition, CardField, CardFilter, CardOrder, CardSearch, CardSort, Words},
+    search::{
+        CardCondition, CardField, CardFilter, CardOrder, CardSearch, CardSort, Room, SearchError,
+        Words,
+    },
 };
 use jiff::Timestamp;
 use lyxal_jmap::{
@@ -107,11 +110,29 @@ impl AccountView {
     }
 
     async fn run(&self, search: CardSearch, meter: &mut Meter) -> Result<Vec<Id>, MethodError> {
-        let mut refused = None;
-        let room = &mut |bytes| meter.take(bytes).map_err(|one| refused = Some(one)).is_ok();
-        let found = self.contacts.search.run(search, room).await;
-        let found = found.map_err(|error| refused.take().unwrap_or_else(|| search_error(error)))?;
+        let mut room = meter.split_off(meter.used());
+        let found = self.contacts.search.run(search, &mut room).await;
+        let found = found.map_err(search_error)?;
+        meter.join(room);
         found.iter().map(key).collect()
+    }
+}
+
+impl Room for Meter {
+    fn take(&mut self, bytes: u64) -> Result<(), SearchError> {
+        let taken = Self::take(self, bytes);
+        taken.map_err(|error| match error.kind {
+            MethodErrorKind::ServerUnavailable => SearchError::Busy,
+            _ => SearchError::NoRoom,
+        })
+    }
+
+    fn hand_over(&mut self) -> Self {
+        self.split_off(0)
+    }
+
+    fn take_back(&mut self, held: Self) {
+        self.join(held);
     }
 }
 

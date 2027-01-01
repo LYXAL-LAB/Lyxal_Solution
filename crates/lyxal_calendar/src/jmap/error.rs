@@ -36,6 +36,7 @@ pub(super) fn search_error(error: SearchError) -> MethodError {
     let text = match error {
         SearchError::Failed(error) => return method_error(error),
         SearchError::NoRoom => return MethodErrorKind::RequestTooLarge.into(),
+        SearchError::Busy => return MethodErrorKind::ServerUnavailable.into(),
         SearchError::Unbounded => return MethodError::invalid_arguments(["filter"]),
         SearchError::TooLong => return MethodErrorKind::ExpandDurationTooLarge.into(),
         SearchError::TooWide(SearchLimit::Occurrences) => {

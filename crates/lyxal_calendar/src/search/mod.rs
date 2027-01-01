@@ -193,9 +193,12 @@ pub enum SearchError {
     /// Fenêtre à développer de plus de [`MAX_EXPANDED_DAYS`] jours.
     #[error("fenêtre à développer trop longue")]
     TooLong,
-    /// [`Room`] n'a pas donné la place demandée.
+    /// [`Room`] ne donne pas tant de place à une recherche.
     #[error("plus de place en mémoire pour ce qui est trouvé")]
     NoRoom,
+    /// Le nœud n'a plus de place pour l'instant.
+    #[error("plus de place en mémoire sur le nœud")]
+    Busy,
     /// Refus de la base ou panne.
     #[error(transparent)]
     Failed(#[from] CalendarError),
@@ -279,10 +282,13 @@ impl CalendarSearch {
     /// Toute la mémoire employée est demandée à `room` avant d'être prise : [`FIXED_BYTES`], ce qui
     /// est gardé de chaque page, et la lecture du plus gros texte ouvert. L'appelant la rend quand il
     /// a fini du résultat.
-    pub async fn run(
+    ///
+    /// Abandonnée, la recherche s'arrête après le calcul en cours, qui garde toute sa place jusque-là :
+    /// 4 Mio de textes, ou le reste de [`SearchLimits::work`].
+    pub async fn run<R: Room>(
         &self,
         mut search: EventSearch,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<Vec<EventHit>, SearchError> {
         let mut seen = Vec::new();
         search.sort.retain(|sort| {
@@ -299,17 +305,17 @@ impl CalendarSearch {
                 SearchLimit::Bytes => &self.counters.bytes,
                 SearchLimit::Occurrences => &self.counters.occurrences,
             },
-            Err(SearchError::NoRoom) => &self.counters.memory,
+            Err(SearchError::NoRoom | SearchError::Busy) => &self.counters.memory,
             Err(_) => return found,
         };
         counter.fetch_add(1, Relaxed);
         found
     }
 
-    async fn find(
+    async fn find<R: Room>(
         &self,
         search: EventSearch,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<Vec<EventHit>, SearchError> {
         if search.expand {
             let (after, before) = search.window().ok_or(SearchError::Unbounded)?;
@@ -317,7 +323,7 @@ impl CalendarSearch {
                 return Err(SearchError::TooLong);
             }
         }
-        take(room, FIXED_BYTES)?;
+        room.take(FIXED_BYTES)?;
         let search = Arc::new(search);
         let kept = self.scan(&search, room).await?;
         let (mut hits, mut unsure) = (Vec::with_capacity(kept.len()), Vec::new());
@@ -336,7 +342,7 @@ impl CalendarSearch {
         if search.expand && hits.len() > most {
             return Err(SearchLimit::Occurrences.into());
         }
-        Ok(blocking(move || {
+        Ok(blocking(room, move || {
             hits.sort_unstable();
             let hits = hits.into_iter().map(|hit| EventHit {
                 object: CalendarRecordId::new("calendar_object", hit.id),
@@ -348,10 +354,10 @@ impl CalendarSearch {
     }
 
     /// Événements des agendas que ce qui est en clair n'écarte pas.
-    async fn scan(
+    async fn scan<R: Room>(
         &self,
         search: &Arc<EventSearch>,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<BTreeMap<String, Kept>, SearchError> {
         let filter = &search.filter;
         let mut calendars = search.calendars.clone();
@@ -395,13 +401,13 @@ impl CalendarSearch {
                 let next = rest.split_off(rest.len().min(JUDGED));
                 let rows = std::mem::replace(&mut rest, next);
                 let search = search.clone();
-                let judged = blocking(move || {
+                let judged = blocking(room, move || {
                     let judged = rows.into_iter().map(|row| clear(row, &search));
                     judged.collect::<Result<Vec<_>, CalendarError>>()
                 });
                 let judged = judged.await??;
                 let held = judged.iter().filter_map(|(_, one)| one.as_ref());
-                take(room, held.map(Kept::bytes).sum())?;
+                room.take(held.map(Kept::bytes).sum())?;
                 for (id, one) in judged {
                     // Modifié entre deux pages, un événement revient : le dernier lu vaut
                     unsure += usize::from(matches!(one, Some(Kept::Unsure(_))));
@@ -423,11 +429,11 @@ impl CalendarSearch {
     }
 
     /// Ceux dont le texte remplit le filtre.
-    async fn open(
+    async fn open<R: Room>(
         &self,
         search: &Arc<EventSearch>,
         mut rest: Vec<EventRow>,
-        room: Room<'_>,
+        room: &mut R,
     ) -> Result<Vec<Hit>, SearchError> {
         let mut hits = Vec::new();
         // Sans développer, une série ne rend qu'une date par question
@@ -493,15 +499,15 @@ impl CalendarSearch {
             }
             // Les textes sont lus l'un après l'autre : la place du plus gros suffit
             let heaviest = opened.iter().map(Opened::weight).max().unwrap_or_default();
-            take(room, heaviest.saturating_sub(reading))?;
+            room.take(heaviest.saturating_sub(reading))?;
             reading = reading.max(heaviest);
             let count = u64::try_from(opened.len()).unwrap_or(u64::MAX);
             self.counters.opened.fetch_add(count, Relaxed);
             let search = search.clone();
-            let judged = blocking(move || judge_all(&opened, &search, budget)).await?;
+            let judged = blocking(room, move || judge_all(&opened, &search, budget)).await?;
             let (found, unreadable, left) = judged.ok_or(SearchLimit::Occurrences)?;
             self.counters.unreadable.fetch_add(unreadable, Relaxed);
-            take(room, found.iter().map(Hit::bytes).sum())?;
+            room.take(found.iter().map(Hit::bytes).sum())?;
             hits.extend(found);
             budget = left;
         }
@@ -532,16 +538,17 @@ fn readers(calendars: Vec<FoundCalendar>, own: &[Address]) -> HashMap<String, Ar
     readers.collect()
 }
 
-fn take(room: Room<'_>, bytes: u64) -> Result<(), SearchError> {
-    room(bytes).then_some(()).ok_or(SearchError::NoRoom)
-}
-
-/// Travail hors de la boucle asynchrone.
-pub(crate) async fn blocking<T: Send + 'static>(
+/// Travail hors de la boucle asynchrone. Il emporte toute la place de la recherche, et la rend avec son
+/// résultat ; si personne ne l'attend plus, une fois ce résultat libéré.
+async fn blocking<R: Room, T: Send + 'static>(
+    room: &mut R,
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, CalendarError> {
-    let done = tokio::task::spawn_blocking(work).await;
-    done.map_err(|_| CalendarError::Interrupted)
+    let held = room.hand_over();
+    let done = tokio::task::spawn_blocking(move || (work(), held)).await;
+    let (done, held) = done.map_err(|_| CalendarError::Interrupted)?;
+    room.take_back(held);
+    Ok(done)
 }
 
 /// Événement jugé sur ce qui est en clair, et son identifiant ; `None` : écarté.

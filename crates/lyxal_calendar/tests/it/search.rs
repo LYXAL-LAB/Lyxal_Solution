@@ -14,7 +14,7 @@ use lyxal_calendar::{
     search::{
         CalendarSearch,
         EventCondition::{self, *},
-        EventField, EventFilter, EventHit, EventOrder, EventSearch, EventSort, SearchCounts,
+        EventField, EventFilter, EventHit, EventOrder, EventSearch, EventSort, Room, SearchCounts,
         SearchError, SearchLimit, SearchLimits, Words, FIXED_BYTES,
     },
     CalendarStore,
@@ -25,8 +25,16 @@ use lyxal_dav::{
     tz::{Zone, ZoneResolver},
     Budget, Limits,
 };
+use lyxal_jmap::{
+    memory::{MemoryBudget, MemoryClass},
+    service::Meter,
+};
 use serde_json::json;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tokio::{
+    runtime::{Builder, Runtime},
+    sync::mpsc::{self, UnboundedSender},
+};
 
 const ZONES: [&str; 8] = [
     "UTC",
@@ -98,7 +106,39 @@ async fn searched(
     search: &CalendarSearch,
     asked: EventSearch,
 ) -> Result<Vec<EventHit>, SearchError> {
-    search.run(asked, &mut |_| true).await
+    search.run(asked, &mut Counted::free()).await
+}
+
+/// Compte ce qui est pris, dans une borne.
+struct Counted {
+    taken: u64,
+    most: u64,
+}
+
+impl Counted {
+    fn free() -> Self {
+        Self {
+            taken: 0,
+            most: u64::MAX,
+        }
+    }
+}
+
+impl Room for Counted {
+    fn take(&mut self, bytes: u64) -> Result<(), SearchError> {
+        self.taken += bytes;
+        let is_held = self.taken <= self.most;
+        is_held.then_some(()).ok_or(SearchError::NoRoom)
+    }
+
+    fn hand_over(&mut self) -> Self {
+        let taken = std::mem::take(&mut self.taken);
+        Self { taken, ..*self }
+    }
+
+    fn take_back(&mut self, held: Self) {
+        self.taken += held.taken;
+    }
 }
 
 fn asked(name: &str, calendars: &[CalendarRecordId], filter: EventFilter) -> EventSearch {
@@ -509,12 +549,9 @@ async fn what_is_kept_is_asked_for_first() {
         asked.sort = sort;
         let search = search(&bench);
         async move {
-            let mut taken = 0;
-            let room = &mut |bytes| {
-                taken += bytes;
-                taken <= most
-            };
-            let found = search.run(asked, room).await;
+            let mut room = Counted { taken: 0, most };
+            let found = search.run(asked, &mut room).await;
+            let taken = room.taken;
             (found.map(|hits| hits.len()), taken, search.counts())
         }
     };
@@ -847,4 +884,90 @@ async fn mesure_search() {
             (cpu_ms() - cpu) / 20
         );
     }
+}
+
+/// Place d'une requête JMAP, qui dit quand elle est confiée à un calcul.
+struct Watched {
+    meter: Meter,
+    handed: UnboundedSender<()>,
+}
+
+impl Room for Watched {
+    fn take(&mut self, bytes: u64) -> Result<(), SearchError> {
+        Room::take(&mut self.meter, bytes)
+    }
+
+    fn hand_over(&mut self) -> Self {
+        self.handed.send(()).unwrap();
+        Self {
+            meter: self.meter.hand_over(),
+            handed: self.handed.clone(),
+        }
+    }
+
+    fn take_back(&mut self, held: Self) {
+        self.meter.take_back(held.meter);
+    }
+}
+
+/// Ce qui est en clair, les textes puis le tri : abandonnée pendant chacun de ces calculs, une recherche
+/// garde sa mémoire comptée jusqu'à la fin du calcul. Un seul calcul à la fois pour la recherche, que
+/// l'essai retient.
+#[test]
+fn an_abandoned_search_keeps_its_memory_until_its_work_ends() {
+    let base = Runtime::new().unwrap();
+    let node = Builder::new_multi_thread()
+        .enable_all()
+        .worker_threads(1)
+        .max_blocking_threads(1)
+        .build()
+        .unwrap();
+    let tried = async {
+        let (bench, _owner, places) = filled().await;
+        // Du seul fil du nœud : après que la recherche a lancé son calcul
+        let occupied = || {
+            node.spawn(async {
+                let (free, wait) = std::sync::mpsc::channel::<()>();
+                tokio::task::spawn_blocking(move || wait.recv());
+                free
+            })
+        };
+        let filter = EventFilter::Is(words(EventField::Any, "a"));
+        let asked = asked("jean", &places, filter);
+        let search = search(&bench);
+        // La clé des textes est alors en mémoire : la base trie pour la lire, hors de sa boucle aussi
+        let mut room = Counted::free();
+        let found = search.run(asked.clone(), &mut room).await;
+        assert!(!found.unwrap().is_empty());
+        for step in 1..=3 {
+            let (search, asked) = (search.clone(), asked.clone());
+            let budget = MemoryBudget::new(64 << 20);
+            let (handed, mut given) = mpsc::unbounded_channel();
+            let meter = Meter::new(budget.reservation(MemoryClass::Read, 64 << 20));
+            let mut room = Watched { meter, handed };
+            let mut free = occupied().await.unwrap();
+            let task = node.spawn(async move {
+                let found = search.run(asked, &mut room).await;
+                found.map(|found| found.len())
+            });
+            for _ in 1..step {
+                given.recv().await.unwrap();
+                let next = occupied().await.unwrap();
+                free.send(()).unwrap();
+                free = next;
+            }
+            given.recv().await.unwrap();
+            task.abort();
+            assert!(task.await.unwrap_err().is_cancelled(), "{step}");
+            let used = budget.used();
+            assert!(used >= FIXED_BYTES, "{step} {used}");
+            free.send(()).unwrap();
+            // Le calcul fini, tout est rendu
+            while budget.used() > 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        }
+    };
+    base.block_on(async { tokio::time::timeout(Duration::from_secs(120), tried).await })
+        .unwrap();
 }

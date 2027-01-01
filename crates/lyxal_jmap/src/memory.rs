@@ -175,7 +175,8 @@ impl MemoryReservation {
     }
 
     /// Sépare ce qui dépasse `bytes` octets (arrondis au pas supérieur) dans une réservation à part,
-    /// à remettre à un travail qui survit à celui-ci. Le budget ne change pas.
+    /// à remettre à un travail qui survit à celui-ci : elle a pour plafond ce qui reste de celui-ci.
+    /// Le budget ne change pas.
     pub fn split_off(&mut self, bytes: u64) -> Self {
         let keep = bytes.next_multiple_of(MEMORY_GRANULE).min(self.reserved);
         let moved = self.reserved - keep;
@@ -183,9 +184,14 @@ impl MemoryReservation {
         Self {
             budget: self.budget.clone(),
             class: self.class,
-            limit: self.limit,
+            limit: self.limit.saturating_sub(bytes),
             reserved: moved,
         }
+    }
+
+    /// Reprend une réservation issue de [`Self::split_off`].
+    pub fn join(&mut self, mut part: Self) {
+        self.reserved += std::mem::take(&mut part.reserved);
     }
 
     /// Octets réservés.

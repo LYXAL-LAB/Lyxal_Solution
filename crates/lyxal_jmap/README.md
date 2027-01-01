@@ -44,7 +44,9 @@ par pas de 64 Kio rendues à la libération. La somme réservée ne dépasse jam
 
 Un module écrit un `JmapService` (capacités, méthodes, permission, ouverture des comptes) et un
 `JmapScope` par compte (méthodes et contenus). `JmapServer` exécute les appels dans l'ordre, applique
-les références et compte tout dans un même `Meter`. Une méthode dispose de 30 s.
+les références et compte tout dans un même `Meter`. Une méthode dispose de 30 s. Un calcul fait hors de
+la boucle asynchrone emporte sa mémoire (`Meter::blocking`, ou `split_off` et `join`) : abandonné, il la garde comptée
+jusqu'à sa fin.
 
 * **Comptes.** Un service ouvre le compte de la personne, un au plus, et ceux qui lui sont partagés.
   Le compte personnel est **un seul** pour le client : chaque service y ajoute ses capacités, sous
