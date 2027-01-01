@@ -2338,7 +2338,7 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 | :--- | :-: | :-: |
 | Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 125 / 138 / 178 ms |
 | Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
-| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 1,0 % sans connexion) | pas remesuré | 1,3 % |
+| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 à 1,0 % sans connexion) | 1,5 % | 1,3 % |
 | Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |
 | Les 1 000 reviennent d'un coup : ouverture p50 / p95 / max | 31 / 63 / 133 s | 20 / 60 / 66 s |
 | Pendant cette vague, connexion IMAP neuve, p50 / p95 | 154 / 503 ms | 234 / 727 ms |
