@@ -1,0 +1,623 @@
+{
+  "operations": [
+    {
+      "id": "snippet_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de morceaux",
+        "en": "List snippet folders"
+      },
+      "input": {
+        "fields": {
+          "q_workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "snippet_folders"
+        ],
+        "query": {
+          "q[workspace_id]": "input.q_workspace_id",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/meta/next_page",
+        "items": "/snippet_folders"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/snippet_folders",
+        "key": "snippet_folders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de morceaux",
+        "en": "Create a snippet folder"
+      },
+      "input": {
+        "fields": {
+          "snippet_folder": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "workspace_id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "snippet_folders"
+        ],
+        "body": {
+          "json": {
+            "snippet_folder": "input.snippet_folder"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de morceaux",
+        "en": "Get a snippet folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "snippet_folders",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_folder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer un dossier de morceaux",
+        "en": "Rename a snippet folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "snippet_folder": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "snippet_folders",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "snippet_folder": "input.snippet_folder"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_folder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier et ses morceaux",
+        "en": "Delete a snippet folder and its snippets"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "snippet_folders",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les morceaux réutilisables",
+        "en": "List snippets"
+      },
+      "input": {
+        "fields": {
+          "q_workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "q_folders": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "q_search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "snippets"
+        ],
+        "query": {
+          "q[workspace_id]": "input.q_workspace_id",
+          "q[folders]": "input.q_folders",
+          "page": "input.page",
+          "sort": "input.sort",
+          "q[search]": "input.q_search"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/meta/next_page",
+        "items": "/snippets"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/snippets",
+        "key": "snippets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un morceau réutilisable",
+        "en": "Create a snippet"
+      },
+      "input": {
+        "fields": {
+          "snippet": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "workspace_id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "snippet_folder_id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "snippets"
+        ],
+        "body": {
+          "json": {
+            "snippet": "input.snippet"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un morceau réutilisable",
+        "en": "Get a snippet"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "snippets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un morceau réutilisable",
+        "en": "Update a snippet"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "snippet": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "workspace_id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "snippet_folder_id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "snippets",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "snippet": "input.snippet"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un morceau réutilisable",
+        "en": "Delete a snippet"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "snippets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

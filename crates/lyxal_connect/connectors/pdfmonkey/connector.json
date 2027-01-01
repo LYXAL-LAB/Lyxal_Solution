@@ -1,0 +1,78 @@
+{
+  "id": "pdfmonkey",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.pdfmonkey.name",
+    "description": "connect.pdfmonkey.description"
+  },
+  "categories": [
+    "documents"
+  ],
+  "stability": "beta",
+  "documentation": "https://pdfmonkey.io/docs/api",
+  "hosts": {
+    "exact": [
+      "api.pdfmonkey.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.pdfmonkey.io/api/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "snippets",
+      "labels": {
+        "fr": "Morceaux réutilisables",
+        "en": "Snippets"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "documents_generated",
+      "kind": "polling",
+      "operation": "document_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.pdfmonkey.documents_generated"
+      }
+    }
+  ]
+}

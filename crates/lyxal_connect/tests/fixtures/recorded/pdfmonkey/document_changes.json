@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "2026-12-30T10:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/document_cards",
+    "query": {
+      "q[updated_since]": "2026-12-30T09:50:00Z",
+      "page[number]": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "document_cards": [
+        {
+          "id": "doc-a",
+          "app_id": "espace-a",
+          "document_template_id": "modele-a",
+          "filename": "facture.pdf",
+          "download_url": "https://exemple.test/f",
+          "meta": "{}",
+          "output_type": "pdf",
+          "status": "success",
+          "updated_at": "2026-12-30T10:12:47.579Z"
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "next_page": 2,
+        "prev_page": null,
+        "total_pages": 2
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "doc-a|success|2026-12-30T10:12:47.579Z",
+        "at": "2026-12-30T10:12:47.579Z",
+        "type": "document.success",
+        "data": {
+          "document_id": "doc-a",
+          "status": "success",
+          "workspace_id": "espace-a",
+          "template_id": "modele-a",
+          "filename": "facture.pdf",
+          "output_type": "pdf",
+          "updated_at": "2026-12-30T10:12:47.579Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "number": 2,
+    "top": "2026-12-30T10:12:47.579Z"
+  }
+}

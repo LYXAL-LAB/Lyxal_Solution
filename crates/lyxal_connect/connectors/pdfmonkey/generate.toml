@@ -1,0 +1,134 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur pdfmonkey (lot P14 ; plan §17.64).
+# PDFMonkey : documents PDF et images produits depuis un modèle et des données.
+#
+# Description écrite par Lyxal d'après la référence publique (https://pdfmonkey.io/docs/api, lue le 2027-01-01), gardée
+# hors du dépôt : plan §17.64, « Descriptions tierces et préparation ».
+#
+# Adresses de téléchargement, d'aperçu et de partage jamais rendues (elles donnent le fichier sans clé). Mot de passe d'un
+# PDF (clé _password des métadonnées) ni demandé ni rendu : un secret ne passe pas par une opération. Clés libres des
+# métadonnées non offertes pour la même raison.
+#
+# Webhooks non repris : leur corps porte les adresses signées du document.
+
+keep = ["account_whoami", "document_changes"]
+
+[connector]
+id = "pdfmonkey"
+version = "0.1.0"
+stability = "beta"
+categories = ["documents"]
+documentation = "https://pdfmonkey.io/docs/api"
+base_url = "https://api.pdfmonkey.io/api/v1"
+
+[source]
+url = "https://pdfmonkey.io/docs/api (référence publique lue le 2027-01-01 ; description écrite par Lyxal)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Aucune limite chiffrée par PDFMonkey : débit prudent
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[errors]
+style = "http_status"
+
+[inputs]
+free_objects = ["payload"]
+
+[pagination.operations]
+document_list = { style = "page_token", param = "page[number]", next = "/meta/next_page", items = "/document_cards" }
+template_list = { style = "page_token", param = "page", next = "/meta/next_page", items = "/document_template_cards" }
+engine_list = { style = "page_token", param = "page", next = "/meta/next_page", items = "/pdf_engines" }
+snippet_list = { style = "page_token", param = "page", next = "/meta/next_page", items = "/snippets" }
+snippet_folder_list = { style = "page_token", param = "page", next = "/meta/next_page", items = "/snippet_folders" }
+
+# meta : métadonnées d'un document en texte, qui peuvent porter le mot de passe du PDF (_password)
+[secrets]
+redact = ["auth_token", "download_url", "preview_url", "public_share_link"]
+
+[secrets.operations]
+document_list = ["/document_cards/*/meta"]
+document_status_get = ["/document_card/meta"]
+document_get = ["/document/meta"]
+document_create = ["/document/meta"]
+document_update = ["/document/meta"]
+
+
+[writes]
+sensitive = ["document_delete", "template_delete", "snippet_delete", "snippet_folder_delete"]
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.snippets]
+fr = "Morceaux réutilisables"
+en = "Snippets"
+
+[labels_fr]
+document_create = "Créer un document"
+document_delete = "Supprimer un document"
+document_get = "Lire un document et ses données"
+document_list = "Lister les documents"
+document_status_get = "Lire l'état d'un document"
+document_update = "Modifier ou produire un document"
+engine_list = "Lister les moteurs PDF"
+snippet_create = "Créer un morceau réutilisable"
+snippet_delete = "Supprimer un morceau réutilisable"
+snippet_folder_create = "Créer un dossier de morceaux"
+snippet_folder_delete = "Supprimer un dossier et ses morceaux"
+snippet_folder_get = "Lire un dossier de morceaux"
+snippet_folder_list = "Lister les dossiers de morceaux"
+snippet_folder_update = "Renommer un dossier de morceaux"
+snippet_get = "Lire un morceau réutilisable"
+snippet_list = "Lister les morceaux réutilisables"
+snippet_update = "Modifier un morceau réutilisable"
+template_create = "Créer un modèle"
+template_delete = "Supprimer un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_update = "Modifier un modèle"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /document_templates/{id}" = "template_delete"
+"DELETE /documents/{id}" = "document_delete"
+"DELETE /snippet_folders/{id}" = "snippet_folder_delete"
+"DELETE /snippets/{id}" = "snippet_delete"
+"GET /document_cards" = "document_list"
+"GET /document_cards/{id}" = "document_status_get"
+"GET /document_template_cards" = "template_list"
+"GET /document_templates/{id}" = "template_get"
+"GET /documents/{id}" = "document_get"
+"GET /engines" = "engine_list"
+"GET /snippet_folders" = "snippet_folder_list"
+"GET /snippet_folders/{id}" = "snippet_folder_get"
+"GET /snippets" = "snippet_list"
+"GET /snippets/{id}" = "snippet_get"
+"POST /document_templates" = "template_create"
+"POST /documents" = "document_create"
+"POST /snippet_folders" = "snippet_folder_create"
+"POST /snippets" = "snippet_create"
+"PUT /document_templates/{id}" = "template_update"
+"PUT /documents/{id}" = "document_update"
+"PUT /snippet_folders/{id}" = "snippet_folder_update"
+"PUT /snippets/{id}" = "snippet_update"
