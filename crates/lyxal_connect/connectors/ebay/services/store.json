@@ -1,0 +1,409 @@
+{
+  "operations": [
+    {
+      "id": "store_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Lire la boutique",
+        "en": "Get store"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_category_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Lister les catégories de la boutique",
+        "en": "Get store categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "categories"
+        ]
+      },
+      "output": {
+        "pointer": "/storeCategories",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_category_create",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Créer une catégorie de la boutique",
+        "en": "Add store category"
+      },
+      "input": {
+        "fields": {
+          "category_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "destination_parent_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "listing_destination_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "categories"
+        ],
+        "body": {
+          "json": {
+            "categoryName": "input.category_name",
+            "destinationParentCategoryId": "input.destination_parent_category_id",
+            "listingDestinationCategoryId": "input.listing_destination_category_id"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_category_move",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Déplacer une catégorie de la boutique",
+        "en": "Move store category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "destination_parent_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "listing_destination_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "categories",
+          "move_category"
+        ],
+        "body": {
+          "json": {
+            "categoryId": "input.category_id",
+            "destinationParentCategoryId": "input.destination_parent_category_id",
+            "listingDestinationCategoryId": "input.listing_destination_category_id"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_category_rename",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Renommer une catégorie de la boutique",
+        "en": "Rename store category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "categories",
+          "input.category_id"
+        ],
+        "body": {
+          "json": {
+            "categoryName": "input.category_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_category_delete",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Supprimer une catégorie de la boutique",
+        "en": "Delete store category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_destination_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "categories",
+          "input.category_id"
+        ],
+        "body": {
+          "json": {
+            "listingDestinationCategoryId": "input.listing_destination_category_id"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_task_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Lister les traitements de la boutique",
+        "en": "Get store tasks"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "tasks"
+        ]
+      },
+      "output": {
+        "pointer": "/task",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "store_task_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.stores"
+      ],
+      "labels": {
+        "fr": "Lire un traitement de la boutique",
+        "en": "Get store task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "stores",
+          "v1",
+          "store",
+          "tasks",
+          "input.task_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

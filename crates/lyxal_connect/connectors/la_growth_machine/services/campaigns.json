@@ -1,0 +1,1318 @@
+{
+  "operations": [
+    {
+      "id": "campaign_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes",
+        "en": "Get Campaigns"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "skip": "input.skip",
+          "status": "input.status",
+          "search": "input.search"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "items": "/campaigns",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/campaigns",
+        "key": "campaigns"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de campagne",
+        "en": "Get Public Campaigns"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "recommended",
+                    "featured"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "public"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "output": {
+        "pointer": "/campaigns",
+        "key": "public"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne",
+        "en": "Get Campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer une campagne",
+        "en": "Duplicate a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "duplicate"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_launch",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une campagne",
+        "en": "Launch Campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "launch"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une campagne",
+        "en": "Get Campaign Messages"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "messages"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_message_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un message d'une campagne",
+        "en": "Edit a campaign message"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject_new_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "messages",
+          "input.template_id"
+        ],
+        "body": {
+          "json": {
+            "newHtml": "input.new_html",
+            "subjectNewHtml": "input.subject_new_html"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_reply_agent_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de l'agent de réponse d'une campagne",
+        "en": "Get Campaign Reply Agent"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reply-agent"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_reply_agent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler l'agent de réponse d'une campagne",
+        "en": "Update Campaign Reply Agent"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "slack_channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reply-agent"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "slackChannel": "input.slack_channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une campagne",
+        "en": "Update Campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "audience_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "enrich": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_reschedule_out_of_office": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hubspot": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "pipedrive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_already_contacted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_emoji_only_reply": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "settings"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "audienceId": "input.audience_id",
+            "identityId": "input.identity_id",
+            "enrich": "input.enrich",
+            "autoRescheduleOutOfOffice": "input.auto_reschedule_out_of_office",
+            "hubspot": "input.hubspot",
+            "pipedrive": "input.pipedrive",
+            "skipAlreadyContacted": "input.skip_already_contacted",
+            "ignoreEmojiOnlyReply": "input.ignore_emoji_only_reply"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_stats_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques d'une campagne",
+        "en": "Get Campaign Stats"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "stats"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_lead_stats_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statistiques par contact d'une campagne",
+        "en": "Get Campaign Leads Stats"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "get_leads_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "statsleads"
+        ],
+        "query": {
+          "getLeadsAfter": "input.get_leads_after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "getLeadsAfter",
+        "next": "/leads/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/leads",
+        "key": "statsleads"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre ou reprendre une campagne",
+        "en": "Update Campaign Status"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PAUSED",
+                    "RUNNING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "status"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_step_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étapes d'une campagne",
+        "en": "Get Campaign Steps"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "steps"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "steps"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts qui ont leur propre message à une étape",
+        "en": "List the leads with their own message on a step"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "steps",
+          "input.step_id",
+          "lead-messages"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/nextCursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "lead_messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_message_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le message propre à un contact",
+        "en": "Get a lead's message on a step"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "steps",
+          "input.step_id",
+          "lead-messages",
+          "input.lead_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_message_write",
+      "effect": "write",
+      "labels": {
+        "fr": "Écrire le message propre à un contact",
+        "en": "Write a lead's own message on a step"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject_new_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "steps",
+          "input.step_id",
+          "lead-messages",
+          "input.lead_id"
+        ],
+        "body": {
+          "json": {
+            "newHtml": "input.new_html",
+            "subjectNewHtml": "input.subject_new_html"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_message_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le message propre à un contact",
+        "en": "Delete a lead's message on a step"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "steps",
+          "input.step_id",
+          "lead-messages",
+          "input.lead_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_step_message_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un message à une étape vide",
+        "en": "Add a message to an empty campaign step"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject_new_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "steps",
+          "input.step_id",
+          "message"
+        ],
+        "body": {
+          "json": {
+            "newHtml": "input.new_html",
+            "subjectNewHtml": "input.subject_new_html"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

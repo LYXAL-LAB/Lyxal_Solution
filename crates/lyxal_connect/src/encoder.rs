@@ -151,7 +151,7 @@ pub fn mime_base64url(value: &Value) -> ConnectResult<Value> {
 }
 
 /// Type de contenu d'une partie : `type/sous-type`, caractères d'en-tête seulement.
-fn content_type_valid(text: &str) -> bool {
+pub(crate) fn content_type_valid(text: &str) -> bool {
     !text.is_empty()
         && text.len() <= 255
         && text.contains('/')
@@ -182,7 +182,7 @@ fn base64_content(value: &Value) -> ConnectResult<Vec<u8>> {
 
 /// Nom d'un champ ou d'un fichier d'un formulaire : texte de 1 à 255 octets sans guillemet,
 /// barre oblique inverse ni caractère de contrôle (il est écrit entre guillemets).
-fn form_name_valid(name: &str) -> bool {
+pub(crate) fn form_name_valid(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255
         && !name

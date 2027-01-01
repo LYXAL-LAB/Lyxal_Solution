@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "catalogue_id": 123,
+    "account_id": 1,
+    "product": {
+      "sku": "product_123",
+      "name": "T-shirt",
+      "price": 19.99
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1.0/catalogues/123/products",
+    "query": {
+      "account_id": "1"
+    },
+    "body_json": [
+      {
+        "sku": "product_123",
+        "name": "T-shirt",
+        "price": 19.99
+      }
+    ],
+    "headers": {
+      "authorization": "jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 207,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "product_id_value": "product_123",
+        "status": "rejected",
+        "errors": [
+          "Unknown attributes for catalogue schema: qrice."
+        ]
+      }
+    ]
+  },
+  "error": "CONNECT_REMOTE_REJECTED",
+  "provider_code": "PRODUCT_REJECTED"
+}

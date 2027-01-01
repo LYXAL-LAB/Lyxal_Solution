@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/payment/coupons",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 1,
+          "innerName": "exemple",
+          "code": "exemple",
+          "discountAmount": 2,
+          "discountType": "fixed",
+          "expirationDate": "2026-01-15T10:00:00Z",
+          "limitOfUse": 1,
+          "active": false,
+          "currency": "aud"
+        }
+      ],
+      "hasMore": true
+    }
+  },
+  "output": {
+    "coupons": [
+      {
+        "id": 1,
+        "innerName": "exemple",
+        "code": "exemple",
+        "discountAmount": 2,
+        "discountType": "fixed",
+        "expirationDate": "2026-01-15T10:00:00Z",
+        "limitOfUse": 1,
+        "active": false,
+        "currency": "aud"
+      }
+    ]
+  },
+  "next": {
+    "startingAfter": "1"
+  }
+}

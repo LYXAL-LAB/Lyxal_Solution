@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "orderline_id": 1,
+    "imei": "153124587625348",
+    "serial_number": "SN-ABC123XYZ"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/ws/orderlines/1",
+    "query": {},
+    "body_json": {
+      "imei": "153124587625348",
+      "serial_number": "SN-ABC123XYZ"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,135 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "identifiers": {
+      "custom_id": "client@exemple.test"
+    },
+    "attributes": {
+      "$email_address": "client@exemple.test",
+      "$email_marketing": "subscribed",
+      "$phone_number": "+33612345678",
+      "$sms_marketing": "unsubscribed",
+      "$language": "en",
+      "$region": "FR",
+      "$timezone": "Europe/Paris",
+      "$email_open_tracking_consent": "granted",
+      "firstname": "Jane",
+      "date(birthdate)": "1989-07-20T00:00:00Z",
+      "interests": [
+        "bikes",
+        "cinema"
+      ],
+      "reward_programs": {
+        "$add": [
+          "premium_customer"
+        ]
+      },
+      "$topic_preferences": {
+        "$add": [
+          "sport",
+          "tech"
+        ]
+      }
+    },
+    "events": [
+      {
+        "name": "added_to_cart",
+        "attributes": {
+          "$label": "pumpkin",
+          "quantity": 5,
+          "unit_price": 3.99,
+          "$tags": [
+            "fruits",
+            "organic",
+            "on_sale"
+          ]
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/profiles/update",
+    "query": {},
+    "body_json": [
+      {
+        "identifiers": {
+          "custom_id": "client@exemple.test"
+        },
+        "attributes": {
+          "$email_address": "client@exemple.test",
+          "$email_marketing": "subscribed",
+          "$phone_number": "+33612345678",
+          "$sms_marketing": "unsubscribed",
+          "$language": "en",
+          "$region": "FR",
+          "$timezone": "Europe/Paris",
+          "$email_open_tracking_consent": "granted",
+          "firstname": "Jane",
+          "date(birthdate)": "1989-07-20T00:00:00Z",
+          "interests": [
+            "bikes",
+            "cinema"
+          ],
+          "reward_programs": {
+            "$add": [
+              "premium_customer"
+            ]
+          },
+          "$topic_preferences": {
+            "$add": [
+              "sport",
+              "tech"
+            ]
+          }
+        },
+        "events": [
+          {
+            "name": "added_to_cart",
+            "attributes": {
+              "$label": "pumpkin",
+              "quantity": 5,
+              "unit_price": 3.99,
+              "$tags": [
+                "fruits",
+                "organic",
+                "on_sale"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "index": 0,
+          "errors": [
+            {
+              "reason": "invalid"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

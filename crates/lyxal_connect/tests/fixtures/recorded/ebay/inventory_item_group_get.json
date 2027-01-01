@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "inventory_item_group_key": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sell/inventory/v1/inventory_item_group/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "aspects": "exemple",
+      "description": "exemple",
+      "imageUrls": [
+        "exemple"
+      ],
+      "inventoryItemGroupKey": "exemple",
+      "subtitle": "exemple",
+      "title": "exemple",
+      "variantSKUs": [
+        "exemple"
+      ],
+      "variesBy": {
+        "aspectsImageVariesBy": [
+          "exemple"
+        ],
+        "specifications": [
+          {
+            "name": "exemple",
+            "values": []
+          }
+        ]
+      },
+      "videoIds": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "aspects": "exemple",
+    "description": "exemple",
+    "imageUrls": [
+      "exemple"
+    ],
+    "inventoryItemGroupKey": "exemple",
+    "subtitle": "exemple",
+    "title": "exemple",
+    "variantSKUs": [
+      "exemple"
+    ],
+    "variesBy": {
+      "aspectsImageVariesBy": [
+        "exemple"
+      ],
+      "specifications": [
+        {
+          "name": "exemple",
+          "values": []
+        }
+      ]
+    },
+    "videoIds": [
+      "exemple"
+    ]
+  }
+}

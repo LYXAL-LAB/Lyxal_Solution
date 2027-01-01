@@ -1,0 +1,236 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "origin_country_code": "DE",
+    "origin_postal_code": "10703",
+    "destination_country_code": "US",
+    "destination_state_province": "NH",
+    "destination_city_name": "MANCHESTER",
+    "destination_postal_code": "03104",
+    "ship_date": "2019-05-01",
+    "weight": 10.5,
+    "weight_unit_of_measure": "LBS",
+    "shipment_contents_value": 10.5,
+    "shipment_contents_currency_code": "USD",
+    "bill_type": "03",
+    "avv_flag": true,
+    "number_of_packages": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/shipments/v1/transittimes",
+    "query": {},
+    "body_json": {
+      "originCountryCode": "DE",
+      "originPostalCode": "10703",
+      "destinationCountryCode": "US",
+      "destinationStateProvince": "NH",
+      "destinationCityName": "MANCHESTER",
+      "destinationPostalCode": "03104",
+      "shipDate": "2019-05-01",
+      "weight": 10.5,
+      "weightUnitOfMeasure": "LBS",
+      "shipmentContentsValue": 10.5,
+      "shipmentContentsCurrencyCode": "USD",
+      "billType": "03",
+      "avvFlag": true,
+      "numberOfPackages": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "validationList": {
+        "invalidFieldList": [
+          "exemple"
+        ],
+        "invalidFieldListCodes": [
+          "exemple"
+        ],
+        "destinationAmbiguous": false,
+        "originAmbiguous": false
+      },
+      "destinationPickList": [
+        {
+          "countryName": "exemple",
+          "countryCode": "exemple",
+          "stateProvince": "exemple",
+          "city": "exemple",
+          "town": "exemple",
+          "postalCode": "exemple",
+          "postalCodeLow": "exemple",
+          "postalCodeHigh": "exemple"
+        }
+      ],
+      "originPickList": [
+        {
+          "countryName": "exemple",
+          "countryCode": "exemple",
+          "stateProvince": "exemple",
+          "city": "exemple",
+          "town": "exemple",
+          "postalCode": "exemple",
+          "postalCodeLow": "exemple",
+          "postalCodeHigh": "exemple"
+        }
+      ],
+      "emsResponse": {
+        "shipDate": "exemple",
+        "shipTime": "exemple",
+        "serviceLevel": "exemple",
+        "billType": "exemple",
+        "dutyType": "exemple",
+        "residentialIndicator": "exemple",
+        "destinationCountryName": "exemple",
+        "destinationCountryCode": "exemple",
+        "destinationPostalCode": "exemple",
+        "destinationPostalCodeLow": "exemple",
+        "destinationPostalCodeHigh": "exemple",
+        "destinationStateProvince": "exemple",
+        "destinationCityName": "exemple",
+        "originCountryName": "exemple",
+        "originCountryCode": "exemple",
+        "originPostalCode": "exemple",
+        "originPostalCodeLow": "exemple",
+        "originPostalCodeHigh": "exemple",
+        "originStateProvince": "exemple",
+        "originCityName": "exemple",
+        "weight": "exemple",
+        "weightUnitOfMeasure": "exemple",
+        "shipmentContentsValue": "exemple",
+        "shipmentContentsCurrencyCode": "exemple",
+        "guaranteeSuspended": false,
+        "numberOfServices": 1,
+        "services": [
+          {
+            "serviceLevel": "exemple",
+            "serviceLevelDescription": "exemple",
+            "shipDate": "exemple",
+            "deliveryDate": "exemple",
+            "commitTime": "exemple",
+            "deliveryTime": "exemple",
+            "deliveryDayOfWeek": "exemple",
+            "nextDayPickupIndicator": "exemple",
+            "saturdayPickupIndicator": "exemple",
+            "saturdayDeliveryDate": "exemple",
+            "saturdayDeliveryTime": "exemple",
+            "serviceRemarksText": "exemple",
+            "guaranteeIndicator": "exemple",
+            "totalTransitDays": 1,
+            "businessTransitDays": 1,
+            "restDaysCount": 1,
+            "holidayCount": 1,
+            "delayCount": 1,
+            "pickupDate": "exemple",
+            "pickupTime": "exemple",
+            "cstccutoffTime": "exemple",
+            "poddate": "exemple",
+            "poddays": 1
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "validationList": {
+      "invalidFieldList": [
+        "exemple"
+      ],
+      "invalidFieldListCodes": [
+        "exemple"
+      ],
+      "destinationAmbiguous": false,
+      "originAmbiguous": false
+    },
+    "destinationPickList": [
+      {
+        "countryName": "exemple",
+        "countryCode": "exemple",
+        "stateProvince": "exemple",
+        "city": "exemple",
+        "town": "exemple",
+        "postalCode": "exemple",
+        "postalCodeLow": "exemple",
+        "postalCodeHigh": "exemple"
+      }
+    ],
+    "originPickList": [
+      {
+        "countryName": "exemple",
+        "countryCode": "exemple",
+        "stateProvince": "exemple",
+        "city": "exemple",
+        "town": "exemple",
+        "postalCode": "exemple",
+        "postalCodeLow": "exemple",
+        "postalCodeHigh": "exemple"
+      }
+    ],
+    "emsResponse": {
+      "shipDate": "exemple",
+      "shipTime": "exemple",
+      "serviceLevel": "exemple",
+      "billType": "exemple",
+      "dutyType": "exemple",
+      "residentialIndicator": "exemple",
+      "destinationCountryName": "exemple",
+      "destinationCountryCode": "exemple",
+      "destinationPostalCode": "exemple",
+      "destinationPostalCodeLow": "exemple",
+      "destinationPostalCodeHigh": "exemple",
+      "destinationStateProvince": "exemple",
+      "destinationCityName": "exemple",
+      "originCountryName": "exemple",
+      "originCountryCode": "exemple",
+      "originPostalCode": "exemple",
+      "originPostalCodeLow": "exemple",
+      "originPostalCodeHigh": "exemple",
+      "originStateProvince": "exemple",
+      "originCityName": "exemple",
+      "weight": "exemple",
+      "weightUnitOfMeasure": "exemple",
+      "shipmentContentsValue": "exemple",
+      "shipmentContentsCurrencyCode": "exemple",
+      "guaranteeSuspended": false,
+      "numberOfServices": 1,
+      "services": [
+        {
+          "serviceLevel": "exemple",
+          "serviceLevelDescription": "exemple",
+          "shipDate": "exemple",
+          "deliveryDate": "exemple",
+          "commitTime": "exemple",
+          "deliveryTime": "exemple",
+          "deliveryDayOfWeek": "exemple",
+          "nextDayPickupIndicator": "exemple",
+          "saturdayPickupIndicator": "exemple",
+          "saturdayDeliveryDate": "exemple",
+          "saturdayDeliveryTime": "exemple",
+          "serviceRemarksText": "exemple",
+          "guaranteeIndicator": "exemple",
+          "totalTransitDays": 1,
+          "businessTransitDays": 1,
+          "restDaysCount": 1,
+          "holidayCount": 1,
+          "delayCount": 1,
+          "pickupDate": "exemple",
+          "pickupTime": "exemple",
+          "cstccutoffTime": "exemple",
+          "poddate": "exemple",
+          "poddays": 1
+        }
+      ]
+    }
+  }
+}

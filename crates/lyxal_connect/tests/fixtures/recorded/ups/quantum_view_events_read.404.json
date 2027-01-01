@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "quantum_view_request": {
+      "Request": {
+        "TransactionReference": {},
+        "RequestAction": "QVEvents"
+      },
+      "SubscriptionRequest": [
+        {
+          "Name": "OutboundXML",
+          "FileName": [
+            "220104_140019001"
+          ]
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/quantumview/v3/events",
+    "query": {},
+    "body_json": {
+      "QuantumViewRequest": {
+        "Request": {
+          "TransactionReference": {},
+          "RequestAction": "QVEvents"
+        },
+        "SubscriptionRequest": [
+          {
+            "Name": "OutboundXML",
+            "FileName": [
+              "220104_140019001"
+            ]
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "errors": {
+          "0": {
+            "code": "not_found"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

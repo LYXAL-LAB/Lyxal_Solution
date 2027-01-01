@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "export_type": "ATTRIBUTES",
+    "attributes": [
+      "$email_address",
+      "$language",
+      "firstname",
+      "is_premium"
+    ],
+    "identifiers": [
+      "custom_id",
+      "installation_ids"
+    ],
+    "filter": {
+      "segment": "MY-SEGMENT-CODE"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/profiles/export",
+    "query": {},
+    "body_json": {
+      "export_type": "ATTRIBUTES",
+      "attributes": [
+        "$email_address",
+        "$language",
+        "firstname",
+        "is_premium"
+      ],
+      "identifiers": [
+        "custom_id",
+        "installation_ids"
+      ],
+      "filter": {
+        "segment": "MY-SEGMENT-CODE"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error_code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,503 @@
+{
+  "operations": [
+    {
+      "id": "category_tree_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire l'arbre des catégories",
+        "en": "Get category tree"
+      },
+      "input": {
+        "fields": {
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "category_subtree_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire une branche de l'arbre des catégories",
+        "en": "Get category subtree"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id",
+          "get_category_subtree"
+        ],
+        "query": {
+          "category_id": "input.category_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "category_suggestion_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Proposer des catégories pour un produit",
+        "en": "Get category suggestions"
+      },
+      "input": {
+        "fields": {
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id",
+          "get_category_suggestions"
+        ],
+        "query": {
+          "q": "input.q"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "category_compatibility_property_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les critères de compatibilité d'une catégorie",
+        "en": "Get compatibility properties"
+      },
+      "input": {
+        "fields": {
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id",
+          "get_compatibility_properties"
+        ],
+        "query": {
+          "category_id": "input.category_id"
+        }
+      },
+      "output": {
+        "pointer": "/compatibilityProperties",
+        "key": "properties"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "category_compatibility_value_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs d'un critère de compatibilité",
+        "en": "Get compatibility property values"
+      },
+      "input": {
+        "fields": {
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "compatibility_property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id",
+          "get_compatibility_property_values"
+        ],
+        "query": {
+          "compatibility_property": "input.compatibility_property",
+          "category_id": "input.category_id",
+          "filter": "input.filter"
+        }
+      },
+      "output": {
+        "pointer": "/compatibilityPropertyValues",
+        "key": "values"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "expired_category_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les catégories remplacées",
+        "en": "Get expired categories"
+      },
+      "input": {
+        "fields": {
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id",
+          "get_expired_categories"
+        ]
+      },
+      "output": {
+        "pointer": "/expiredCategories",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "category_aspect_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/metadata.insights"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les caractéristiques d'une catégorie",
+        "en": "Get item aspects for category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_tree_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "category_tree",
+          "input.category_tree_id",
+          "get_item_aspects_for_category"
+        ],
+        "query": {
+          "category_id": "input.category_id"
+        }
+      },
+      "output": {
+        "pointer": "/aspects",
+        "key": "aspects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "default_category_tree_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire l'arbre de catégories d'une place de marché",
+        "en": "Get default category tree id"
+      },
+      "input": {
+        "fields": {
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "get_default_category_tree_id"
+        ],
+        "query": {
+          "marketplace_id": "input.marketplace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "service_check",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Vérifier l'accès à eBay",
+        "en": "Check access to eBay"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "taxonomy",
+          "v1",
+          "get_default_category_tree_id"
+        ],
+        "query": {
+          "marketplace_id": "EBAY_FR"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

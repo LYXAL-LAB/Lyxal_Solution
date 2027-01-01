@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "audience": "Trade show 2026 - Paris",
+    "exclude_contacted_leads": true,
+    "leads": [
+      {
+        "firstname": "John",
+        "lastname": "Doe",
+        "proEmail": "contact@exemple.test",
+        "companyName": "Acme",
+        "jobTitle": "Head of Sales"
+      },
+      {
+        "firstname": "Jane",
+        "lastname": "Smith",
+        "linkedinUrl": "https://www.linkedin.com/in/janesmith",
+        "companyName": "Globex",
+        "customAttribute1": "Met at booth B12"
+      },
+      {
+        "firstname": "Jim",
+        "lastname": "Roe",
+        "jobTitle": "Sales Director"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/flow/leads/imports",
+    "query": {},
+    "body_json": {
+      "audience": "Trade show 2026 - Paris",
+      "excludeContactedLeads": true,
+      "leads": [
+        {
+          "firstname": "John",
+          "lastname": "Doe",
+          "proEmail": "contact@exemple.test",
+          "companyName": "Acme",
+          "jobTitle": "Head of Sales"
+        },
+        {
+          "firstname": "Jane",
+          "lastname": "Smith",
+          "linkedinUrl": "https://www.linkedin.com/in/janesmith",
+          "companyName": "Globex",
+          "customAttribute1": "Met at booth B12"
+        },
+        {
+          "firstname": "Jim",
+          "lastname": "Roe",
+          "jobTitle": "Sales Director"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "importId": "674d8a1b2c3d4e5f60718291",
+      "status": "PENDING",
+      "receivedCount": 3,
+      "audienceId": "65b2c3d4e5f6071829304a5c"
+    }
+  },
+  "output": {
+    "statusCode": 200,
+    "importId": "674d8a1b2c3d4e5f60718291",
+    "status": "PENDING",
+    "receivedCount": 3,
+    "audienceId": "65b2c3d4e5f6071829304a5c"
+  }
+}

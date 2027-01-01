@@ -1,0 +1,156 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/design_studio/emails/0190a2b4-7c1e-7d3a-9f00-1234567890ab/review",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "node_id": "887d804e-9199-4a65-ae26-315e825344bc",
+      "status": "complete",
+      "score": {
+        "score": 86,
+        "locked": false,
+        "counts": {
+          "error": 0,
+          "warning": 1,
+          "tip": 1
+        }
+      },
+      "checks": {
+        "liquid": {
+          "status": "complete"
+        },
+        "failed-components": {
+          "status": "skipped"
+        },
+        "source": {
+          "status": "complete"
+        },
+        "links": {
+          "status": "complete"
+        },
+        "images": {
+          "status": "complete"
+        },
+        "accessibility": {
+          "status": "complete"
+        },
+        "spam": {
+          "status": "complete"
+        },
+        "unsubscribe": {
+          "status": "complete"
+        },
+        "implied-links": {
+          "status": "complete"
+        },
+        "html-clip": {
+          "status": "complete"
+        },
+        "preheader": {
+          "status": "complete"
+        }
+      },
+      "findings": [
+        {
+          "id": "unsubscribe",
+          "check": "unsubscribe",
+          "severity": "warning",
+          "state": "fail",
+          "title": "No unsubscribe link",
+          "details": "Your workspace sends through its own email service, which may add an unsubscribe link automatically. Check that it does, or add one yourself. Technical: {% unsubscribe %} adds a ready-made link, or use {% unsubscribe_url %} as your own link's address."
+        },
+        {
+          "id": "preheader",
+          "check": "preheader",
+          "severity": "tip",
+          "state": "fail",
+          "title": "No preheader text",
+          "details": "This email has no preheader. Inboxes show it as a preview beside the subject; without one they fall back to the first text in the email — often a “view in browser” link or boilerplate. Add a short preheader to improve open rates."
+        }
+      ]
+    }
+  },
+  "output": {
+    "node_id": "887d804e-9199-4a65-ae26-315e825344bc",
+    "status": "complete",
+    "score": {
+      "score": 86,
+      "locked": false,
+      "counts": {
+        "error": 0,
+        "warning": 1,
+        "tip": 1
+      }
+    },
+    "checks": {
+      "liquid": {
+        "status": "complete"
+      },
+      "failed-components": {
+        "status": "skipped"
+      },
+      "source": {
+        "status": "complete"
+      },
+      "links": {
+        "status": "complete"
+      },
+      "images": {
+        "status": "complete"
+      },
+      "accessibility": {
+        "status": "complete"
+      },
+      "spam": {
+        "status": "complete"
+      },
+      "unsubscribe": {
+        "status": "complete"
+      },
+      "implied-links": {
+        "status": "complete"
+      },
+      "html-clip": {
+        "status": "complete"
+      },
+      "preheader": {
+        "status": "complete"
+      }
+    },
+    "findings": [
+      {
+        "id": "unsubscribe",
+        "check": "unsubscribe",
+        "severity": "warning",
+        "state": "fail",
+        "title": "No unsubscribe link",
+        "details": "Your workspace sends through its own email service, which may add an unsubscribe link automatically. Check that it does, or add one yourself. Technical: {% unsubscribe %} adds a ready-made link, or use {% unsubscribe_url %} as your own link's address."
+      },
+      {
+        "id": "preheader",
+        "check": "preheader",
+        "severity": "tip",
+        "state": "fail",
+        "title": "No preheader text",
+        "details": "This email has no preheader. Inboxes show it as a preview beside the subject; without one they fall back to the first text in the email — often a “view in browser” link or boilerplate. Add a short preheader to improve open rates."
+      }
+    ]
+  }
+}

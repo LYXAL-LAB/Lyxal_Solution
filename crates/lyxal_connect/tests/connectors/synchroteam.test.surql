@@ -45,6 +45,16 @@
         AND ($read([{ id: "265_1", dateModified: "hier" }], NONE, NONE)).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
+-- test: job_changes : total annoncé : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $job = { id: "265_1", dateCreated: "01/11/2026 08:00:00", dateModified: "02/12/2026 09:00:00" };
+    LET $read = |$size: int, $total: int, $page: any| (fn::connect_op_synchroteam_v0_job_changes_response({ response: { status: 200, headers: {}, body: { data: array::repeat($job, $size), recordsTotal: $total } }, input: { cursor: "2026-12-01 10:00:00" }, page: $page, language: "fr" })).data;
+    RETURN ($read(98, 150, NONE)).next == { page: 2, top: "2026-12-02 09:00:00" }
+        AND ($read(50, 150, { page: 2, top: "2026-12-02 09:00:00" })).next IS NONE
+        AND ($read(100, 100, NONE)).next IS NONE AND ($read(100, 100, NONE)).output.cursor = "2026-12-02 09:00:00";
+};
+
 -- test: erreurs : débit, clé refusée, service en panne, autre refus
 -- en tant que: runner
 {

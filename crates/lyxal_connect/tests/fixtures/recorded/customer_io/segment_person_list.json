@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "segment_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/segments/1/membership",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "segment_id": 7,
+      "ids": [
+        "exemple"
+      ],
+      "identifiers": [
+        {
+          "email": "test@example.com",
+          "id": 2,
+          "cio_id": "a3000001"
+        }
+      ],
+      "next": "exemple"
+    }
+  },
+  "output": {
+    "segment_id": 7,
+    "ids": [
+      "exemple"
+    ],
+    "identifiers": [
+      {
+        "email": "test@example.com",
+        "id": 2,
+        "cio_id": "a3000001"
+      }
+    ],
+    "next": "exemple"
+  },
+  "next": {
+    "start": "exemple"
+  }
+}

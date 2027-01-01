@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "letter": {
+      "service": {
+        "productCode": "exemple",
+        "depositDate": "2026-01-15"
+      },
+      "parcel": {
+        "weight": 2
+      },
+      "addressee": {
+        "address": {
+          "countryCode": "x",
+          "zipCode": "exemple"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sls-ws/SlsServiceWSRest/3.1/checkGenerateLabel",
+    "query": {},
+    "body_json": {
+      "letter": {
+        "service": {
+          "productCode": "exemple",
+          "depositDate": "2026-01-15"
+        },
+        "parcel": {
+          "weight": 2
+        },
+        "addressee": {
+          "address": {
+            "countryCode": "x",
+            "zipCode": "exemple"
+          }
+        }
+      }
+    },
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

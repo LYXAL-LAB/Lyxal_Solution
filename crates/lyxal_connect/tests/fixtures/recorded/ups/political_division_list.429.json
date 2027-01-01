@@ -1,0 +1,36 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "countrycode": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/pickup/v2409/countries/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "response": {
+        "errors": {
+          "0": {
+            "code": "rate_limited"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

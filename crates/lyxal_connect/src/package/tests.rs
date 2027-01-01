@@ -58,7 +58,7 @@ fn embedded_packages_are_accepted() {
     assert!(has(&refused, "layout", "disposition"));
     let echo = ConnectorPackage::check(echo_files(), Some("test_echo")).expect("test_echo");
     assert_eq!(echo.services, vec!["echo"]);
-    assert_eq!(echo.operations.len(), 12);
+    assert_eq!(echo.operations.len(), 13);
     assert!(echo.operations.iter().all(|op| op["service"] == "echo"));
     assert_eq!(echo.summaries()[0]["id"], "ping");
     assert_eq!(echo.profiles()[3]["inputs"], json!(["cursor", "list"]));
@@ -219,6 +219,7 @@ fn declaration_rules() {
         json!({ "style": "offset_limit", "param": "offset", "size": 20, "total": "/total", "step_by_size": true }),
         json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),
         json!({ "style": "next_url", "next": "/paging/next", "stop_on_empty": true, "items": "/items" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/version/max", "increasing": true, "items": "/items" }),
     ] {
         let mut files = echo_files();
         edit_service(&mut files, |s| {
@@ -263,6 +264,17 @@ fn declaration_rules() {
         check(
             &|s| s["operations"][2]["pagination"] = refused_step.clone(),
             reason,
+        );
+    }
+    // Borne qui doit avancer : pointeur de cursor_param, sans fin par page vide
+    for refused_increase in [
+        json!({ "style": "page_token", "param": "cursor", "next": "/version/max", "increasing": true }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next", "increasing": true }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/version/max", "stop_on_empty": true, "increasing": true }),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_increase.clone(),
+            "pagination.increasing",
         );
     }
     // Fin par page vide : curseur, jeton ou adresse suivante seulement
@@ -407,7 +419,7 @@ fn declaration_rules() {
 #[test]
 fn response_format_list_bounds_double_encoding_and_wait_are_checked() {
     type Edit = fn(&mut Value);
-    let service: [(Edit, Option<&str>); 17] = [
+    let service: [(Edit, Option<&str>); 19] = [
         // Forme du corps : liste fermée ; ni secret retiré, ni pointeur d'un texte ou d'un fichier
         (|o| o["output"] = json!({ "format": "text" }), None),
         (|o| o["output"]["format"] = json!("any"), None),
@@ -422,6 +434,17 @@ fn response_format_list_bounds_double_encoding_and_wait_are_checked() {
         (
             |o| o["output"] = json!({ "format": "binary", "pointer": "/items" }),
             Some("output.format"),
+        ),
+        (
+            |o| {
+                o["output"] =
+                    json!({ "format": "multipart", "pointer": "/infos", "redact": ["cle"] })
+            },
+            None,
+        ),
+        (
+            |o| o["output"] = json!({ "format": "multipart/mixed" }),
+            Some("output.format hors liste"),
         ),
         (
             |o| o["output"] = json!({ "format": "raw" }),

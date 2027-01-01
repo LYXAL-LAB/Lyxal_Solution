@@ -1,0 +1,226 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "acceptance_audit_pre_check_request": {
+      "Request": {
+        "RequestOption": "Request",
+        "TransactionReference": {}
+      },
+      "Shipment": {
+        "ShipperNumber": "A1B2C3",
+        "ShipFromAddress": {
+          "AddressLine": "226 ELMWOOD AVE",
+          "City": "BOGOTA",
+          "StateProvinceCode": "NJ",
+          "PostalCode": "7603",
+          "CountryCode": "US"
+        },
+        "ShipToAddress": {
+          "City": "DIEGEM",
+          "PostalCode": "1831",
+          "CountryCode": "BE"
+        },
+        "Service": {
+          "Code": "01",
+          "Description": "GROUND"
+        },
+        "RegulationSet": "IATA",
+        "Package": [
+          {
+            "PackageIdentifier": "12",
+            "PackageWeight": {
+              "Weight": "12",
+              "UnitOfMeasurement": {
+                "Code": "KGS",
+                "Description": "KILOS"
+              }
+            },
+            "QValue": "0",
+            "OverPackedIndicator": "I",
+            "TransportationMode": "PAX",
+            "EmergencyContact": "SELF",
+            "ChemicalRecord": [
+              {
+                "ChemicalRecordIdentifier": "12",
+                "ReportableQuantity": "RQ",
+                "ClassDivisionNumber": "3",
+                "IDNumber": "UN2621",
+                "PackagingGroupType": "III",
+                "Quantity": "10",
+                "UOM": "KGS",
+                "PackagingInstructionCode": "Y344",
+                "ProperShippingName": "ACETYL METHYL CARBINOL",
+                "AdditionalDescription": "N",
+                "PackagingType": "Fiberboard Box",
+                "HazardLabelRequired": "LABEL IT",
+                "PackagingTypeQuantity": "22",
+                "CommodityRegulatedLevelCode": "LQ",
+                "TransportCategory": "3",
+                "TunnelRestrictionCode": "1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/dangerousgoods/v3/acceptanceauditprecheck",
+    "query": {},
+    "body_json": {
+      "AcceptanceAuditPreCheckRequest": {
+        "Request": {
+          "RequestOption": "Request",
+          "TransactionReference": {}
+        },
+        "Shipment": {
+          "ShipperNumber": "A1B2C3",
+          "ShipFromAddress": {
+            "AddressLine": "226 ELMWOOD AVE",
+            "City": "BOGOTA",
+            "StateProvinceCode": "NJ",
+            "PostalCode": "7603",
+            "CountryCode": "US"
+          },
+          "ShipToAddress": {
+            "City": "DIEGEM",
+            "PostalCode": "1831",
+            "CountryCode": "BE"
+          },
+          "Service": {
+            "Code": "01",
+            "Description": "GROUND"
+          },
+          "RegulationSet": "IATA",
+          "Package": [
+            {
+              "PackageIdentifier": "12",
+              "PackageWeight": {
+                "Weight": "12",
+                "UnitOfMeasurement": {
+                  "Code": "KGS",
+                  "Description": "KILOS"
+                }
+              },
+              "QValue": "0",
+              "OverPackedIndicator": "I",
+              "TransportationMode": "PAX",
+              "EmergencyContact": "SELF",
+              "ChemicalRecord": [
+                {
+                  "ChemicalRecordIdentifier": "12",
+                  "ReportableQuantity": "RQ",
+                  "ClassDivisionNumber": "3",
+                  "IDNumber": "UN2621",
+                  "PackagingGroupType": "III",
+                  "Quantity": "10",
+                  "UOM": "KGS",
+                  "PackagingInstructionCode": "Y344",
+                  "ProperShippingName": "ACETYL METHYL CARBINOL",
+                  "AdditionalDescription": "N",
+                  "PackagingType": "Fiberboard Box",
+                  "HazardLabelRequired": "LABEL IT",
+                  "PackagingTypeQuantity": "22",
+                  "CommodityRegulatedLevelCode": "LQ",
+                  "TransportCategory": "3",
+                  "TunnelRestrictionCode": "1"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AcceptanceAuditPreCheckResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "AlertDetail": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "ShipperNumber": "exemple",
+        "Service": {
+          "Code": "exemple"
+        },
+        "RegulationSet": "exemple",
+        "PackageResults": [
+          {
+            "PackageIdentifier": "exemple",
+            "AccessibleIndicator": "exemple",
+            "EuropeBUIndicator": "exemple",
+            "ChemicalRecordResults": []
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "AcceptanceAuditPreCheckResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "AlertDetail": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "ShipperNumber": "exemple",
+      "Service": {
+        "Code": "exemple"
+      },
+      "RegulationSet": "exemple",
+      "PackageResults": [
+        {
+          "PackageIdentifier": "exemple",
+          "AccessibleIndicator": "exemple",
+          "EuropeBUIndicator": "exemple",
+          "ChemicalRecordResults": []
+        }
+      ]
+    }
+  }
+}

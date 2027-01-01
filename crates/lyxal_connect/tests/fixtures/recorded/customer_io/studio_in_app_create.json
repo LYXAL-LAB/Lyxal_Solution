@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Welcome modal",
+    "content": "<x-base><x-message name=\"Step 1\" display-type=\"modal\" :is-start-section=\"true\"><x-heading-2>Welcome, {{customer.first_name}}</x-heading-2><x-paragraph>Take a quick look at what you can do.</x-paragraph><x-cta behavior=\"showMessage\" show-message-target=\"Step 2\" tracked-response-name=\"next\">Next</x-cta></x-message><x-message name=\"Step 2\" :hidden=\"true\" display-type=\"modal\"><x-heading-2>Invite your team</x-heading-2><x-paragraph>Projects go faster when everyone is here.</x-paragraph><x-cta behavior=\"dismiss\" tracked-response-name=\"done\">Get started</x-cta></x-message></x-base>",
+    "sub_type": "default"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/design_studio/in_app",
+    "query": {},
+    "body_json": {
+      "name": "Welcome modal",
+      "content": "<x-base><x-message name=\"Step 1\" display-type=\"modal\" :is-start-section=\"true\"><x-heading-2>Welcome, {{customer.first_name}}</x-heading-2><x-paragraph>Take a quick look at what you can do.</x-paragraph><x-cta behavior=\"showMessage\" show-message-target=\"Step 2\" tracked-response-name=\"next\">Next</x-cta></x-message><x-message name=\"Step 2\" :hidden=\"true\" display-type=\"modal\"><x-heading-2>Invite your team</x-heading-2><x-paragraph>Projects go faster when everyone is here.</x-paragraph><x-cta behavior=\"dismiss\" tracked-response-name=\"done\">Get started</x-cta></x-message></x-base>",
+      "sub_type": "default"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "in_app": {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "name": "Welcome modal",
+        "sub_type": "default",
+        "is_linked": false,
+        "parent_folder_id": null,
+        "content": "<x-base><x-message display-type=\"modal\" :is-start-section=\"true\"><x-heading-2>Welcome</x-heading-2></x-message></x-base>",
+        "settings": {},
+        "created": 1790000000,
+        "updated": 1790000000
+      }
+    }
+  },
+  "output": {
+    "in_app": {
+      "id": "123e4567-e89b-12d3-a456-426614174000",
+      "name": "Welcome modal",
+      "sub_type": "default",
+      "is_linked": false,
+      "parent_folder_id": null,
+      "content": "<x-base><x-message display-type=\"modal\" :is-start-section=\"true\"><x-heading-2>Welcome</x-heading-2></x-message></x-base>",
+      "settings": {},
+      "created": 1790000000,
+      "updated": 1790000000
+    }
+  }
+}

@@ -1,0 +1,227 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur octopush (lot P12 ; plan §17.60).
+# Octopush : SMS, SMS vocaux, RCS et courriels, contacts et listes, conversations, crédit et sous-comptes.
+#
+# La description publique est donnée page par page, sans licence et non recopiée dans le dépôt : les pages sont réunies
+# avant la génération, avec les schémas de chacune gardés à part, l'envoi multicanal mis en un seul objet, et sans les
+# adresses de rappel ni les mots de passe des entrées.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/octopush --spec <fichier réuni>
+
+[connector]
+id = "octopush"
+version = "0.1.0"
+stability = "beta"
+categories = ["telephony", "marketing"]
+documentation = "https://octopush-api.readme.io/reference/"
+base_url = "https://api.octopush.com"
+
+[source]
+url = "https://octopush-api.readme.io/llms.txt (55 pages, lues le 2026-12-31)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Deux en-têtes : adresse électronique du compte et clé d'API
+[auth]
+entries = [
+    { kind = "composite_key", apply = "composite_key", parts = ["login", "api_key"], headers = [{ name = "api-login", template = "{login}" }, { name = "api-key", template = "{api_key}" }] },
+]
+
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[cases]
+auth = "composite_key"
+
+[cases.replace]
+"agent1@domain.fr" = "agent1@exemple.test"
+"agent2@domain.fr" = "agent2@exemple.test"
+"agent@example.com" = "agent@exemple.test"
+
+[test]
+operation = "account_balance_get"
+
+# Lecture demandée par un POST
+[effects]
+"POST /v1/public/monthly-consumption" = "read"
+
+[inputs]
+base64_content = ["content"]
+
+# Contenu des modèles de courriel : aucune limite documentée
+[inputs.text_lengths]
+html_content = 1000000
+json_design = 1000000
+css_content = 1000000
+
+# Conversations et messages : tableau à la racine, taille de page bornée par le compte (limite non documentée)
+[pagination.operations]
+conversation_list = { style = "page_number", param = "page", size = "input.per_page", items = "" }
+conversation_message_list = { style = "page_number", param = "page", size = "input.per_page", items = "" }
+
+# Envois et vérifications facturés, recharge automatique, sous-compte
+[writes]
+sensitive = ["sms_send", "voice_send", "email_send", "message_send", "sms_list_campaign_confirm", "voice_list_campaign_confirm", "number_hlr_lookup", "number_mnp_lookup", "reload_settings_update", "contact_unoptout"]
+
+[exclude]
+"POST /v1/public/contact/evr-request" = "facturée, résultat remis seulement à une adresse de rappel non signée"
+"POST /v1/public/contact/rcs-compatibility" = "facturée, résultat remis seulement à une adresse de rappel non signée"
+"POST /v1/public/subaccount/create" = "reçoit un mot de passe et rend une clé d'API"
+"POST /v1/public/subaccount/credit-transfer/token" = "rend un jeton de transfert de crédit"
+"POST /v1/public/subaccount/credit-transfer/transfer" = "reçoit un jeton de transfert de crédit"
+"POST /v1/public/service/otp/generate" = "envoie un code à usage unique et rend le jeton de sa demande"
+"PUT /v1/public/service/otp/validate" = "reçoit un code à usage unique"
+"POST /v1/public/short-link/attached-file/create" = "envoi d'un fichier en multipart, sans corps décrit"
+
+# Clé d'API du sous-compte ; adresses de rappel et leur en-tête, qui peuvent porter un secret
+[secrets]
+redact = ["api_key", "callbacks"]
+
+[services.labels.agents]
+fr = "Agents"
+en = "Agents"
+
+[services.labels.contacts]
+fr = "Contacts et listes"
+en = "Contacts and lists"
+
+[services.labels.conversation]
+fr = "Conversations"
+en = "Conversations"
+
+[services.labels.credit_management]
+fr = "Crédit et consommation"
+en = "Credit and usage"
+
+[services.labels.email_api]
+fr = "Courriels"
+en = "Emails"
+
+[services.labels.features_services]
+fr = "État du service"
+en = "Service status"
+
+[services.labels.general_settings]
+fr = "Réglages du compte"
+en = "Account settings"
+
+[services.labels.landing_pages_short_links]
+fr = "Liens courts"
+en = "Short links"
+
+[services.labels.multichannel]
+fr = "Envoi multicanal"
+en = "Multichannel messages"
+
+[services.labels.sms]
+fr = "SMS"
+en = "SMS"
+
+[services.labels.subaccounts]
+fr = "Sous-comptes"
+en = "Subaccounts"
+
+[services.labels.virtual_numbers]
+fr = "Numéros virtuels"
+en = "Virtual numbers"
+
+[services.labels.vms]
+fr = "SMS vocaux"
+en = "Voice messages"
+
+[labels_fr]
+contact_list_delete = "Supprimer une liste de contacts"
+contact_delete = "Supprimer des contacts"
+message_cancel = "Annuler un envoi multicanal programmé"
+sms_list_campaign_cancel = "Annuler une campagne de SMS vers une liste"
+sms_cancel = "Annuler un envoi de SMS programmé"
+subaccount_delete = "Supprimer un sous-compte"
+voice_list_campaign_cancel = "Annuler une campagne de SMS vocaux vers une liste"
+voice_cancel = "Annuler un envoi de SMS vocaux programmé"
+agent_list = "Lister les agents"
+reload_settings_get = "Lire les réglages de recharge automatique"
+account_settings_get = "Lire les réglages du compte"
+contact_list_list = "Lister les listes de contacts"
+contact_get = "Lire un contact"
+conversation_list = "Lister les conversations"
+conversation_message_list = "Lister les messages des conversations"
+service_check = "Contrôler l'état du service"
+short_link_list = "Lister les liens courts"
+sms_list_campaign_status_get = "Lire l'état d'une campagne de SMS vers une liste"
+sms_draft_get = "Lire la campagne de SMS en préparation"
+subaccount_get = "Lire un sous-compte"
+virtual_number_list = "Lister les numéros virtuels"
+voice_list_campaign_status_get = "Lire l'état d'une campagne de SMS vocaux vers une liste"
+voice_draft_get = "Lire la campagne de SMS vocaux en préparation"
+account_balance_get = "Lire le solde du compte"
+account_credits_get = "Lire le crédit restant par pays et par service"
+subaccount_update = "Modifier un sous-compte"
+reload_settings_update = "Modifier les réglages de recharge automatique"
+account_settings_update = "Modifier les réglages du compte"
+contact_list_create = "Créer une liste de contacts"
+contact_list_empty = "Vider une liste de contacts"
+contact_add = "Ajouter des contacts"
+contact_optout = "Désinscrire des contacts"
+contact_unoptout = "Annuler la désinscription de contacts"
+conversation_create = "Créer une conversation"
+email_send = "Envoyer des courriels"
+email_template_create = "Créer un modèle de courriel"
+consumption_get = "Lire la consommation du mois"
+message_send = "Envoyer un message par le canal choisi"
+sms_list_campaign_create = "Préparer une campagne de SMS vers une liste"
+sms_list_campaign_confirm = "Confirmer une campagne de SMS vers une liste"
+sms_send = "Envoyer des SMS"
+voice_list_campaign_create = "Préparer une campagne de SMS vocaux vers une liste"
+voice_list_campaign_confirm = "Confirmer une campagne de SMS vocaux vers une liste"
+voice_send = "Envoyer des SMS vocaux"
+number_hlr_lookup = "Vérifier l'état de lignes mobiles (HLR)"
+number_mnp_lookup = "Vérifier l'opérateur de numéros (portabilité)"
+conversation_agent_update = "Affecter un agent à une conversation"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/public/contact-list/delete" = "contact_list_delete"
+"DELETE /v1/public/contact/delete" = "contact_delete"
+"DELETE /v1/public/multi-channel/cancel" = "message_cancel"
+"DELETE /v1/public/sms-campaign-on-list/cancel" = "sms_list_campaign_cancel"
+"DELETE /v1/public/sms-campaign/cancel" = "sms_cancel"
+"DELETE /v1/public/subaccount/{email}/delete" = "subaccount_delete"
+"DELETE /v1/public/voice-campaign-on-list/cancel" = "voice_list_campaign_cancel"
+"DELETE /v1/public/voice-campaign/cancel" = "voice_cancel"
+"GET /v1/public/agents/list" = "agent_list"
+"GET /v1/public/billing/settings" = "reload_settings_get"
+"GET /v1/public/campaign/parameters" = "account_settings_get"
+"GET /v1/public/contact-list" = "contact_list_list"
+"GET /v1/public/contact/info" = "contact_get"
+"GET /v1/public/conversations/list" = "conversation_list"
+"GET /v1/public/conversations/messages/list" = "conversation_message_list"
+"GET /v1/public/service/health-check" = "service_check"
+"GET /v1/public/short-link/list" = "short_link_list"
+"GET /v1/public/sms-campaign-on-list/status" = "sms_list_campaign_status_get"
+"GET /v1/public/sms-campaign/draft" = "sms_draft_get"
+"GET /v1/public/subaccount/{email}" = "subaccount_get"
+"GET /v1/public/virtual-number/list" = "virtual_number_list"
+"GET /v1/public/voice-campaign-on-list/status" = "voice_list_campaign_status_get"
+"GET /v1/public/voice-campaign/draft" = "voice_draft_get"
+"GET /v1/public/wallet/check-balance" = "account_balance_get"
+"GET /v1/public/wallet/check-credits" = "account_credits_get"
+"PATCH /v1/public/subaccount/{email}/edit" = "subaccount_update"
+"POST /v1/public/billing/settings/edit" = "reload_settings_update"
+"POST /v1/public/campaign/parameters/edit" = "account_settings_update"
+"POST /v1/public/contact-list/create" = "contact_list_create"
+"POST /v1/public/contact-list/empty" = "contact_list_empty"
+"POST /v1/public/contact/create" = "contact_add"
+"POST /v1/public/contact/optout" = "contact_optout"
+"POST /v1/public/contact/unoptout" = "contact_unoptout"
+"POST /v1/public/conversation/create" = "conversation_create"
+"POST /v1/public/email-campaign/send" = "email_send"
+"POST /v1/public/email-templates" = "email_template_create"
+"POST /v1/public/monthly-consumption" = "consumption_get"
+"POST /v1/public/multi-channel/send" = "message_send"
+"POST /v1/public/sms-campaign-on-list/create" = "sms_list_campaign_create"
+"POST /v1/public/sms-campaign-on-list/send" = "sms_list_campaign_confirm"
+"POST /v1/public/sms-campaign/send" = "sms_send"
+"POST /v1/public/voice-campaign-on-list/create" = "voice_list_campaign_create"
+"POST /v1/public/voice-campaign-on-list/send" = "voice_list_campaign_confirm"
+"POST /v1/public/voice-campaign/send" = "voice_send"
+"POST /v2/public/contact/hlr-request" = "number_hlr_lookup"
+"POST /v2/public/contact/mnp-request" = "number_mnp_lookup"
+"PUT /v1/public/conversation/set-agent" = "conversation_agent_update"

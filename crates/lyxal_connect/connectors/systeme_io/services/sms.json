@@ -1,0 +1,441 @@
+{
+  "operations": [
+    {
+      "id": "sms_message_service_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services d'envoi de SMS",
+        "en": "List sms message services"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms",
+          "message-services"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "message_services"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_phone_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros d'envoi de SMS",
+        "en": "Get the sms phone numbers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms",
+          "phone-numbers"
+        ]
+      },
+      "output": {
+        "pointer": "/phoneNumbers",
+        "key": "phone_numbers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de SMS",
+        "en": "List sms templates"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms",
+          "templates"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de SMS",
+        "en": "Create a sms template"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 450
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1600
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PHONE_NUMBER",
+                    "ALPHANUMERIC",
+                    "MESSAGE_SERVICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "alphanumeric_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 11
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "message_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms",
+          "templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "content": "input.content",
+            "senderType": "input.sender_type",
+            "phoneNumber": "input.phone_number",
+            "alphanumericSender": "input.alphanumeric_sender",
+            "messageServiceSid": "input.message_service_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de SMS",
+        "en": "Get the sms template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms",
+          "templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle de SMS",
+        "en": "Update the sms template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 450
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1600
+                }
+              }
+            ]
+          },
+          "sender_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PHONE_NUMBER",
+                    "ALPHANUMERIC",
+                    "MESSAGE_SERVICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "alphanumeric_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 11
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "message_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sms",
+          "templates",
+          "input.template_id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "content": "input.content",
+            "senderType": "input.sender_type",
+            "phoneNumber": "input.phone_number",
+            "alphanumericSender": "input.alphanumeric_sender",
+            "messageServiceSid": "input.message_service_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de SMS",
+        "en": "Delete the sms template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sms",
+          "templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

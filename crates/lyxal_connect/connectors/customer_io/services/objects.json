@@ -1,0 +1,275 @@
+{
+  "operations": [
+    {
+      "id": "object_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'objets",
+        "en": "List object types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "object_types"
+        ]
+      },
+      "output": {
+        "pointer": "/types",
+        "key": "object_types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "object_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des objets par un filtre",
+        "en": "Find objects"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "objects"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        },
+        "body": {
+          "json": {
+            "object_type_id": "input.object_type_id",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/identifiers"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "object_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les attributs d'un objet",
+        "en": "Get Object Attributes"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "object_id",
+                    "cio_object_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "objects",
+          "input.object_type_id",
+          "input.object_id",
+          "attributes"
+        ],
+        "query": {
+          "id_type": "input.id_type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "object_relationship_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes liées à un objet",
+        "en": "Get Object Relationships"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "object_id",
+                    "cio_object_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "objects",
+          "input.object_type_id",
+          "input.object_id",
+          "relationships"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "id_type": "input.id_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/cio_relationships"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/cio_relationships",
+        "key": "relationships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

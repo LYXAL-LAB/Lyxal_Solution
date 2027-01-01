@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Innovorder, version `2026-12-23` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:ef33420fb89be89d7476b8eb56dc109093f5a7e34d29fb8e74df7a01e5a4b422`
+* Empreinte de la spécification : `sha256:f616f2853442211153e46a57a2c89a06aeea44405114df80df69d19f7898cbc2`
 * Source : https://developers.innovorder.io/llms-full.txt (référence du 2026-12-23 lue le 2026-12-31, ramenée à OpenAPI depuis ses exemples)
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 * Version du connecteur : `0.1.0`
@@ -409,8 +409,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `2026-12-23`) : ajouts ou modifications compatibles.
-* Modifiées : `address_create`, `address_update`, `category_order_set`, `customer_create`, `customer_update`
+Première génération (version `0.1.0`, spécification `2026-12-23`).
 
 ## Points à relire
 
@@ -418,7 +417,7 @@ Version `0.1.1` (spécification `2026-12-23`) : ajouts ou modifications compatib
 - [x] `cases` : order_cancel : entrées du cas fixées par les réglages (cancellation_reason, cancellation_reason_description)
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `i18n` : clés lyxal_i18n connect.innovorder.name, connect.innovorder.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : POST /brands/{brandId}/customers : propriétés du corps non reprises (réglages [inputs.body_omitted]) : confirmPassword, password ; order_create.cart[].steps[].products[] : objet de plus de 4 niveaux, taille sérialisée bornée ; order_list.phone_number : règle phone déduite du nom
+- [x] `inputs` : POST /brands/{brandId}/customers : propriétés du corps non reprises (réglages [inputs.body_omitted]) : confirmPassword, password ; order_create.cart[].steps[].products[] : objet de plus de 4 niveaux, taille sérialisée bornée ; order_list.limit : valeur par défaut 100 (réglages [inputs.defaults]) ; order_list.offset : texte de la spécification lu comme un entier (réglages [inputs] integers) ; order_list.phone_number : règle phone déduite du nom
 - [x] `license` : licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 - [x] `pagination` : 6 listes sans maximum connu de taille de page, terminées sur une page vide : balance_history_list, balance_transaction_list, category_list, loyalty_card_list, product_list, step_list ; address_list : liste sans pagination reconnue (none) ; brand_pickup_point_list : liste sans pagination reconnue (none) ; consumption_mode_list : liste sans pagination reconnue (none) ; coupon_list : liste sans pagination reconnue (none) ; customer_metadata_get : liste sans pagination reconnue (none) ; entrance_fee_list : liste sans pagination reconnue (none) ; grant_list : liste sans pagination reconnue (none) ; kitchen_ticket_list : liste sans pagination reconnue (none) ; menu_list : liste sans pagination reconnue (none) ; payment_method_list : liste sans pagination reconnue (none) ; pos_device_list : liste sans pagination reconnue (none) ; pricing_rule_list : liste sans pagination reconnue (none) ; restaurant_group_list : liste sans pagination reconnue (none) ; restaurant_list : liste sans pagination reconnue (none) ; restaurant_pickup_point_list : liste sans pagination reconnue (none) ; shift_list : liste sans pagination reconnue (none) ; sku_list : liste sans pagination reconnue (none) ; table_layout_list : liste sans pagination reconnue (none) ; tag_list : liste sans pagination reconnue (none) ; transaction_reason_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)

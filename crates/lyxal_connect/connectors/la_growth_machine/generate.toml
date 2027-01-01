@@ -1,0 +1,273 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur la_growth_machine (lot P12 ; plan §17.60).
+# API v2 de La Growth Machine (prospection : audiences, contacts, campagnes, conversations, tâches),
+# générée depuis la description OpenAPI publiée par l'éditeur, puis relue (plan §6.3).
+#
+# Aucune licence déclarée : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/la_growth_machine --spec <fichier>
+# Préparation : vingt attributs personnalisés nommés (la description les donne par un motif), mode
+# « webhook » de l'enrichissement et données internes retirés.
+
+[connector]
+id = "la_growth_machine"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm", "marketing"]
+keep = ["workspace_whoami", "conversation_changes", "lead_unsubscribe", "blacklist_company_add", "blacklist_company_remove"]
+documentation = "https://docs.lagrowthmachine.com/"
+base_url = "https://apiv2.lagrowthmachine.com/flow"
+
+[source]
+url = "https://docs.lagrowthmachine.com/ (description OpenAPI publique, relevée en décembre 2026)"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 adde326cfb81750d757dcc70282259bbbebc2a6c9a41a8abb71da12b2b336a19), lue pour les noms, chemins et schémas"
+
+# Clé d'API en Bearer ; jamais dans l'adresse (forme dépréciée)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# 120 appels par minute et par point d'accès
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[inputs]
+comma_lists = true
+# Espace de travail : celui de la clé
+headers_omitted = ["X-LGM-Workspace"]
+# Sens contraire au curseur de la liste suivie
+query_omitted = ["getLeadsBefore"]
+
+# Corps de messages : pas de limite documentée
+[inputs.text_lengths]
+newHtml = 65536
+html = 262144
+text = 262144
+message = 65536
+
+[exclude]
+"POST /leads/visitors/{provider}/{audienceId}" = "adresse appelée par un autre service (visiteurs d'un site)"
+"GET /inboxWebhooks" = "webhooks non signés : non repris (interrogation des conversations)"
+"POST /inboxWebhooks" = "webhooks non signés, jeton jamais rendu : non repris (interrogation des conversations)"
+"DELETE /inboxWebhooks/{webhookId}" = "webhooks non signés : non repris (interrogation des conversations)"
+"POST /campaigns/{campaignId}/share-by-code" = "rend un code qui ouvre la campagne à un autre compte"
+"POST /campaigns/{campaignId}/stop-sharing-by-code" = "partage par code non repris"
+"GET /campaigns/accessible/{code}" = "code d'accès dans le chemin"
+"POST /campaigns/duplicate/accessible/{code}" = "code d'accès dans le chemin"
+"POST /campaigns/{campaignId}/lead-messages" = "lot : un message refusé est rendu dans une réponse 200 ; employer l'opération sur un message"
+"POST /leads/unsubscribe" = "lot : une ligne refusée est rendue dans une réponse 200 ; écrite à la main pour un contact (lead_unsubscribe)"
+"POST /company-blacklist" = "lot : un domaine refusé est rendu dans une réponse 200 ; écrite à la main pour un domaine (blacklist_company_add)"
+"POST /company-blacklist/remove" = "lot : un domaine refusé est rendu dans une réponse 200 ; écrite à la main pour un domaine (blacklist_company_remove)"
+
+[effects]
+"POST /crm/search" = "read"
+
+# Le code HTTP répété dans le corps n'est pas une donnée
+[output]
+envelope = ["statusCode"]
+
+[test]
+operation = "workspace_whoami"
+
+[whoami]
+operation = "workspace_whoami"
+
+# Envois et enrichissements payants, campagnes lancées ou relancées, contacts et entreprises écartés
+[writes]
+sensitive = ["email_send", "linkedin_message_send", "message_task_complete", "campaign_launch", "campaign_status_update", "campaign_reply_agent_update", "lead_message_write", "lead_status_update", "lead_enrich", "post_enrich"]
+
+[errors.operations]
+campaign_launch = { style = "json_pointer", code = "/errors/0/code" }
+campaign_status_update = { style = "json_pointer", code = "/errors/0/code" }
+campaign_update = { style = "json_pointer", code = "/errors/0/code" }
+
+[pagination.operations]
+audience_lead_list = { style = "offset_limit", param = "skip", size = "input.limit", items = "/data", total = "/total" }
+campaign_list = { style = "offset_limit", param = "skip", size = "input.limit", items = "/campaigns", total = "/total" }
+campaign_lead_stats_list = { style = "cursor_param", param = "getLeadsAfter", next = "/leads/-1/id", has_more = "/hasMore" }
+lead_log_list = { style = "offset_limit", param = "skip", size = "input.limit", items = "/data", total = "/total" }
+lead_import_list = { style = "offset_limit", param = "skip", size = "input.limit", items = "/data", total = "/total" }
+manual_task_list = { style = "offset_limit", param = "skip", size = "input.limit", items = "/data", total = "/total" }
+blacklist_company_list = { style = "offset_limit", param = "skip", size = "input.limit", items = "/data", total = "/total" }
+conversation_search = { style = "cursor_param", param = "searchAfter", next = "/nextToken", has_more = "/hasMore" }
+
+[services.labels.audiences]
+fr = "Audiences"
+en = "Audiences"
+
+[services.labels.campaigns]
+fr = "Campagnes, étapes, messages et statistiques"
+en = "Campaigns, steps, messages and statistics"
+
+[services.labels.company_blacklist]
+fr = "Entreprises écartées"
+en = "Blacklisted companies"
+
+[services.labels.conversations]
+fr = "Conversations"
+en = "Conversations"
+
+[services.labels.credits]
+fr = "Crédits d'enrichissement"
+en = "Enrichment credits"
+
+[services.labels.crm]
+fr = "Recherche dans le CRM relié"
+en = "Search in the connected CRM"
+
+[services.labels.identities]
+fr = "Identités et préférences"
+en = "Identities and preferences"
+
+[services.labels.inbox]
+fr = "Envoi de messages"
+en = "Sending messages"
+
+[services.labels.leads]
+fr = "Contacts, imports et enrichissement"
+en = "Leads, imports and enrichment"
+
+[services.labels.manual_tasks]
+fr = "Tâches manuelles"
+en = "Manual tasks"
+
+[services.labels.members]
+fr = "Membres"
+en = "Members"
+
+[services.labels.posts]
+fr = "Publications LinkedIn"
+en = "LinkedIn posts"
+
+[services.labels.workspace]
+fr = "Espaces de travail"
+en = "Workspaces"
+
+[cases.replace]
+"john.doe@acme.com" = "contact@exemple.test"
+"jane.smith@acme.com" = "contact2@exemple.test"
+
+[labels_fr]
+audience_create = "Créer une audience"
+audience_get = "Lire une audience"
+audience_import = "Importer une audience depuis une adresse LinkedIn"
+audience_lead_list = "Lister les contacts d'une audience"
+audience_list = "Lister les audiences"
+blacklist_company_list = "Lister les entreprises écartées"
+call_task_complete = "Terminer une tâche d'appel"
+campaign_duplicate = "Dupliquer une campagne"
+campaign_get = "Lire une campagne"
+campaign_launch = "Lancer une campagne"
+campaign_lead_stats_list = "Lister les statistiques par contact d'une campagne"
+campaign_list = "Lister les campagnes"
+campaign_message_list = "Lister les messages d'une campagne"
+campaign_message_update = "Modifier un message d'une campagne"
+campaign_reply_agent_get = "Lire les réglages de l'agent de réponse d'une campagne"
+campaign_reply_agent_update = "Régler l'agent de réponse d'une campagne"
+campaign_stats_get = "Lire les statistiques d'une campagne"
+campaign_status_update = "Suspendre ou reprendre une campagne"
+campaign_step_list = "Lister les étapes d'une campagne"
+campaign_step_message_add = "Ajouter un message à une étape vide"
+campaign_template_list = "Lister les modèles de campagne"
+campaign_update = "Modifier une campagne"
+conversation_archive = "Archiver une conversation"
+conversation_message_list = "Lister les messages récents d'une conversation"
+conversation_note_update = "Modifier la note d'une conversation"
+conversation_search = "Rechercher des conversations"
+conversation_snooze = "Mettre une conversation en attente"
+conversation_unarchive = "Désarchiver une conversation"
+conversation_unsnooze = "Reprendre une conversation mise en attente"
+credit_get = "Lire les crédits restants"
+crm_contact_search = "Rechercher un contact dans le CRM relié"
+email_send = "Envoyer un courriel à un contact"
+identity_list = "Lister les identités"
+identity_preference_delete = "Supprimer une préférence d'une identité"
+identity_preference_list = "Lister les préférences d'une identité"
+identity_preference_save = "Enregistrer une préférence d'une identité"
+lead_audience_remove = "Retirer un contact d'audiences"
+lead_conversation_list = "Lister les conversations d'un contact"
+lead_enrich = "Enrichir un contact"
+lead_enrichment_get = "Lire le résultat d'un enrichissement"
+lead_import_create = "Importer un lot de contacts"
+lead_import_get = "Lire un import de contacts"
+lead_import_list = "Lister les imports de contacts"
+lead_log_list = "Lister l'activité d'un contact"
+lead_message_delete = "Supprimer le message propre à un contact"
+lead_message_get = "Lire le message propre à un contact"
+lead_message_list = "Lister les contacts qui ont leur propre message à une étape"
+lead_message_write = "Écrire le message propre à un contact"
+lead_save = "Créer ou modifier un contact"
+lead_search = "Rechercher un contact"
+lead_status_update = "Modifier l'état d'un contact dans des campagnes"
+linkedin_message_send = "Envoyer un message LinkedIn à un contact"
+manual_task_list = "Lister les tâches manuelles"
+me_get = "Lire le membre de la clé"
+member_list = "Lister les membres"
+message_task_complete = "Terminer une tâche de message"
+post_enrich = "Lire une publication LinkedIn"
+workspace_list = "Lister les espaces de travail"
+
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+conversation_message_list = "page n'a aucun effet selon la documentation : les 25 derniers messages sont toujours rendus"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /campaigns/{campaignId}/steps/{stepId}/lead-messages/{leadId}" = "lead_message_delete"
+"DELETE /identities/{identityId}/preferences/{preferenceId}" = "identity_preference_delete"
+"GET /audiences" = "audience_list"
+"GET /audiences/{audienceId}/detail" = "audience_get"
+"GET /audiences/{audienceId}/leads" = "audience_lead_list"
+"GET /campaigns" = "campaign_list"
+"GET /campaigns/public" = "campaign_template_list"
+"GET /campaigns/{campaignId}" = "campaign_get"
+"GET /campaigns/{campaignId}/messages" = "campaign_message_list"
+"GET /campaigns/{campaignId}/reply-agent" = "campaign_reply_agent_get"
+"GET /campaigns/{campaignId}/stats" = "campaign_stats_get"
+"GET /campaigns/{campaignId}/statsleads" = "campaign_lead_stats_list"
+"GET /campaigns/{campaignId}/steps" = "campaign_step_list"
+"GET /campaigns/{campaignId}/steps/{stepId}/lead-messages" = "lead_message_list"
+"GET /campaigns/{campaignId}/steps/{stepId}/lead-messages/{leadId}" = "lead_message_get"
+"GET /company-blacklist" = "blacklist_company_list"
+"GET /conversations/search" = "conversation_search"
+"GET /conversations/{conversationId}/messages" = "conversation_message_list"
+"GET /credits" = "credit_get"
+"GET /identities" = "identity_list"
+"GET /identities/{identityId}/preferences" = "identity_preference_list"
+"GET /leads/enrich/{enrichRequestId}" = "lead_enrichment_get"
+"GET /leads/imports" = "lead_import_list"
+"GET /leads/imports/{importId}" = "lead_import_get"
+"GET /leads/search" = "lead_search"
+"GET /leads/{leadId}/conversations" = "lead_conversation_list"
+"GET /leads/{leadId}/logs" = "lead_log_list"
+"GET /manualtasks" = "manual_task_list"
+"GET /me" = "me_get"
+"GET /members" = "member_list"
+"GET /workspaces" = "workspace_list"
+"POST /audiences" = "audience_import"
+"POST /audiences/create" = "audience_create"
+"POST /campaigns/{campaignId}/duplicate" = "campaign_duplicate"
+"POST /campaigns/{campaignId}/launch" = "campaign_launch"
+"POST /campaigns/{campaignId}/messages/{templateId}" = "campaign_message_update"
+"POST /campaigns/{campaignId}/reply-agent" = "campaign_reply_agent_update"
+"POST /campaigns/{campaignId}/settings" = "campaign_update"
+"POST /campaigns/{campaignId}/status" = "campaign_status_update"
+"POST /campaigns/{campaignId}/steps/{stepId}/lead-messages/{leadId}" = "lead_message_write"
+"POST /campaigns/{campaignId}/steps/{stepId}/message" = "campaign_step_message_add"
+"POST /crm/search" = "crm_contact_search"
+"POST /identities/{identityId}/preferences" = "identity_preference_save"
+"POST /inbox/conversations/archive" = "conversation_archive"
+"POST /inbox/conversations/note" = "conversation_note_update"
+"POST /inbox/conversations/snooze" = "conversation_snooze"
+"POST /inbox/conversations/unarchive" = "conversation_unarchive"
+"POST /inbox/conversations/unsnooze" = "conversation_unsnooze"
+"POST /inbox/email" = "email_send"
+"POST /inbox/linkedin" = "linkedin_message_send"
+"POST /leads" = "lead_save"
+"POST /leads/enrich" = "lead_enrich"
+"POST /leads/imports" = "lead_import_create"
+"POST /leads/removefromaudience" = "lead_audience_remove"
+"POST /leads/status" = "lead_status_update"
+"POST /manualtasks/call/complete" = "call_task_complete"
+"POST /manualtasks/message/complete" = "message_task_complete"
+"POST /posts/enrich" = "post_enrich"

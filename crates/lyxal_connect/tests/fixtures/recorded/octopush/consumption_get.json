@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "channel": "sms",
+    "year": 2025,
+    "month": 7,
+    "agent_email": "agent@exemple.test"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/public/monthly-consumption",
+    "query": {},
+    "body_json": {
+      "channel": "sms",
+      "year": 2025,
+      "month": 7,
+      "agent_email": "agent@exemple.test"
+    },
+    "headers": {
+      "api-login": "login-essai",
+      "api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "year": 2025,
+      "month": 7,
+      "number_of_sendings": 1969,
+      "cost": "83.41",
+      "consumption_by_agent": [
+        {
+          "agent_email": "agent1@exemple.test",
+          "number_of_sendings": 734,
+          "cost": "4.56"
+        },
+        {
+          "agent_email": "agent2@exemple.test",
+          "number_of_sendings": 1235,
+          "cost": "78.85"
+        }
+      ]
+    }
+  },
+  "output": {
+    "year": 2025,
+    "month": 7,
+    "number_of_sendings": 1969,
+    "cost": "83.41",
+    "consumption_by_agent": [
+      {
+        "agent_email": "agent1@exemple.test",
+        "number_of_sendings": 734,
+        "cost": "4.56"
+      },
+      {
+        "agent_email": "agent2@exemple.test",
+        "number_of_sendings": 1235,
+        "cost": "78.85"
+      }
+    ]
+  }
+}

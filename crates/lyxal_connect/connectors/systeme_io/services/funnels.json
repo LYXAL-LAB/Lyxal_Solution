@@ -1,0 +1,637 @@
+{
+  "operations": [
+    {
+      "id": "funnel_step_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étape d'un tunnel",
+        "en": "Get the funnel step"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "funnel-steps",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_step_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer une étape d'un tunnel",
+        "en": "Moves a funnel step to a new position"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "funnel-steps",
+          "input.id",
+          "change-position"
+        ],
+        "body": {
+          "json": {
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tunnels de vente",
+        "en": "List funnels"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "funnels"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "funnels"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tunnel de vente",
+        "en": "Create a funnel"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "funnel_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "optin",
+                    "sales",
+                    "webinar"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "es",
+                    "it",
+                    "pt",
+                    "de",
+                    "nl",
+                    "ru",
+                    "jp",
+                    "tr",
+                    "ar",
+                    "zh",
+                    "sv",
+                    "ro",
+                    "cs",
+                    "hu",
+                    "sk",
+                    "dk",
+                    "id",
+                    "pl",
+                    "el",
+                    "sr",
+                    "hi",
+                    "no",
+                    "th",
+                    "sq",
+                    "sl",
+                    "ua"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "funnels"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "funnelType": "input.funnel_type",
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_step_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des étapes de tunnels",
+        "en": "List funnel step search results"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "funnel_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "funnels",
+          "steps"
+        ],
+        "query": {
+          "query": "input.query",
+          "funnelId": "input.funnel_id",
+          "types": "input.types",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "steps"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_step_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étapes d'un tunnel",
+        "en": "List funnel steps"
+      },
+      "input": {
+        "fields": {
+          "funnel_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "funnels",
+          "input.funnel_id",
+          "steps"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "steps"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_step_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étape d'un tunnel",
+        "en": "Create a funnel step"
+      },
+      "input": {
+        "fields": {
+          "funnel_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "squeeze",
+                    "opt_in_thank_you_page",
+                    "link_in_bio",
+                    "info_page",
+                    "inline",
+                    "popup",
+                    "upsell",
+                    "downsell",
+                    "offer-form",
+                    "contact_us_page",
+                    "order_thank_you_page",
+                    "sales_page",
+                    "webinar_registration",
+                    "webinar_thank_you",
+                    "webinar_session"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "es",
+                    "it",
+                    "pt",
+                    "de",
+                    "nl",
+                    "ru",
+                    "jp",
+                    "tr",
+                    "ar",
+                    "zh",
+                    "sv",
+                    "ro",
+                    "cs",
+                    "hu",
+                    "sk",
+                    "dk",
+                    "id",
+                    "pl",
+                    "el",
+                    "sr",
+                    "hi",
+                    "no",
+                    "th",
+                    "sq",
+                    "sl",
+                    "ua"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "funnels",
+          "input.funnel_id",
+          "steps"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type",
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "funnel_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tunnel de vente",
+        "en": "Get the funnel"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "funnels",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

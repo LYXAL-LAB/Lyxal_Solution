@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "name": "products",
+    "items": [
+      {
+        "id": "CATALOG_ITEM_ID",
+        "action": "add",
+        "attributes": {
+          "product_name": "Sample Product",
+          "price": 19.99,
+          "tags": [
+            "summer",
+            "sale"
+          ],
+          "date(launch_date)": "2023-08-01T12:00:00Z",
+          "available": true,
+          "url(website)": "https://example.com"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/catalogs/items/edit",
+    "query": {},
+    "body_json": {
+      "name": "products",
+      "items": [
+        {
+          "id": "CATALOG_ITEM_ID",
+          "action": "add",
+          "attributes": {
+            "product_name": "Sample Product",
+            "price": 19.99,
+            "tags": [
+              "summer",
+              "sale"
+            ],
+            "date(launch_date)": "2023-08-01T12:00:00Z",
+            "available": true,
+            "url(website)": "https://example.com"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "indexing_token": "eqRqTF7xFznYoG0MLs1sIqM1JhmhGLTZ7I5NtM5f"
+    }
+  },
+  "output": {
+    "indexing_token": "eqRqTF7xFznYoG0MLs1sIqM1JhmhGLTZ7I5NtM5f"
+  }
+}

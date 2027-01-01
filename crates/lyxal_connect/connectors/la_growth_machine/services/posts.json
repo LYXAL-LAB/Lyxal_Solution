@@ -1,0 +1,44 @@
+{
+  "operations": [
+    {
+      "id": "post_enrich",
+      "effect": "write",
+      "labels": {
+        "fr": "Lire une publication LinkedIn",
+        "en": "Enrich LinkedIn Post"
+      },
+      "input": {
+        "fields": {
+          "post_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 500
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "posts",
+          "enrich"
+        ],
+        "body": {
+          "json": {
+            "postUrl": "input.post_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

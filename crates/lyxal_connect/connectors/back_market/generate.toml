@@ -1,0 +1,186 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur back_market (lot P11 ; plan §17.59).
+# Back Market : annonces, commandes, livraisons, retours, après-vente et rachats d'un vendeur.
+#
+# Description OpenAPI publique, sans licence et non recopiée dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/back_market --spec <fichier>
+#
+# Plateforme choisie par la connexion : Europe, Amérique du Nord, Asie-Pacifique, chacune avec sa préproduction.
+
+[connector]
+id = "back_market"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+keep = ["order_changes"]
+documentation = "https://api.backmarket.dev/"
+base_url = "https://{platform.api}"
+
+[source]
+url = "https://api.backmarket.dev/openapi.yaml (lue le 2026-12-31)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Jeton créé dans le back-office, déjà prêt à suivre le mot « Basic »
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "Basic {token}" },
+]
+
+[cases]
+auth = "bearer"
+
+[test]
+operation = "category_tree_get"
+
+[cases.input.buyback_message_send]
+files = [{ name = "photo_1.jpg", content = "cGhvdG8=" }]
+
+[errors]
+style = "http_status"
+
+# Adresse complète de la page suivante, nulle à la dernière
+[pagination.operations]
+buyback_listing_list = { style = "next_url", next = "/next", items = "/results" }
+buyback_order_list = { style = "next_url", next = "/next", items = "/results" }
+buyback_message_list = { style = "next_url", next = "/next", items = "/results" }
+buyback_pending_reply_list = { style = "next_url", next = "/next", items = "/results" }
+listing_list = { style = "next_url", next = "/next", items = "/results" }
+backbox_list = { style = "next_url", next = "/next", items = "/results" }
+order_list = { style = "next_url", next = "/next", items = "/results" }
+care_folder_list = { style = "next_url", next = "/next", items = "/results" }
+delivery_list = { style = "next_url", next = "/next", items = "/results" }
+return_shipment_list = { style = "next_url", next = "/next", items = "/results" }
+
+# Catalogue : contenu d'un fichier CSV, donné en texte
+[inputs]
+# Dates sans fuseau dans la documentation : texte envoyé tel quel
+plain = ["start_date", "end_date", "pickup_start_date", "pickup_end_date"]
+# Photo jointe à un message, en Base64
+base64_content = ["content"]
+
+[inputs.text_lengths]
+catalog = 1000000
+
+# Pièces d'identité de la personne qui vend son appareil : adresses des documents retirées
+[secrets]
+redact = ["documents"]
+
+# Prix et stock publiés aussitôt, commande acceptée, expédiée ou annulée, rachat engagé
+[writes]
+sensitive = ["catalog_import", "listing_update", "order_update", "buyback_listing_update", "buyback_order_validate", "buyback_order_suspend"]
+
+[services.map]
+"Categories" = "listings"
+"Listings" = "listings"
+"TaskManager" = "listings"
+"Backbox" = "listings"
+"Orders" = "orders"
+"Orderline" = "orders"
+"Backship" = "shipping"
+"Care" = "after_sales"
+"BuyBack" = "buyback"
+
+[services.labels.listings]
+fr = "Catalogue et annonces"
+en = "Catalog and listings"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.shipping]
+fr = "Livraisons et retours"
+en = "Deliveries and returns"
+
+[services.labels.after_sales]
+fr = "Après-vente"
+en = "After-sales care"
+
+[services.labels.buyback]
+fr = "Rachats"
+en = "Buyback"
+
+[exclude]
+"PUT /ws/buyback/v2/orders/{buybackOrderId}/counter-offers" = "formulaire multipart avec photos obligatoires : non repris"
+"POST /ws/orders/{order_id}/invoice" = "envoi d'un fichier : non repris"
+"POST /ws/sav/{careFolderId}/msg" = "formulaire multipart avec pièces jointes : non repris"
+"POST /ws/sav/{careFolderId}/problem" = "formulaire multipart avec pièces jointes : non repris"
+
+[labels_fr]
+backbox_list = "Lister les positions des annonces face aux concurrents"
+buyback_competitor_get = "Lire les offres concurrentes d'une annonce de rachat"
+buyback_counter_offer_reason_list = "Lister les motifs de contre-offre d'un rachat"
+buyback_listing_get = "Lire une annonce de rachat"
+buyback_listing_list = "Lister les annonces de rachat"
+buyback_listing_update = "Modifier les prix d'une annonce de rachat"
+buyback_message_list = "Lister les messages d'un rachat"
+buyback_message_send = "Envoyer un message sur un rachat"
+buyback_order_get = "Lire un rachat"
+buyback_order_list = "Lister les rachats"
+buyback_order_suspend = "Suspendre un rachat"
+buyback_order_validate = "Valider un rachat"
+buyback_pending_reply_list = "Lister les rachats qui attendent une réponse"
+buyback_suspend_reason_list = "Lister les motifs de suspension d'un rachat"
+care_folder_get = "Lire un dossier d'après-vente"
+care_folder_list = "Lister les dossiers d'après-vente"
+care_item_transfer = "Déclarer le renvoi d'un appareil au client"
+care_note_set = "Écrire la note d'un dossier d'après-vente"
+catalog_import = "Importer des produits et des annonces"
+category_branch_get = "Lire une branche des catégories"
+category_tree_get = "Lire l'arbre des catégories"
+competitor_get = "Lire les offres concurrentes d'une annonce"
+delivery_get = "Lire une livraison"
+delivery_list = "Lister les livraisons"
+listing_find = "Chercher une annonce par sa référence"
+listing_get = "Lire une annonce"
+listing_list = "Lister les annonces"
+listing_update = "Modifier une annonce"
+order_get = "Lire une commande"
+order_list = "Lister les commandes"
+order_update = "Changer l'état d'une commande"
+orderline_update = "Renseigner le numéro de l'appareil d'une ligne de commande"
+refund_create = "Rembourser une ligne de commande"
+return_shipment_get = "Lire un colis de retour"
+return_shipment_list = "Lister les colis de retour"
+task_get = "Lire l'état d'un import"
+
+[cases.input.order_update]
+serial_number = "SN-0001"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /ws/backbox/v1/competitors/{listingId}" = "competitor_get"
+"GET /ws/buyback/v1/competitors/{listingId}" = "buyback_competitor_get"
+"GET /ws/buyback/v1/listings" = "buyback_listing_list"
+"GET /ws/buyback/v1/listings/{buybackListingId}" = "buyback_listing_get"
+"GET /ws/buyback/v1/orders" = "buyback_order_list"
+"GET /ws/buyback/v1/orders/pending-reply" = "buyback_pending_reply_list"
+"GET /ws/buyback/v1/orders/suspend-reasons" = "buyback_suspend_reason_list"
+"GET /ws/buyback/v1/orders/{buybackOrderId}" = "buyback_order_get"
+"GET /ws/buyback/v1/orders/{buybackOrderId}/counter-offers/reasons" = "buyback_counter_offer_reason_list"
+"GET /ws/buyback/v1/orders/{buybackOrderId}/messages" = "buyback_message_list"
+"GET /ws/category/tree" = "category_tree_get"
+"GET /ws/category/tree/{categoryId}" = "category_branch_get"
+"GET /ws/listings" = "listing_list"
+"GET /ws/listings/detail" = "listing_find"
+"GET /ws/listings/{listingId}" = "listing_get"
+"GET /ws/listings_bi" = "backbox_list"
+"GET /ws/orders" = "order_list"
+"GET /ws/orders/{order_id}" = "order_get"
+"GET /ws/sav" = "care_folder_list"
+"GET /ws/sav/{careFolderId}" = "care_folder_get"
+"GET /ws/shipping/v1/deliveries" = "delivery_list"
+"GET /ws/shipping/v1/deliveries/{id}" = "delivery_get"
+"GET /ws/shipping/v2/returns" = "return_shipment_list"
+"GET /ws/shipping/v2/returns/{shipment_id}" = "return_shipment_get"
+"GET /ws/tasks/{taskId}" = "task_get"
+"PATCH /ws/orderlines/{orderline_id}" = "orderline_update"
+"POST /ws/buyback/v1/orders/{buybackOrderId}/messages" = "buyback_message_send"
+"POST /ws/listings" = "catalog_import"
+"POST /ws/listings/{listingId}" = "listing_update"
+"POST /ws/orders/{order_id}" = "order_update"
+"POST /ws/sav/refund" = "refund_create"
+"POST /ws/sav/{careFolderId}/item-transfer" = "care_item_transfer"
+"POST /ws/sav/{careFolderId}/note" = "care_note_set"
+"PUT /ws/buyback/v1/listings/{buybackListingId}" = "buyback_listing_update"
+"PUT /ws/buyback/v1/orders/{buybackOrderId}/suspend" = "buyback_order_suspend"
+"PUT /ws/buyback/v1/orders/{buybackOrderId}/validate" = "buyback_order_validate"

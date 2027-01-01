@@ -1,0 +1,278 @@
+{
+  "operations": [
+    {
+      "id": "orchestration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les orchestrations",
+        "en": "List"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "draft",
+                          "running",
+                          "completed",
+                          "stopped"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "campaign",
+                          "recurring",
+                          "trigger",
+                          "warmup"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "email",
+                          "push",
+                          "in-app",
+                          "sms",
+                          "universal"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orchestrations",
+          "list"
+        ],
+        "query": {
+          "from": "input.from",
+          "limit": "input.limit",
+          "status": "input.status",
+          "type": "input.type",
+          "channels": "input.channels"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "from",
+        "next": "/next_from",
+        "has_more": "/has_more",
+        "items": "/orchestrations"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/orchestrations",
+        "key": "list"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "orchestration_statistics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques d'une orchestration",
+        "en": "Stats"
+      },
+      "input": {
+        "fields": {
+          "orchestration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "include_platforms": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orchestrations",
+          "stats"
+        ],
+        "query": {
+          "orchestration_id": "input.orchestration_id",
+          "from": "input.from",
+          "to": "input.to",
+          "include_platforms": "input.include_platforms"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "orchestration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une orchestration",
+        "en": "View"
+      },
+      "input": {
+        "fields": {
+          "orchestration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orchestrations",
+          "view"
+        ],
+        "query": {
+          "orchestration_id": "input.orchestration_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

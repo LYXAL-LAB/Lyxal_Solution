@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "reference_number": "exemple",
+    "trans_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/track/v1/reference/details/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "trackResponse": {
+        "shipment": [
+          {
+            "inquiryNumber": "1Z023E2X0214323462",
+            "package": [],
+            "userRelation": "MYCHOICE_HOME",
+            "warnings": []
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "trackResponse": {
+      "shipment": [
+        {
+          "inquiryNumber": "1Z023E2X0214323462",
+          "package": [],
+          "userRelation": "MYCHOICE_HOME",
+          "warnings": []
+        }
+      ]
+    }
+  }
+}

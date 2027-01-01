@@ -1,0 +1,150 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Weekly Product Update",
+    "recipients": {
+      "and": [
+        {
+          "or": [
+            {
+              "segment": {
+                "id": 42
+              }
+            },
+            {
+              "segment": {
+                "id": 99
+              }
+            }
+          ]
+        },
+        {
+          "attribute": {
+            "field": "plan",
+            "operator": "eq",
+            "value": "enterprise"
+          }
+        }
+      ]
+    },
+    "send_now": true,
+    "subscription_topic_id": 5,
+    "rate_limit_email_rate": 500,
+    "rate_limit_time_period": 60,
+    "rate_limit_spread": true,
+    "type": "email",
+    "subject": "What's new this week, {{ customer.first_name }}",
+    "preheader_text": "Check out our latest features and improvements",
+    "body": "<html><body><h1>Product Updates</h1><p>Here's what we shipped this week...</p></body></html>",
+    "from": "Product Team <updates@example.com>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/newsletters",
+    "query": {},
+    "body_json": {
+      "name": "Weekly Product Update",
+      "recipients": {
+        "and": [
+          {
+            "or": [
+              {
+                "segment": {
+                  "id": 42
+                }
+              },
+              {
+                "segment": {
+                  "id": 99
+                }
+              }
+            ]
+          },
+          {
+            "attribute": {
+              "field": "plan",
+              "operator": "eq",
+              "value": "enterprise"
+            }
+          }
+        ]
+      },
+      "send_now": true,
+      "subscription_topic_id": 5,
+      "rate_limit_email_rate": 500,
+      "rate_limit_time_period": 60,
+      "rate_limit_spread": true,
+      "type": "email",
+      "subject": "What's new this week, {{ customer.first_name }}",
+      "preheader_text": "Check out our latest features and improvements",
+      "body": "<html><body><h1>Product Updates</h1><p>Here's what we shipped this week...</p></body></html>",
+      "from": "Product Team <updates@example.com>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "newsletter": {
+        "id": 128275,
+        "deduplicate_id": "128275:1481653929",
+        "type": "email",
+        "content_ids": [
+          45
+        ],
+        "name": "Weekly Product Update",
+        "sent_at": 1481653929,
+        "send_state": "sent",
+        "scheduled_at": null,
+        "created": 1481653919,
+        "updated": 1481653929,
+        "recipient_segment_ids": [
+          42,
+          99
+        ],
+        "tags": [
+          "Product Updates"
+        ],
+        "subscription_topic_id": 5,
+        "trigger_mode": "none",
+        "trigger_activated_at": null
+      }
+    }
+  },
+  "output": {
+    "newsletter": {
+      "id": 128275,
+      "deduplicate_id": "128275:1481653929",
+      "type": "email",
+      "content_ids": [
+        45
+      ],
+      "name": "Weekly Product Update",
+      "sent_at": 1481653929,
+      "send_state": "sent",
+      "scheduled_at": null,
+      "created": 1481653919,
+      "updated": 1481653929,
+      "recipient_segment_ids": [
+        42,
+        99
+      ],
+      "tags": [
+        "Product Updates"
+      ],
+      "subscription_topic_id": 5,
+      "trigger_mode": "none",
+      "trigger_activated_at": null
+    }
+  }
+}

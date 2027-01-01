@@ -1,0 +1,100 @@
+{
+  "id": "shippo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.shippo.name",
+    "description": "connect.shippo.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.goshippo.com/shippoapi/public-api/",
+  "hosts": {
+    "exact": [
+      "api.goshippo.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.goshippo.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "ShippoToken {token}"
+    }
+  ],
+  "test": {
+    "operation": "carrier_parcel_template_list"
+  },
+  "services": [
+    {
+      "id": "addresses",
+      "labels": {
+        "fr": "Adresses",
+        "en": "Addresses"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "shipments",
+      "labels": {
+        "fr": "Envois et tarifs",
+        "en": "Shipments and rates"
+      }
+    },
+    {
+      "id": "parcels",
+      "labels": {
+        "fr": "Colis et modèles de colis",
+        "en": "Parcels and parcel templates"
+      }
+    },
+    {
+      "id": "labels",
+      "labels": {
+        "fr": "Étiquettes, lots et enlèvements",
+        "en": "Labels, batches and pickups"
+      }
+    },
+    {
+      "id": "tracking",
+      "labels": {
+        "fr": "Suivi des colis",
+        "en": "Tracking"
+      }
+    },
+    {
+      "id": "customs",
+      "labels": {
+        "fr": "Douane",
+        "en": "Customs"
+      }
+    },
+    {
+      "id": "carriers",
+      "labels": {
+        "fr": "Comptes de transporteur",
+        "en": "Carrier accounts"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "labels_polled",
+      "kind": "polling",
+      "operation": "transaction_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.shippo.labels_polled"
+      }
+    }
+  ]
+}

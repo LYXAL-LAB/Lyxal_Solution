@@ -56,14 +56,36 @@ next = "/version/max"
 items = "/data"
 stop_on_empty = true
 
-# Deux listes (produits remisés et produits conditions), ou solde et mouvements ensemble : page demandée
-# par l'appelant, réponse entière
 [pagination.operations]
 # Devis et ordres de service : curseur = identifiant du dernier élément, suite dite par le service
 quote_list = { style = "cursor_param", param = "after", next = "/Quotes/-1/id", has_more = "/HasNext" }
 service_list = { style = "cursor_param", param = "after", next = "/jobs/-1/service/id", has_more = "/has_next" }
+customer_service_item_list = { style = "cursor_param", param = "after", next = "/job_items/-1/item_id", has_more = "/has_next" }
+# Catégories : curseur et suite dits par le service
+product_category_list = { style = "cursor_param", param = "after", next = "/data/page_info/last_seen", has_more = "/data/page_info/has_next" }
+# Produits : version la plus haute ; avec sku, une seule fiche (un objet) et jamais de suite
+product_list = { style = "cursor_param", param = "after", next = "/version/max", items = "/data", stop_on_empty = true }
+# Moyens de paiement : un filtre peut vider une page avant la fin ; suivie tant que la borne avance
+payment_type_list = { style = "cursor_param", param = "after", next = "/version/max", items = "/data", increasing = true }
+# Cartes cadeaux : de la plus récente à la plus ancienne, avant la dernière lue ; aucune marque de fin
+gift_card_list = { style = "cursor_param", param = "before", next = "/data/-1/id", items = "/data", stop_on_empty = true }
+# Expéditions : la référence ne dit pas qu'une page courte est la dernière ; fin sur une page vide
+fulfillment_list = { style = "page_number", param = "page_number", items = "/data" }
 promotion_product_list = { style = "none" }
 store_credit_get = { style = "none" }
+
+# Lues telles quelles : raison contrôlée par la CI
+[pagination.exceptions]
+product_list = "réponse enregistrée lue avec sku : une seule fiche, rendue en objet ; liste sinon"
+promotion_product_list = "deux listes dans la même page (produits remisés, produits conditions) : page demandée par l'appelant"
+
+# Le service ignore offset sans page_size : la même page reviendrait sans fin
+[inputs.defaults]
+price_book_entry_list = { page_size = 100 }
+
+# De 1 à 1 000 : une taille nulle est ignorée, et offset avec elle
+[inputs.maximums]
+"price_book_entry_list.page_size" = 1000
 
 [services.map]
 "Sales" = "sales"

@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "course_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/school/courses/1/modules-with-lectures",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "courseId": 1,
+          "courseType": "light_course",
+          "modules": [
+            {}
+          ],
+          "id": "c2"
+        }
+      ],
+      "hasMore": true
+    }
+  },
+  "output": {
+    "modules_with_lectures": [
+      {
+        "courseId": 1,
+        "courseType": "light_course",
+        "modules": [
+          {}
+        ],
+        "id": "c2"
+      }
+    ]
+  },
+  "next": {
+    "startingAfter": "c2"
+  }
+}

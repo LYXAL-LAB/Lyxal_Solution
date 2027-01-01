@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "account_id": 1,
+    "feed_id": 1,
+    "carrier_name": "DHL",
+    "colli_count": 0,
+    "comments": "This is a shipping notice.",
+    "contact_email": "contact@example.com",
+    "earliest_delivery_date": "2017-07-21",
+    "hanging_goods_count": 0,
+    "merchant_b2b_reference": "sn123",
+    "pallets_count": 0,
+    "requested_zalando_location_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3.0/logistics/feed/1/shipping_notices/",
+    "query": {
+      "account_id": "1"
+    },
+    "body_json": {
+      "carrier_name": "DHL",
+      "colli_count": 0,
+      "comments": "This is a shipping notice.",
+      "contact_email": "contact@example.com",
+      "earliest_delivery_date": "2017-07-21",
+      "hanging_goods_count": 0,
+      "merchant_b2b_reference": "sn123",
+      "pallets_count": 0,
+      "requested_zalando_location_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "actions": [
+        "update_shipping_notice",
+        "create_announced_item_set"
+      ],
+      "extra": {
+        "merchant_b2b_reference": "REF-0001"
+      },
+      "lengow_status": "SHIPMENT_NEW",
+      "marketplace_shipping_notice_id": "SN-0001",
+      "marketplace_status": "initial",
+      "shipping_notice_id": 12345
+    }
+  },
+  "output": {
+    "actions": [
+      "update_shipping_notice",
+      "create_announced_item_set"
+    ],
+    "extra": {
+      "merchant_b2b_reference": "REF-0001"
+    },
+    "lengow_status": "SHIPMENT_NEW",
+    "marketplace_shipping_notice_id": "SN-0001",
+    "marketplace_status": "initial",
+    "shipping_notice_id": 12345
+  }
+}

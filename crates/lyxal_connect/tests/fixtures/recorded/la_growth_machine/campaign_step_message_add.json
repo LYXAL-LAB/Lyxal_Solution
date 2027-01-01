@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "campaign_id": "64b7f0c2a1d3e4f5a6b7c8d9",
+    "step_id": "node-4",
+    "new_html": "<p>Hi <var name=\"firstname\" default=\"there\"/>, following up.</p>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/flow/campaigns/64b7f0c2a1d3e4f5a6b7c8d9/steps/node-4/message",
+    "query": {},
+    "body_json": {
+      "newHtml": "<p>Hi <var name=\"firstname\" default=\"there\"/>, following up.</p>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "data": {
+        "id": "64b7f0c2a1d300000000000d",
+        "stepId": "00000000-0000-4000-8000-00000000000c",
+        "channel": "GOOGLE",
+        "contentHtml": "<span>Hi </span><span>{{firstname 'there'}}</span><span>, following up.</span><br>",
+        "subjectHtml": ""
+      }
+    }
+  },
+  "output": {
+    "statusCode": 200,
+    "data": {
+      "id": "64b7f0c2a1d300000000000d",
+      "stepId": "00000000-0000-4000-8000-00000000000c",
+      "channel": "GOOGLE",
+      "contentHtml": "<span>Hi </span><span>{{firstname 'there'}}</span><span>, following up.</span><br>",
+      "subjectHtml": ""
+    }
+  }
+}

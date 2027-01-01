@@ -1,0 +1,212 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/sell/inventory/v1/offer",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "href": "exemple",
+      "limit": 1,
+      "next": "https://api.ebay.com/page-2",
+      "offers": [
+        {
+          "availableQuantity": 1,
+          "categoryId": "exemple",
+          "charity": {
+            "charityId": "exemple",
+            "donationPercentage": "exemple"
+          },
+          "extendedProducerResponsibility": {
+            "ecoParticipationFee": {},
+            "producerProductId": "exemple",
+            "productDocumentationId": "exemple",
+            "productPackageId": "exemple",
+            "shipmentPackageId": "exemple"
+          },
+          "format": "exemple",
+          "hideBuyerDetails": false,
+          "includeCatalogProductDetails": false,
+          "listing": {
+            "listingId": "exemple",
+            "listingOnHold": false,
+            "listingStatus": "exemple",
+            "soldQuantity": 1
+          },
+          "listingDescription": "exemple",
+          "listingDuration": "exemple",
+          "listingPolicies": {
+            "bestOfferTerms": {},
+            "eBayPlusIfEligible": false,
+            "fulfillmentPolicyId": "exemple",
+            "paymentPolicyId": "exemple",
+            "productCompliancePolicyIds": [],
+            "regionalProductCompliancePolicies": {},
+            "regionalTakeBackPolicies": {},
+            "returnPolicyId": "exemple",
+            "shippingCostOverrides": [],
+            "takeBackPolicyId": "exemple"
+          },
+          "listingStartDate": "exemple",
+          "lotSize": 1,
+          "marketplaceId": "exemple",
+          "merchantLocationKey": "exemple",
+          "offerId": "exemple",
+          "pricingSummary": {
+            "auctionReservePrice": {},
+            "auctionStartPrice": {},
+            "minimumAdvertisedPrice": {},
+            "originallySoldForRetailPriceOn": "exemple",
+            "originalRetailPrice": {},
+            "price": {},
+            "pricingVisibility": "exemple"
+          },
+          "quantityLimitPerBuyer": 1,
+          "regulatory": {
+            "documents": [],
+            "energyEfficiencyLabel": {},
+            "hazmat": {},
+            "manufacturer": {},
+            "productSafety": {},
+            "repairScore": 2,
+            "responsiblePersons": []
+          },
+          "secondaryCategoryId": "exemple",
+          "sku": "exemple",
+          "status": "exemple",
+          "storeCategoryNames": [
+            "exemple"
+          ],
+          "tax": {
+            "applyTax": false,
+            "thirdPartyTaxCategory": "exemple",
+            "vatPercentage": 2
+          }
+        }
+      ],
+      "prev": "exemple",
+      "size": 1,
+      "total": 1
+    }
+  },
+  "output": {
+    "offer": [
+      {
+        "availableQuantity": 1,
+        "categoryId": "exemple",
+        "charity": {
+          "charityId": "exemple",
+          "donationPercentage": "exemple"
+        },
+        "extendedProducerResponsibility": {
+          "ecoParticipationFee": {},
+          "producerProductId": "exemple",
+          "productDocumentationId": "exemple",
+          "productPackageId": "exemple",
+          "shipmentPackageId": "exemple"
+        },
+        "format": "exemple",
+        "hideBuyerDetails": false,
+        "includeCatalogProductDetails": false,
+        "listing": {
+          "listingId": "exemple",
+          "listingOnHold": false,
+          "listingStatus": "exemple",
+          "soldQuantity": 1
+        },
+        "listingDescription": "exemple",
+        "listingDuration": "exemple",
+        "listingPolicies": {
+          "bestOfferTerms": {},
+          "eBayPlusIfEligible": false,
+          "fulfillmentPolicyId": "exemple",
+          "paymentPolicyId": "exemple",
+          "productCompliancePolicyIds": [],
+          "regionalProductCompliancePolicies": {},
+          "regionalTakeBackPolicies": {},
+          "returnPolicyId": "exemple",
+          "shippingCostOverrides": [],
+          "takeBackPolicyId": "exemple"
+        },
+        "listingStartDate": "exemple",
+        "lotSize": 1,
+        "marketplaceId": "exemple",
+        "merchantLocationKey": "exemple",
+        "offerId": "exemple",
+        "pricingSummary": {
+          "auctionReservePrice": {},
+          "auctionStartPrice": {},
+          "minimumAdvertisedPrice": {},
+          "originallySoldForRetailPriceOn": "exemple",
+          "originalRetailPrice": {},
+          "price": {},
+          "pricingVisibility": "exemple"
+        },
+        "quantityLimitPerBuyer": 1,
+        "regulatory": {
+          "documents": [],
+          "energyEfficiencyLabel": {},
+          "hazmat": {},
+          "manufacturer": {},
+          "productSafety": {},
+          "repairScore": 2,
+          "responsiblePersons": []
+        },
+        "secondaryCategoryId": "exemple",
+        "sku": "exemple",
+        "status": "exemple",
+        "storeCategoryNames": [
+          "exemple"
+        ],
+        "tax": {
+          "applyTax": false,
+          "thirdPartyTaxCategory": "exemple",
+          "vatPercentage": 2
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.ebay.com/page-2"
+  }
+}

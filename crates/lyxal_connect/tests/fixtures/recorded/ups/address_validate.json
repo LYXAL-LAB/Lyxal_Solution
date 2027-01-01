@@ -1,0 +1,132 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "requestoption": 1,
+    "xav_request": {
+      "AddressKeyFormat": {
+        "ConsigneeName": "RITZ CAMERA CENTERS-1749",
+        "AddressLine": [
+          "26601 ALISO CREEK ROAD",
+          "STE D",
+          "ALISO VIEJO TOWN CENTER"
+        ],
+        "Region": "ROSWELL,GA,30076-1521",
+        "PoliticalDivision2": "ALISO VIEJO",
+        "PoliticalDivision1": "CA",
+        "PostcodePrimaryLow": "92656",
+        "PostcodeExtendedLow": "1521",
+        "Urbanization": "porto arundal",
+        "CountryCode": "US"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/addressvalidation/v2/1",
+    "query": {},
+    "body_json": {
+      "XAVRequest": {
+        "AddressKeyFormat": {
+          "ConsigneeName": "RITZ CAMERA CENTERS-1749",
+          "AddressLine": [
+            "26601 ALISO CREEK ROAD",
+            "STE D",
+            "ALISO VIEJO TOWN CENTER"
+          ],
+          "Region": "ROSWELL,GA,30076-1521",
+          "PoliticalDivision2": "ALISO VIEJO",
+          "PoliticalDivision1": "CA",
+          "PostcodePrimaryLow": "92656",
+          "PostcodeExtendedLow": "1521",
+          "Urbanization": "porto arundal",
+          "CountryCode": "US"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "XAVResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "ValidAddressIndicator": "exemple",
+        "AmbiguousAddressIndicator": "exemple",
+        "NoCandidatesIndicator": "exemple",
+        "AddressClassification": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Candidate": [
+          {
+            "AddressClassification": {
+              "Code": "exemple",
+              "Description": "exemple"
+            },
+            "AddressKeyFormat": {
+              "CountryCode": "exemple"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "XAVResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "ValidAddressIndicator": "exemple",
+      "AmbiguousAddressIndicator": "exemple",
+      "NoCandidatesIndicator": "exemple",
+      "AddressClassification": {
+        "Code": "exemple",
+        "Description": "exemple"
+      },
+      "Candidate": [
+        {
+          "AddressClassification": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "AddressKeyFormat": {
+            "CountryCode": "exemple"
+          }
+        }
+      ]
+    }
+  }
+}

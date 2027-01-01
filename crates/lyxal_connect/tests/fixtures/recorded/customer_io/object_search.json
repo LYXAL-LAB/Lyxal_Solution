@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "object_type_id": "1",
+    "filter": {
+      "and": [
+        {
+          "object_attribute": {
+            "field": "name",
+            "operator": "exists",
+            "type_id": "1"
+          }
+        },
+        {
+          "not": {
+            "object_attribute": {
+              "field": "name",
+              "operator": "eq",
+              "value": "acme corp",
+              "type_id": "1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/objects",
+    "query": {},
+    "body_json": {
+      "object_type_id": "1",
+      "filter": {
+        "and": [
+          {
+            "object_attribute": {
+              "field": "name",
+              "operator": "exists",
+              "type_id": "1"
+            }
+          },
+          {
+            "not": {
+              "object_attribute": {
+                "field": "name",
+                "operator": "eq",
+                "value": "acme corp",
+                "type_id": "1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "identifiers": [
+        {
+          "cio_object_id": "ob020101",
+          "object_id": "ae3000"
+        }
+      ],
+      "ids": [
+        "ae3000"
+      ],
+      "next": "exemple"
+    }
+  },
+  "output": {
+    "identifiers": [
+      {
+        "cio_object_id": "ob020101",
+        "object_id": "ae3000"
+      }
+    ],
+    "ids": [
+      "ae3000"
+    ],
+    "next": "exemple"
+  },
+  "next": {
+    "start": "exemple"
+  }
+}

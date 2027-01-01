@@ -1,0 +1,201 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "fulfillment_policy_id": "exemple"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/sell/account/v1/fulfillment_policy/exemple",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "categoryTypes": [
+        {
+          "default": false,
+          "name": "exemple"
+        }
+      ],
+      "description": "exemple",
+      "freightShipping": false,
+      "fulfillmentPolicyId": "exemple",
+      "globalShipping": false,
+      "handlingTime": {
+        "unit": "exemple",
+        "value": 1
+      },
+      "localPickup": false,
+      "marketplaceId": "exemple",
+      "name": "exemple",
+      "pickupDropOff": false,
+      "shippingOptions": [
+        {
+          "costType": "exemple",
+          "insuranceFee": {
+            "currency": "EUR",
+            "value": "exemple"
+          },
+          "insuranceOffered": false,
+          "optionType": "exemple",
+          "packageHandlingCost": {
+            "currency": "EUR",
+            "value": "exemple"
+          },
+          "rateTableId": "exemple",
+          "shippingDiscountProfileId": "exemple",
+          "shippingPromotionOffered": false,
+          "shippingServices": [
+            {}
+          ]
+        }
+      ],
+      "shipToLocations": {
+        "regionExcluded": [
+          {
+            "regionName": "exemple",
+            "regionType": "exemple"
+          }
+        ],
+        "regionIncluded": [
+          {
+            "regionName": "exemple",
+            "regionType": "exemple"
+          }
+        ]
+      },
+      "warnings": [
+        {
+          "category": "exemple",
+          "domain": "exemple",
+          "errorId": 1,
+          "inputRefIds": [
+            "exemple"
+          ],
+          "longMessage": "exemple",
+          "message": "exemple",
+          "outputRefIds": [
+            "exemple"
+          ],
+          "parameters": [
+            {}
+          ],
+          "subdomain": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "categoryTypes": [
+      {
+        "default": false,
+        "name": "exemple"
+      }
+    ],
+    "description": "exemple",
+    "freightShipping": false,
+    "fulfillmentPolicyId": "exemple",
+    "globalShipping": false,
+    "handlingTime": {
+      "unit": "exemple",
+      "value": 1
+    },
+    "localPickup": false,
+    "marketplaceId": "exemple",
+    "name": "exemple",
+    "pickupDropOff": false,
+    "shippingOptions": [
+      {
+        "costType": "exemple",
+        "insuranceFee": {
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "insuranceOffered": false,
+        "optionType": "exemple",
+        "packageHandlingCost": {
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "rateTableId": "exemple",
+        "shippingDiscountProfileId": "exemple",
+        "shippingPromotionOffered": false,
+        "shippingServices": [
+          {}
+        ]
+      }
+    ],
+    "shipToLocations": {
+      "regionExcluded": [
+        {
+          "regionName": "exemple",
+          "regionType": "exemple"
+        }
+      ],
+      "regionIncluded": [
+        {
+          "regionName": "exemple",
+          "regionType": "exemple"
+        }
+      ]
+    },
+    "warnings": [
+      {
+        "category": "exemple",
+        "domain": "exemple",
+        "errorId": 1,
+        "inputRefIds": [
+          "exemple"
+        ],
+        "longMessage": "exemple",
+        "message": "exemple",
+        "outputRefIds": [
+          "exemple"
+        ],
+        "parameters": [
+          {}
+        ],
+        "subdomain": "exemple"
+      }
+    ]
+  }
+}

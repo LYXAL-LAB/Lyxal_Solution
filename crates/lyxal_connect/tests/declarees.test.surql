@@ -313,6 +313,32 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2] }, NONE, { fetch: 2 }) IS NONE;
 };
 
+-- test: borne entière qui doit avancer (increasing) : page vidée par un filtre suivie ; zéro, vide ou borne déjà lue finissent la liste
+-- en tant que: runner
+{
+    LET $bounds = { style: "cursor_param", param: "after", next: "/version/max", items: "/data", increasing: true };
+    LET $read = |$count: int, $top: any, $page: any, $input: object| fn::connect_declared_response({ http: { method: "GET", query: { after: "input.after" } }, pagination: $bounds, output: { pointer: "/data" } }, { response: { status: 200, headers: {}, body: { data: array::range(0, $count), version: { max: $top } } }, input: $input, page: $page, language: "fr" });
+    RETURN ($read(2, 9, NONE, {})).data.next == { after: "9" }
+        -- Page vidée par un filtre : la borne avance encore
+        AND ($read(0, 42, { after: "9" }, {})).data.next == { after: "42" }
+        AND ($read(0, 100, { after: "99" }, {})).data.next == { after: "100" }
+        -- Zéro, valeur nulle, borne déjà lue ou plus basse : jamais un curseur
+        AND ($read(0, 0, NONE, {})).data == { output: [] }
+        AND ($read(0, 0, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, NULL, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, 42, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, 41, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, "quarante", { after: "9" }, {})).data == { output: [] }
+        -- Départ donné par l'appelant
+        AND ($read(0, 50, NONE, { after: 50 })).data == { output: [] }
+        AND ($read(1, 51, NONE, { after: 50 })).data.next == { after: "51" }
+        -- Des éléments sans borne qui avance : la liste serait incomplète
+        AND ($read(1, 42, { after: "42" }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(1, 0, { after: "42" }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(1, NULL, { after: "42" }, {})).data.next IS NONE
+        AND fn::connect_declared_advances("10", "9") AND !fn::connect_declared_advances("9", "10") AND !fn::connect_declared_advances(NONE, NONE);
+};
+
 -- test: décalage qui avance de la taille demandée (step_by_size) : page réunie ou vide au milieu, seul le total finit la liste
 -- en tant que: runner
 {
@@ -491,6 +517,18 @@ RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_packag
         AND $read($kept, { status: 200, headers: {}, body: { items: [1] } }) == { items: [1] }
         AND $read($located, { status: 202, headers: { location: "https://api.test/op/1" } }) == { location: "https://api.test/op/1" }
         AND $read($located, { status: 200, headers: {}, body: { id: "a" } }) == { id: "a" };
+};
+
+-- test: plusieurs parties attendues : document JSON seul d'un succès lu pour son refus, jamais un succès (lot P11)
+-- en tant que: runner
+{
+    LET $op = { output: { format: "multipart" }, errors: { style: "success_code", code: "/code", success: "0" } };
+    LET $read = |$type: any, $code: string| fn::connect_declared_response($op, { response: { status: 200, headers: { "content-type": $type }, body: { code: $code } }, input: {}, language: "fr" });
+    LET $refused = ($read("application/json", "30204")).error;
+    RETURN $refused.code = "CONNECT_REMOTE_REJECTED" AND $refused.details.provider_code = "30204"
+        AND ($read("application/json", "0")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(NONE, "0")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("Multipart/Mixed; boundary=b", "0")).ok;
 };
 
 -- test: refus partiel d'une écriture par lot rendu dans un 2xx : CONNECT_REMOTE_REJECTED (lot F6)

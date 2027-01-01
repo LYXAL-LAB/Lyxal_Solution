@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "parcel_number": "8R00000000001",
+    "mail_box_picking_date": "2026-01-05",
+    "sender": {
+      "line2": "12 rue des Exemples",
+      "countryCode": "FR",
+      "zipCode": "75007",
+      "city": "Paris",
+      "lastName": "Exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sls-ws/SlsServiceWSRest/3.1/planPickup",
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "parcelNumber": "8R00000000001",
+      "mailBoxPickingDate": "2026-01-05",
+      "sender": {
+        "line2": "12 rue des Exemples",
+        "countryCode": "FR",
+        "zipCode": "75007",
+        "city": "Paris",
+        "lastName": "Exemple"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "messages": [
+        {
+          "id": "0",
+          "type": "INFOS",
+          "messageContent": "La requête a été traitée avec succès",
+          "replacementValues": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "planned": true,
+    "warnings": []
+  }
+}

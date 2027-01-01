@@ -1,0 +1,96 @@
+{
+  "operations": [
+    {
+      "id": "product_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter le rapport des produits d'un flux",
+        "en": "Get product reports"
+      },
+      "input": {
+        "fields": {
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "nb_days_to_skip": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.0",
+          "report",
+          "export"
+        ],
+        "query": {
+          "feed_id": "input.feed_id",
+          "nb_days_to_skip": "input.nb_days_to_skip"
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les places de marché et leurs actions",
+        "en": "Get information on marketplaces with feed IDs"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "marketplace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.1",
+          "marketplaces"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "account_id": "input.account_id",
+          "marketplace": "input.marketplace"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

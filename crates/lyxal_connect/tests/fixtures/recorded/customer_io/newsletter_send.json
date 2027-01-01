@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "newsletter_id": 1,
+    "rate_limit_email_rate": 1000,
+    "rate_limit_time_period": 3600,
+    "rate_limit_spread": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/newsletters/1/send",
+    "query": {},
+    "body_json": {
+      "rate_limit_email_rate": 1000,
+      "rate_limit_time_period": 3600,
+      "rate_limit_spread": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "newsletter": {
+        "id": 128275,
+        "deduplicate_id": "128275:1481653929",
+        "type": "email",
+        "content_ids": [
+          45
+        ],
+        "name": "Weekly Product Update",
+        "sent_at": 1481653929,
+        "send_state": "sent",
+        "scheduled_at": null,
+        "created": 1481653919,
+        "updated": 1481653929,
+        "recipient_segment_ids": [
+          42,
+          99
+        ],
+        "tags": [
+          "Product Updates"
+        ],
+        "subscription_topic_id": 5,
+        "trigger_mode": "none",
+        "trigger_activated_at": null
+      }
+    }
+  },
+  "output": {
+    "newsletter": {
+      "id": 128275,
+      "deduplicate_id": "128275:1481653929",
+      "type": "email",
+      "content_ids": [
+        45
+      ],
+      "name": "Weekly Product Update",
+      "sent_at": 1481653929,
+      "send_state": "sent",
+      "scheduled_at": null,
+      "created": 1481653919,
+      "updated": 1481653929,
+      "recipient_segment_ids": [
+        42,
+        99
+      ],
+      "tags": [
+        "Product Updates"
+      ],
+      "subscription_topic_id": 5,
+      "trigger_mode": "none",
+      "trigger_activated_at": null
+    }
+  }
+}

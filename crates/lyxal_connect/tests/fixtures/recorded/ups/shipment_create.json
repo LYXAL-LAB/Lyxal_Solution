@@ -1,0 +1,552 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "shipment_request": {
+      "Request": {
+        "RequestOption": "nonvalidate",
+        "SubVersion": "1801",
+        "TransactionReference": {}
+      },
+      "Shipment": {
+        "Description": "Ship WS test",
+        "Shipper": {
+          "Name": "ShipperName",
+          "AttentionName": "ShipperZs Attn Name",
+          "TaxIdentificationNumber": "123456",
+          "Phone": {
+            "Number": "1115554758"
+          },
+          "ShipperNumber": "A1B2C3",
+          "FaxNumber": "8002222222",
+          "Address": {
+            "AddressLine": [
+              "2311 York Rd"
+            ],
+            "City": "Timonium",
+            "StateProvinceCode": "MD",
+            "PostalCode": "21093",
+            "CountryCode": "US"
+          }
+        },
+        "ShipTo": {
+          "Name": "Happy Dog Pet Supply",
+          "AttentionName": "1160b_74",
+          "Phone": {
+            "Number": "9225377171"
+          },
+          "Address": {
+            "AddressLine": [
+              "123 Main St"
+            ],
+            "City": "timonium",
+            "StateProvinceCode": "MD",
+            "PostalCode": "21030",
+            "CountryCode": "US"
+          }
+        },
+        "ShipFrom": {
+          "Name": "T and T Designs",
+          "AttentionName": "1160b_74",
+          "Phone": {
+            "Number": "1234567890"
+          },
+          "FaxNumber": "1234567890",
+          "Address": {
+            "AddressLine": [
+              "2311 York Rd"
+            ],
+            "City": "Alpharetta",
+            "StateProvinceCode": "GA",
+            "PostalCode": "30005",
+            "CountryCode": "US"
+          }
+        },
+        "PaymentInformation": {
+          "ShipmentCharge": [
+            {
+              "Type": "01",
+              "BillShipper": {}
+            }
+          ]
+        },
+        "Service": {
+          "Code": "03",
+          "Description": "Express"
+        },
+        "Package": [
+          {
+            "Packaging": {
+              "Code": "02",
+              "Description": "Nails"
+            },
+            "Dimensions": {
+              "UnitOfMeasurement": {
+                "Code": "IN",
+                "Description": "Inches"
+              },
+              "Length": "10",
+              "Width": "30",
+              "Height": "45"
+            },
+            "PackageWeight": {
+              "UnitOfMeasurement": {
+                "Code": "LBS",
+                "Description": "Pounds"
+              },
+              "Weight": "5"
+            }
+          }
+        ]
+      },
+      "LabelSpecification": {
+        "LabelImageFormat": {
+          "Code": "GIF",
+          "Description": "GIF"
+        },
+        "HTTPUserAgent": "Mozilla/4.5",
+        "LabelStockSize": {
+          "Height": "1",
+          "Width": "1"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/shipments/v2409/ship",
+    "query": {},
+    "body_json": {
+      "ShipmentRequest": {
+        "Request": {
+          "RequestOption": "nonvalidate",
+          "SubVersion": "1801",
+          "TransactionReference": {}
+        },
+        "Shipment": {
+          "Description": "Ship WS test",
+          "Shipper": {
+            "Name": "ShipperName",
+            "AttentionName": "ShipperZs Attn Name",
+            "TaxIdentificationNumber": "123456",
+            "Phone": {
+              "Number": "1115554758"
+            },
+            "ShipperNumber": "A1B2C3",
+            "FaxNumber": "8002222222",
+            "Address": {
+              "AddressLine": [
+                "2311 York Rd"
+              ],
+              "City": "Timonium",
+              "StateProvinceCode": "MD",
+              "PostalCode": "21093",
+              "CountryCode": "US"
+            }
+          },
+          "ShipTo": {
+            "Name": "Happy Dog Pet Supply",
+            "AttentionName": "1160b_74",
+            "Phone": {
+              "Number": "9225377171"
+            },
+            "Address": {
+              "AddressLine": [
+                "123 Main St"
+              ],
+              "City": "timonium",
+              "StateProvinceCode": "MD",
+              "PostalCode": "21030",
+              "CountryCode": "US"
+            }
+          },
+          "ShipFrom": {
+            "Name": "T and T Designs",
+            "AttentionName": "1160b_74",
+            "Phone": {
+              "Number": "1234567890"
+            },
+            "FaxNumber": "1234567890",
+            "Address": {
+              "AddressLine": [
+                "2311 York Rd"
+              ],
+              "City": "Alpharetta",
+              "StateProvinceCode": "GA",
+              "PostalCode": "30005",
+              "CountryCode": "US"
+            }
+          },
+          "PaymentInformation": {
+            "ShipmentCharge": [
+              {
+                "Type": "01",
+                "BillShipper": {}
+              }
+            ]
+          },
+          "Service": {
+            "Code": "03",
+            "Description": "Express"
+          },
+          "Package": [
+            {
+              "Packaging": {
+                "Code": "02",
+                "Description": "Nails"
+              },
+              "Dimensions": {
+                "UnitOfMeasurement": {
+                  "Code": "IN",
+                  "Description": "Inches"
+                },
+                "Length": "10",
+                "Width": "30",
+                "Height": "45"
+              },
+              "PackageWeight": {
+                "UnitOfMeasurement": {
+                  "Code": "LBS",
+                  "Description": "Pounds"
+                },
+                "Weight": "5"
+              }
+            }
+          ]
+        },
+        "LabelSpecification": {
+          "LabelImageFormat": {
+            "Code": "GIF",
+            "Description": "GIF"
+          },
+          "HTTPUserAgent": "Mozilla/4.5",
+          "LabelStockSize": {
+            "Height": "1",
+            "Width": "1"
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ShipmentResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "ShipmentResults": {
+          "Disclaimer": [
+            {
+              "Code": "exemple"
+            }
+          ],
+          "ShipmentCharges": {
+            "RateChart": "exemple",
+            "BaseServiceCharge": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "TransportationCharges": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "ItemizedCharges": [],
+            "ServiceOptionsCharges": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "TaxCharges": [],
+            "TotalCharges": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "TotalChargesWithTaxes": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            }
+          },
+          "NegotiatedRateCharges": {
+            "ItemizedCharges": [],
+            "TaxCharges": [],
+            "TotalCharge": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "RateModifier": [],
+            "TotalChargesWithTaxes": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            }
+          },
+          "FRSShipmentData": {
+            "TransportationCharges": {
+              "GrossCharge": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              },
+              "DiscountAmount": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              },
+              "DiscountPercentage": "exemple",
+              "NetCharge": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              }
+            },
+            "FreightDensityRate": {
+              "Density": "exemple",
+              "TotalCubicFeet": "exemple"
+            },
+            "HandlingUnits": []
+          },
+          "RatingMethod": "exemple",
+          "BillableWeightCalculationMethod": "exemple",
+          "BillingWeight": {
+            "UnitOfMeasurement": {
+              "Code": "exemple"
+            },
+            "Weight": "exemple"
+          },
+          "ShipmentIdentificationNumber": "exemple",
+          "MIDualReturnShipmentKey": "exemple",
+          "BarCodeImage": "exemple",
+          "PackageResults": [
+            {
+              "TrackingNumber": "exemple"
+            }
+          ],
+          "ControlLogReceipt": [
+            {
+              "ImageFormat": {
+                "Code": "exemple"
+              },
+              "GraphicImage": "exemple"
+            }
+          ],
+          "Form": {
+            "Code": "exemple",
+            "Description": "exemple",
+            "Image": {
+              "ImageFormat": {
+                "Code": "exemple"
+              },
+              "GraphicImage": "exemple"
+            },
+            "FormGroupId": "exemple",
+            "FormGroupIdName": "exemple"
+          },
+          "CODTurnInPage": {
+            "Image": {
+              "ImageFormat": {
+                "Code": "exemple"
+              },
+              "GraphicImage": "exemple"
+            }
+          },
+          "HighValueReport": {
+            "Image": {
+              "ImageFormat": {
+                "Code": "exemple"
+              },
+              "GraphicImage": "exemple"
+            }
+          },
+          "LabelURL": "exemple",
+          "LocalLanguageLabelURL": "exemple",
+          "ReceiptURL": "exemple",
+          "LocalLanguageReceiptURL": "exemple",
+          "DGPaperImage": [
+            "exemple"
+          ],
+          "MasterCartonID": "exemple",
+          "RoarRatedIndicator": "exemple",
+          "GCCN": "exemple",
+          "USI": "578299028T",
+          "Message": "exemple",
+          "SubProNumber": "exemple",
+          "PalletLabel": {
+            "PalletLabel": "exemple"
+          },
+          "BillOfLading": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "ShipmentResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "ShipmentResults": {
+        "Disclaimer": [
+          {
+            "Code": "exemple"
+          }
+        ],
+        "ShipmentCharges": {
+          "RateChart": "exemple",
+          "BaseServiceCharge": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "TransportationCharges": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "ItemizedCharges": [],
+          "ServiceOptionsCharges": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "TaxCharges": [],
+          "TotalCharges": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "TotalChargesWithTaxes": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          }
+        },
+        "NegotiatedRateCharges": {
+          "ItemizedCharges": [],
+          "TaxCharges": [],
+          "TotalCharge": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "RateModifier": [],
+          "TotalChargesWithTaxes": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          }
+        },
+        "FRSShipmentData": {
+          "TransportationCharges": {
+            "GrossCharge": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "DiscountAmount": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "DiscountPercentage": "exemple",
+            "NetCharge": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            }
+          },
+          "FreightDensityRate": {
+            "Density": "exemple",
+            "TotalCubicFeet": "exemple"
+          },
+          "HandlingUnits": []
+        },
+        "RatingMethod": "exemple",
+        "BillableWeightCalculationMethod": "exemple",
+        "BillingWeight": {
+          "UnitOfMeasurement": {
+            "Code": "exemple"
+          },
+          "Weight": "exemple"
+        },
+        "ShipmentIdentificationNumber": "exemple",
+        "MIDualReturnShipmentKey": "exemple",
+        "BarCodeImage": "exemple",
+        "PackageResults": [
+          {
+            "TrackingNumber": "exemple"
+          }
+        ],
+        "ControlLogReceipt": [
+          {
+            "ImageFormat": {
+              "Code": "exemple"
+            },
+            "GraphicImage": "exemple"
+          }
+        ],
+        "Form": {
+          "Code": "exemple",
+          "Description": "exemple",
+          "Image": {
+            "ImageFormat": {
+              "Code": "exemple"
+            },
+            "GraphicImage": "exemple"
+          },
+          "FormGroupId": "exemple",
+          "FormGroupIdName": "exemple"
+        },
+        "CODTurnInPage": {
+          "Image": {
+            "ImageFormat": {
+              "Code": "exemple"
+            },
+            "GraphicImage": "exemple"
+          }
+        },
+        "HighValueReport": {
+          "Image": {
+            "ImageFormat": {
+              "Code": "exemple"
+            },
+            "GraphicImage": "exemple"
+          }
+        },
+        "LabelURL": "exemple",
+        "LocalLanguageLabelURL": "exemple",
+        "ReceiptURL": "exemple",
+        "LocalLanguageReceiptURL": "exemple",
+        "DGPaperImage": [
+          "exemple"
+        ],
+        "MasterCartonID": "exemple",
+        "RoarRatedIndicator": "exemple",
+        "GCCN": "exemple",
+        "USI": "578299028T",
+        "Message": "exemple",
+        "SubProNumber": "exemple",
+        "PalletLabel": {
+          "PalletLabel": "exemple"
+        },
+        "BillOfLading": "exemple"
+      }
+    }
+  }
+}

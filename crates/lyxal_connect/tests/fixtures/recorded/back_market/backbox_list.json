@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page": 2,
+    "page_size": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ws/listings_bi",
+    "query": {
+      "page": "2",
+      "page-size": "20"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 42,
+      "next": "https://www.backmarket.fr/ws/listings_bi/?page=2",
+      "previous": "https://www.backmarket.fr/ws/listings_bi/?page=1",
+      "results": [
+        {
+          "product": 42,
+          "sku": "SuperSKU",
+          "price": 70,
+          "quantity": 10,
+          "buybox": false,
+          "price_for_buybox": 60,
+          "currency": "EUR",
+          "condition": 10,
+          "same_merchant_winner": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "listings_bi": [
+      {
+        "product": 42,
+        "sku": "SuperSKU",
+        "price": 70,
+        "quantity": 10,
+        "buybox": false,
+        "price_for_buybox": 60,
+        "currency": "EUR",
+        "condition": 10,
+        "same_merchant_winner": false
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.backmarket.fr/ws/listings_bi/?page=2"
+  }
+}
