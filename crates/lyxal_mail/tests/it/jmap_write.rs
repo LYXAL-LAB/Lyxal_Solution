@@ -774,6 +774,60 @@ async fn the_quota_and_the_message_size_hold() {
     jmap.assert_no_memory();
 }
 
+/// Compte désactivé : lu, jamais changé. Trop de mots-clés : refusé avant d'être rangé.
+#[tokio::test]
+async fn a_disabled_account_is_read_only() {
+    let bench = bench().await;
+    let person = jean(&bench).await;
+    let jmap = Jmap::open(&bench, &person).await;
+    let inbox = key(&person.inbox);
+    let email = json!({ "mailboxIds": { &inbox: true }, "subject": "a" });
+    let made = jmap
+        .call("Email/set", json!({ "create": { "k": email } }))
+        .await;
+    let id = made["created"]["k"]["id"].as_str().unwrap();
+    let keywords: serde_json::Map<String, Value> =
+        (0..200).map(|n| (format!("k{n}"), json!(true))).collect();
+    let patch = json!({ "update": { id: { "keywords": keywords } } });
+    let refused = jmap.call("Email/set", patch).await;
+    assert_eq!(
+        refused["notUpdated"][id]["type"], "tooManyKeywords",
+        "{refused}"
+    );
+
+    bench
+        .run(&format!(
+            "fn::mail_account_update({{ account: '{}', state: 'disabled' }})",
+            person.account
+        ))
+        .await;
+    let jmap = Jmap::open(&bench, &person).await;
+    let read = jmap.call("Email/get", json!({ "ids": [id] })).await;
+    assert_eq!(read["list"][0]["id"], id, "{read}");
+    for (method, arguments) in [
+        (
+            "Email/set",
+            json!({ "update": { id: { "keywords/$seen": true } } }),
+        ),
+        ("Email/set", json!({ "destroy": [id] })),
+        (
+            "Mailbox/set",
+            json!({ "create": { "k": { "name": "Neuf" } } }),
+        ),
+    ] {
+        let refused = jmap.call(method, arguments).await;
+        assert_eq!(
+            refused,
+            json!({ "type": "accountReadOnly" }),
+            "{method} : {refused}"
+        );
+    }
+    let session = serde_json::to_value(jmap.session.session()).unwrap();
+    let account = &session["accounts"][&jmap.account];
+    assert_eq!(account["isReadOnly"], true, "{account}");
+    jmap.assert_no_memory();
+}
+
 /// Un message qui tient dans la limite est accepté, quelle que soit cette limite : la mémoire de sa
 /// préparation est bornée par elle, non par une estimation de l'encodage.
 #[tokio::test]

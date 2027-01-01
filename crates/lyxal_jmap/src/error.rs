@@ -96,8 +96,6 @@ pub enum MethodErrorKind {
     CannotCalculateChanges,
     /// Compte d'origine d'une copie inconnu.
     FromAccountNotFound,
-    /// Compte d'origine sans ce type de données.
-    FromAccountNotSupportedByMethod,
     /// Ancre absente des résultats.
     AnchorNotFound,
     /// Tri non servi.
@@ -126,7 +124,6 @@ impl MethodErrorKind {
             Self::StateMismatch => "stateMismatch",
             Self::CannotCalculateChanges => "cannotCalculateChanges",
             Self::FromAccountNotFound => "fromAccountNotFound",
-            Self::FromAccountNotSupportedByMethod => "fromAccountNotSupportedByMethod",
             Self::AnchorNotFound => "anchorNotFound",
             Self::UnsupportedSort => "unsupportedSort",
             Self::UnsupportedFilter => "unsupportedFilter",

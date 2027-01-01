@@ -36,6 +36,8 @@ pub struct AccountScope {
     pub max_message_bytes: i64,
     /// La personne a le droit d'envoyer (`mail.send`).
     pub may_send: bool,
+    /// Compte désactivé ou en suppression : lu, jamais changé.
+    pub read_only: bool,
     /// Limite de l'organisation, pour un compte sans limite propre.
     pub default_quota_bytes: Option<i64>,
     /// Limites des scripts Sieve.

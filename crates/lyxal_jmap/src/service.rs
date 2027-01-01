@@ -637,7 +637,14 @@ impl JmapServer {
             .accounts
             .iter()
             .find(|opened| opened.service == service && opened.id == account)
-            .ok_or(MethodErrorKind::AccountNotFound)?;
+            .ok_or_else(|| {
+                // Montré par un autre service : ce compte existe pour cette personne
+                if session.accounts.iter().any(|opened| opened.id == account) {
+                    MethodErrorKind::AccountNotSupportedByMethod
+                } else {
+                    MethodErrorKind::AccountNotFound
+                }
+            })?;
         let mut answer = opened.scope.call(name, fields, call).await?;
         opened.rename(&mut answer);
         if let Some((_, Ok(also))) = &mut call.also {
@@ -878,13 +885,14 @@ mod tests {
                 ["Autre/get", account, "5"],
                 ["Note/slow", account, "6"],
                 ["Note/list", {}, "7"],
-                ["PushSubscription/get", {}, "8"]
+                ["PushSubscription/get", {}, "8"],
+                ["Note/get", { "accountId": "a1", "#ids": { "resultOf": "1", "name": "Note/get", "path": "/ids" } }, "9"]
             ]),
             1 << 20,
         )
         .await
         .unwrap();
-        let kinds: Vec<&str> = (3..9)
+        let kinds: Vec<&str> = (3..10)
             .map(|index| responses[index][1]["type"].as_str().unwrap())
             .collect();
         assert_eq!(responses[0], json!(["Core/echo", { "b": [1, null] }, "0"]));
@@ -901,7 +909,9 @@ mod tests {
                 "serverUnavailable",
                 "invalidArguments",
                 // Aucun service n'en range
-                "unknownMethod"
+                "unknownMethod",
+                // L'appel « 1 » est d'une autre méthode
+                "invalidResultReference"
             ]
         );
     }
@@ -1085,7 +1095,7 @@ mod tests {
                 ["Book/set", common, "0"],
                 ["Book/get", { "accountId": "s1", "own": "s1" }, "1"],
                 ["Note/list", { "ids": ["n1", "n2"] }, "2"],
-                ["error", { "type": "accountNotFound" }, "3"],
+                ["error", { "type": "accountNotSupportedByMethod" }, "3"],
                 ["error", { "type": "accountNotFound" }, "4"],
                 ["Blob/copy", common, "5"]
             ])

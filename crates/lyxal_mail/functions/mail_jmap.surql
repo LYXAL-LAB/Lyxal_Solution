@@ -38,10 +38,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_scope($params: object) {
         name: (SELECT VALUE primary_address.address FROM ONLY $id),
         max_message_bytes: $settings.max_message_bytes,
         may_send: fn::mail_can({ action: "send", tenant: $loaded.account.tenant }),
+        read_only: $loaded.account.state != "active",
         default_quota_bytes: $settings.default_quota_bytes,
         sieve: { max_scripts: $settings.sieve_max_scripts, max_script_bytes: $settings.sieve_max_script_bytes, max_redirects: $settings.sieve_max_redirects }
     });
-} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif), may_send (permission mail.send), default_quota_bytes (limite de l'organisation, pour un compte sans limite propre ; NONE : aucune), sieve (limites des scripts : { max_scripts, max_script_bytes, max_redirects }) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
+} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif), may_send (permission mail.send), read_only (compte désactivé ou en suppression), default_quota_bytes (limite de l'organisation, pour un compte sans limite propre ; NONE : aucune), sieve (limites des scripts : { max_scripts, max_script_bytes, max_redirects }) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_states
@@ -230,13 +231,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_mailbox_changes($params: object) {
 
 DEFINE FUNCTION OVERWRITE fn::mail_changes_account($account: option<record<mail_account>>) -> object {
     LET $target = fn::mail_session_account($account);
-    LET $found = IF $target IS NONE { NONE } ELSE { (SELECT id, tenant, states, changes_floor FROM ONLY $target) };
+    LET $found = IF $target IS NONE { NONE } ELSE { (SELECT id, tenant, state, states, changes_floor FROM ONLY $target) };
     IF $found == NONE { RETURN { code: "MAIL_ACCOUNT_NOT_FOUND" }; };
     -- Contrôle complet une fois par appel (min_aal compris) : les lectures ne passent ensuite que
     -- la règle allégée, ou aucune sous la session système
     IF !fn::mail_can({ action: "mailbox", tenant: $found.tenant, account: $found.id }) { RETURN { code: "MAIL_PERMISSION_DENIED" }; };
     RETURN { code: NONE, account: $found };
-} COMMENT "Interne : compte visé par une lecture JMAP ($account, NONE : celui de la session), droits du titulaire contrôlés : { code: NONE, account: { id, tenant, states, changes_floor } }, ou { code } (MAIL_ACCOUNT_NOT_FOUND, MAIL_PERMISSION_DENIED)";
+} COMMENT "Interne : compte visé par une lecture JMAP ($account, NONE : celui de la session), droits du titulaire contrôlés : { code: NONE, account: { id, tenant, state, states, changes_floor } }, ou { code } (MAIL_ACCOUNT_NOT_FOUND, MAIL_PERMISSION_DENIED)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_changes_open($params: object, $type: string) -> object {
     LET $report = fn::validation_fields_execute($params, {

@@ -15,7 +15,7 @@
 # Bilan : crates/lyxal_mail/README.md.
 #
 # Variables : JMAPTEST_WORK (dossier de travail, `.sources/jmaptest` par défaut),
-# JMAPTEST_FILTER (fastmail : chemin d'essais, `t` par défaut ; jmapio : motif de `--filter`).
+# JMAPTEST_FILTER (fastmail : chemins d'essais, `t` par défaut ; jmapio : motif de `--filter`).
 set -euo pipefail
 
 FASTMAIL_COMMIT="52161b5"
@@ -116,7 +116,7 @@ run_fastmail() {
 JSON
     (cd "${WORK}/fastmail" && alone JMAP_SERVER_ADAPTER_FILE="${WORK}/fastmail.json" \
         PERL5LIB="${WORK}/perl/lib/perl5" PERL_LWP_SSL_CA_FILE="${CA}" \
-        prove -I"${ROOT}/scripts/conformance/jmap_perl" -Ilib -r "${JMAPTEST_FILTER:-t}") \
+        prove -I"${ROOT}/scripts/conformance/jmap_perl" -Ilib -r ${JMAPTEST_FILTER:-t}) \
         2>&1 | tee "${WORK}/fastmail.log"
 }
 

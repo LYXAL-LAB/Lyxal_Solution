@@ -325,7 +325,7 @@ impl JmapScope for MailScope {
         Account {
             name: self.grant.name().unwrap_or_default().to_owned(),
             is_personal: true,
-            is_read_only: false,
+            is_read_only: self.grant.is_read_only(),
             account_capabilities,
         }
     }
