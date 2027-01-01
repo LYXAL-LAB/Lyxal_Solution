@@ -16,8 +16,9 @@ use serde::Serialize;
 use serde_json::{json, Map, Value};
 
 use super::blob::{BlobRef, PartPath};
+use super::bound::{text, OBJECT, VALUE};
 use super::email::{BodyArguments, BodyProperty, EmailProperty};
-use super::header::HeaderFields;
+use super::header::{header_bound, HeaderFields};
 use crate::mime::{self, BodyPart, MimeLimits, PartBody};
 
 /// Octets d'une partie, lus par l'appelant dans le message brut aux positions de la structure.
@@ -48,6 +49,9 @@ impl<'a> RawPart<'a> {
 /// Des octets nécessaires à une propriété demandée n'ont pas été donnés.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ContentNeeded;
+
+/// Place d'un `blobId` et d'un `partId`.
+const BLOB_ID: u64 = 512;
 
 /// Partie d'un arbre à plat.
 struct Node<'a> {
@@ -235,6 +239,47 @@ impl<'a> BodyStructure<'a> {
             EmailProperty::BodyValues => self.values_json(arguments, read)?,
             _ => return Ok(None),
         }))
+    }
+
+    /// Place, par excès, de la valeur que [`Self::property`] rendrait, calculs compris. Des octets
+    /// que `read` ne donne pas comptent pour rien.
+    pub fn bound<'r>(
+        &self,
+        property: &EmailProperty,
+        arguments: &BodyArguments,
+        read: impl Fn(&BodyPart) -> RawPart<'r>,
+    ) -> u64 {
+        let list = |indexes: &[usize]| -> u64 {
+            indexes
+                .iter()
+                .filter_map(|index| self.nodes.get(*index))
+                .map(|node| part_bound(node.part, &arguments.properties, read(node.part)))
+                .sum()
+        };
+        VALUE
+            + match property {
+                EmailProperty::TextBody => list(&self.text),
+                EmailProperty::HtmlBody => list(&self.html),
+                EmailProperty::Attachments => list(&self.attachments),
+                EmailProperty::BodyStructure => {
+                    let parts = self.nodes.iter();
+                    parts
+                        .map(|node| {
+                            // `subParts` et la place de la partie dans l'arbre
+                            part_bound(node.part, &arguments.properties, read(node.part))
+                                + 3 * VALUE
+                        })
+                        .sum()
+                }
+                EmailProperty::BodyValues => {
+                    let parts = self.value_nodes(arguments);
+                    parts
+                        .filter_map(|node| Some(value_bound(node.part, read(node.part).body?)))
+                        .sum::<u64>()
+                        + OBJECT
+                }
+                _ => 0,
+            }
     }
 
     /// Plages du message brut à lire pour rendre `properties` : en-têtes et corps, dans l'ordre
@@ -446,6 +491,60 @@ fn part_json(
         object.insert(property.name().to_owned(), value);
     }
     Ok(Value::Object(object))
+}
+
+/// Place, par excès, de ce que rend [`part_json`].
+fn part_bound(part: &BodyPart, properties: &[BodyProperty], raw: RawPart<'_>) -> u64 {
+    // Une partie porte ses textes une fois, quel que soit le nombre de propriétés
+    let texts = [
+        &part.file_name,
+        &part.disposition,
+        &part.content_id,
+        &part.location,
+    ];
+    let texts = texts
+        .into_iter()
+        .map(|one| text(one.as_deref()))
+        .sum::<u64>()
+        + part
+            .languages
+            .iter()
+            .map(|one| text(Some(one)))
+            .sum::<u64>()
+        + text(charset(part).as_deref())
+        + (part.media_type.len() + part.media_subtype.len()) as u64;
+    let names: u64 = properties
+        .iter()
+        .map(|p| VALUE + p.name().len() as u64)
+        .sum();
+    let headers = properties.iter().filter_map(|property| match property {
+        BodyProperty::Header(header) => Some(header),
+        _ => None,
+    });
+    let whole = properties.contains(&BodyProperty::Headers);
+    let fields = match raw.header {
+        Some(header) if whole || headers.clone().next().is_some() => {
+            header_bound(header, whole, headers)
+        }
+        _ => 0,
+    };
+    OBJECT + VALUE + BLOB_ID + texts + names + fields
+}
+
+/// Place, par excès, du texte d'une partie et de son décodage.
+fn value_bound(part: &BodyPart, body: &[u8]) -> u64 {
+    let length = body.len() as u64;
+    // Un octet fait trois octets d'UTF-8 au plus ; un octet ASCII, un seul, sauf dans un charset à
+    // plusieurs octets
+    let ascii = if maybe_utf8(part) { 1 } else { 2 };
+    let text = if part.transfer_encoding.as_deref() == Some("base64") {
+        length / 4 * 9
+    } else {
+        let high = body.iter().filter(|byte| !byte.is_ascii()).count() as u64;
+        ascii * (length - high) + 3 * high
+    };
+    // Octets décodés, texte, et sa copie en fins de ligne LF
+    OBJECT + 4 * VALUE + 128 + length + 2 * text
 }
 
 /// `blobId` d'une partie de `container`, lui-même partie d'un message le cas échéant.

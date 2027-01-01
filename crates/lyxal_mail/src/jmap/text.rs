@@ -8,6 +8,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
+use std::sync::Arc;
 
 use bytes::Bytes;
 use futures::{StreamExt, TryStreamExt};
@@ -24,11 +25,12 @@ use lyxal_mail_proto::mime::BodyPart;
 use lyxal_mail_proto::text::{Criterion, CriterionKind, Field, Language, MessageTerms};
 use serde_json::Value;
 
+use super::email::Unread;
 use super::filter::{translate, Selection};
 use super::objects::{count, ids, texts};
 use super::query::{matching, EmailQuery, Found};
 use super::read::{length, merge, Pieces};
-use super::{id, json_of, method_error, unreadable, MailScope};
+use super::{compute, id, json_of, method_error, unreadable, MailScope};
 use crate::error::MailError;
 use crate::imap::structure;
 use crate::models::{AccountTexts, EmailPart, EmailQueryParams, EmailRow, FoundEmail};
@@ -56,19 +58,35 @@ const MAX_SUBJECT_BYTES: usize = 4 * 1024;
 /// Fichiers lus en parallèle.
 const PARALLEL_READS: usize = 8;
 
-/// Ensembles restreints à quelques messages.
-fn only(texts: &AccountTexts, batch: &[&str]) -> AccountTexts {
-    let batch: HashSet<&str> = batch.iter().copied().collect();
-    let keep = |set: &Vec<String>| {
-        set.iter()
-            .filter(|uid| batch.contains(uid.as_str()))
-            .cloned()
-            .collect()
+/// Messages que l'index donne, triés et sans doublon, et ses ensembles coupés par lots de [`NAMED`]
+/// d'entre eux.
+fn split(texts: AccountTexts) -> (Vec<String>, Vec<AccountTexts>) {
+    let sets = texts.found.iter().chain([&texts.unindexed]);
+    let mut known: Vec<String> = sets.flatten().cloned().collect();
+    known.sort_unstable();
+    known.dedup();
+    let ends: Vec<&String> = known.chunks(NAMED).filter_map(<[_]>::last).collect();
+    let cut = |mut set: Vec<String>| {
+        set.sort_unstable();
+        let mut set = set.into_iter().peekable();
+        let parts = ends
+            .iter()
+            .map(|end| std::iter::from_fn(|| set.next_if(|uid| uid <= *end)).collect());
+        parts.collect::<Vec<Vec<String>>>()
     };
-    AccountTexts {
-        found: texts.found.iter().map(keep).collect(),
-        unindexed: keep(&texts.unindexed),
+    let unindexed = cut(texts.unindexed).into_iter();
+    let mut batches: Vec<AccountTexts> = unindexed
+        .map(|unindexed| AccountTexts {
+            found: Vec::with_capacity(texts.found.len()),
+            unindexed,
+        })
+        .collect();
+    for set in texts.found {
+        for (batch, part) in batches.iter_mut().zip(cut(set)) {
+            batch.found.push(part);
+        }
     }
+    (known, batches)
 }
 
 /// Place qui manque à une requête : son filtre demande trop.
@@ -91,14 +109,14 @@ impl MailScope {
     async fn evaluate(
         &self,
         selection: &Selection,
-        messages: &[&str],
+        messages: Vec<String>,
         texts: AccountTexts,
         keys: bool,
         meter: &mut Meter,
     ) -> Result<(Vec<FoundEmail>, Vec<FoundEmail>), MethodError> {
         let params = EmailQueryParams {
             criteria: Some(selection.clone().whole()),
-            messages: Some(messages.iter().map(|&uid| uid.to_owned()).collect()),
+            messages: Some(messages),
             texts: Some(texts),
             keys,
             ..self.grant.query()
@@ -122,11 +140,10 @@ impl MailScope {
         let translated = &query.translated;
         let selection = translated.selection.as_ref().ok_or_else(unsupported)?;
         let in_mailbox = selection.mailbox.is_some();
+        let start = meter.used();
         let texts = self.account_texts(index, &translated.texts, meter).await?;
-        let sets = texts.found.iter().chain([&texts.unindexed]);
-        let known: HashSet<&str> = sets.flatten().map(String::as_str).collect();
-        let mut candidates: Vec<&str> = known.iter().copied().collect();
-        candidates.sort_unstable();
+        let work = move |_: &mut Meter| Ok(split(texts));
+        let (known, batches) = compute(meter, start, work).await?;
 
         let mut results = Vec::new();
         let mut keep = |rows: Vec<FoundEmail>, meter: &mut Meter| {
@@ -138,11 +155,12 @@ impl MailScope {
             Ok::<_, MethodError>(true)
         };
         let mut unsure = Vec::new();
-        for batch in candidates.chunks(NAMED) {
-            let texts = only(&texts, batch);
+        for (batch, texts) in known.chunks(NAMED).zip(batches) {
             let keys = query.needs_keys();
             let start = meter.used();
-            let (sure, more) = self.evaluate(selection, batch, texts, keys, meter).await?;
+            let (sure, more) = self
+                .evaluate(selection, batch.to_vec(), texts, keys, meter)
+                .await?;
             let window = meter.used() - start;
             if unsure.len() + more.len() > MAX_READ_MESSAGES {
                 return Err(unsupported());
@@ -156,17 +174,17 @@ impl MailScope {
             let read = self
                 .read_texts(index, batch, &translated.texts, meter)
                 .await?;
-            let batch: Vec<&str> = batch.iter().map(|row| row.uid.as_str()).collect();
+            let batch = batch.iter().map(|row| row.uid.clone()).collect();
             let keys = query.needs_keys();
             let start = meter.used();
-            let (sure, _) = self.evaluate(selection, &batch, read, keys, meter).await?;
+            let (sure, _) = self.evaluate(selection, batch, read, keys, meter).await?;
             let window = meter.used() - start;
             keep(sure, meter)?;
             meter.give_back(window);
         }
         if let Some(textless) = &translated.textless {
             self.scan(textless, query, None, meter, |mut rows, meter| {
-                rows.retain(|row| !known.contains(row.uid.as_str()));
+                rows.retain(|row| known.binary_search(&row.uid).is_err());
                 keep(rows, meter)
             })
             .await?;
@@ -213,6 +231,7 @@ impl MailScope {
         meter: &mut Meter,
     ) -> Result<AccountTexts, MethodError> {
         let refused = || MethodError::from(MethodErrorKind::UnsupportedFilter);
+        let criteria: Arc<[Criterion]> = criteria.into();
         let limits = index.settings().limits;
         let mut texts = AccountTexts {
             found: vec![Vec::new(); criteria.len()],
@@ -225,8 +244,9 @@ impl MailScope {
                 .map(|row| (row.id.as_str(), row.uid.as_str()))
                 .collect();
             let ids = batch.iter().map(|row| row.id.clone()).collect();
-            let read = self.email_rows(Some(ids), &[EmailPart::Content]).await?;
-            for row in read.emails {
+            let start = meter.used();
+            let rows = self.email_rows(ids, &[EmailPart::Content], meter).await?;
+            for row in &rows {
                 let Some(uid) = uids.get(row.email_id.as_str()) else {
                     continue;
                 };
@@ -240,16 +260,23 @@ impl MailScope {
                 meter
                     .take(size.saturating_add(limits.max_text_bytes as u64))
                     .map_err(too_wide)?;
-                let raw = self.whole_message(&row).await?;
-                let work = move || MessageTerms::from_raw(&raw, &limits);
-                if let Some(terms) = meter.blocking(start, work).await? {
-                    for (criterion, found) in criteria.iter().zip(&mut texts.found) {
-                        if terms.matches(criterion) {
-                            found.push((*uid).to_owned());
-                        }
-                    }
+                let raw = self.whole_message(row).await?;
+                let criteria = Arc::clone(&criteria);
+                let work = move || {
+                    let terms = MessageTerms::from_raw(&raw, &limits)?;
+                    let matches = criteria.iter().map(|criterion| terms.matches(criterion));
+                    Some(matches.collect::<Vec<_>>())
+                };
+                let matches = meter.blocking(start, work).await?.into_iter().flatten();
+                for (_, found) in matches
+                    .zip(&mut texts.found)
+                    .filter(|(matches, _)| *matches)
+                {
+                    found.push((*uid).to_owned());
                 }
             }
+            drop(rows);
+            meter.release_to(start);
         }
         Ok(texts)
     }
@@ -286,51 +313,56 @@ impl MailScope {
             if !needles.body.is_empty() {
                 parts.extend([EmailPart::Structure, EmailPart::Content]);
             }
-            let read = self.email_rows(Some(batch.to_vec()), &parts).await?;
-            not_found.extend(ids(read.missing)?);
-            let snippets = self
-                .snippets(read.emails, &needles, &mut room, meter)
-                .await?;
-            for snippet in &snippets {
-                let texts = [&snippet.subject, &snippet.preview];
-                let bytes: usize = texts.into_iter().flatten().map(String::len).sum();
-                meter.take((bytes + std::mem::size_of::<SearchSnippet>()) as u64)?;
+            let mut wanted = Unread::new(batch.to_vec());
+            while !wanted.is_empty() {
+                let start = meter.used();
+                let read = self.email_page(&mut wanted, &parts, meter).await?;
+                not_found.extend(ids(read.missing)?);
+                let snippets = self.snippets(read.emails, &needles, &mut room, start, meter);
+                list.extend(snippets.await?);
             }
-            list.extend(snippets);
         }
-        json_of(&SnippetResponse {
+        Ok(SnippetResponse {
             account_id: self.id.clone(),
             list,
             not_found: (!not_found.is_empty()).then_some(not_found),
-        })
+        }
+        .into_value())
     }
 
-    /// Extraits de quelques messages ; `room` : octets que l'appel peut encore lire.
+    /// Extraits de quelques messages, dont la place est prise au-delà de `start` : il n'en reste que
+    /// les extraits. `room` : octets que l'appel peut encore lire.
     async fn snippets(
         &self,
         rows: Vec<EmailRow>,
         needles: &SnippetNeedles,
         room: &mut u64,
+        start: u64,
         meter: &mut Meter,
-    ) -> Result<Vec<SearchSnippet>, MethodError> {
-        let mut items = Vec::with_capacity(rows.len());
-        for mut row in rows {
-            let parts = match &row.structure {
-                Some(structure) => text_parts(structure)?,
-                None => Vec::new(),
-            };
-            let ranges = merge(parts.iter().map(|(_, range)| range.clone()).collect());
-            let bytes = length(&ranges);
-            // Appel trop long : les derniers messages n'ont que leur sujet
-            let (parts, ranges) = if bytes <= *room {
-                *room -= bytes;
-                (parts, ranges)
-            } else {
-                (Vec::new(), Vec::new())
-            };
-            items.push((row.file.take(), row, parts, ranges));
-        }
-        let start = meter.used();
+    ) -> Result<Vec<Value>, MethodError> {
+        let mut left = *room;
+        let work = move |_: &mut Meter| {
+            let mut items = Vec::with_capacity(rows.len());
+            for mut row in rows {
+                let parts = match row.structure.take() {
+                    Some(structure) => text_parts(&structure)?,
+                    None => Vec::new(),
+                };
+                let ranges = merge(parts.iter().map(|(_, range)| range.clone()).collect());
+                let bytes = length(&ranges);
+                // Appel trop long : les derniers messages n'ont que leur sujet
+                let (parts, ranges) = if bytes <= left {
+                    left -= bytes;
+                    (parts, ranges)
+                } else {
+                    (Vec::new(), Vec::new())
+                };
+                items.push((row.file.take(), row, parts, ranges));
+            }
+            Ok((items, left))
+        };
+        let (mut items, left) = compute(meter, start, work).await?;
+        *room = left;
         let bytes: u64 = items.iter().map(|item| length(&item.3)).sum();
         // Octets lus, puis le texte d'un message à la fois, décodé et converti
         meter.take(bytes.saturating_add(3 * SNIPPET_BYTES))?;
@@ -353,8 +385,9 @@ impl MailScope {
             .await
             .map_err(method_error)?;
         let needles = needles.clone();
-        let work = move || {
-            items
+        let work = move |meter: &mut Meter| {
+            let before = meter.used();
+            let snippets = items
                 .into_iter()
                 .zip(pieces)
                 .map(|((_, row, parts, _), pieces)| {
@@ -363,16 +396,21 @@ impl MailScope {
                         let text = plain_text(part, pieces.get(range.clone())?);
                         needles.body.passage(&text, MAX_PREVIEW_BYTES)
                     });
-                    Ok(SearchSnippet {
+                    let snippet = json_of(&SearchSnippet {
                         email_id: id(row.email_id)?,
                         subject: subject
                             .and_then(|text| needles.subject.mark(&text, MAX_SUBJECT_BYTES)),
                         preview,
-                    })
+                    })?;
+                    meter.hold(&snippet)?;
+                    Ok(snippet)
                 })
-                .collect::<Result<Vec<_>, MethodError>>()
+                .collect::<Result<Vec<_>, MethodError>>()?;
+            // Fiches et octets sont libérés
+            meter.give_back(before);
+            Ok(snippets)
         };
-        meter.blocking(start, work).await?
+        compute(meter, start, work).await
     }
 }
 
@@ -461,9 +499,24 @@ mod tests {
             found: vec![owned(&["a", "b"]), owned(&["c"])],
             unindexed: owned(&["d", "b"]),
         };
-        let kept = only(&texts, &["b", "d"]);
-        assert_eq!(kept.found, [owned(&["b"]), owned(&[])]);
-        assert_eq!(kept.unindexed, owned(&["d", "b"]));
+        let (known, batches) = split(texts);
+        assert_eq!(known, owned(&["a", "b", "c", "d"]));
+        assert_eq!(batches[0].found, [owned(&["a", "b"]), owned(&["c"])]);
+        assert_eq!(batches[0].unindexed, owned(&["b", "d"]));
+
+        // Deux ensembles qui se recouvrent, sur trois lots
+        let uids = |range: Range<usize>| range.rev().map(|n| format!("{n:05}")).collect::<Vec<_>>();
+        let (known, batches) = split(AccountTexts {
+            found: vec![uids(0..1_500), uids(1_200..2_500)],
+            unindexed: uids(2_400..2_401),
+        });
+        assert_eq!((known.len(), batches.len()), (2_500, 3));
+        let sizes = |batch: &AccountTexts| {
+            let found: Vec<usize> = batch.found.iter().map(Vec::len).collect();
+            (found, batch.unindexed.len())
+        };
+        let expected = [(vec![1_000, 0], 0), (vec![500, 800], 0), (vec![0, 500], 1)];
+        assert_eq!(batches.iter().map(sizes).collect::<Vec<_>>(), expected);
     }
 
     #[test]

@@ -174,9 +174,9 @@ pub use sync::{
     AccountChange, AccountChangeRow, AccountScope, AccountScopeParams, AccountStatesRow,
     ChangeStates, ChangeStatesParams, EmailGetParams, EmailPart, EmailQueryChanges,
     EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys,
-    FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates, MailStates,
-    MailboxChanges, ObjectChange, ObjectChangeRow, RankedEmail, SieveBounds, SyncPoint,
-    TenantLimit,
+    FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapMailboxesParams,
+    JmapStates, MailStates, MailboxChanges, ObjectChange, ObjectChangeRow, RankedEmail,
+    SieveBounds, SyncPoint, TenantLimit,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};
 pub use upload::{

@@ -97,6 +97,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_change_states($params: object) {
 DEFINE FUNCTION OVERWRITE fn::mail_jmap_mailboxes($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 10000)], default: 10000 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -106,10 +107,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_mailboxes($params: object) {
     LET $loaded = fn::mail_changes_account($p.account);
     IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
     LET $account = $loaded.account.id;
+    LET $state = $loaded.account.states.mailbox;
+    LET $total = (SELECT count() FROM mail_mailbox WHERE account = $account GROUP ALL)[0].count ?? 0;
+    IF $total > $p.limit { RETURN fn::result_ok({ mailboxes: [], total: $total, more: true, state: $state }); };
     LET $subscribed = (SELECT VALUE path FROM mail_subscription WHERE account = $account);
     LET $boxes = (SELECT id, name, path, parent, role, sort_order, visible_total, unread, total_threads, unread_threads, path IN $subscribed AS subscribed FROM mail_mailbox WHERE account = $account ORDER BY path, id);
-    RETURN fn::result_ok({ mailboxes: $boxes, state: $loaded.account.states.mailbox });
-} COMMENT "Mailbox/get (RFC 8621 §2) : dossiers d'un compte ({ account (absent : celui de la session) }), par chemin : { mailboxes : [{ id, name, path, parent, role, sort_order, visible_total, unread, total_threads, unread_threads (messages \\Deleted exclus), subscribed }], state (à passer à fn::mail_mailbox_changes) }. Droit : titulaire du compte, compte de service";
+    RETURN fn::result_ok({ mailboxes: array::map($boxes, |$b| object::remove($b, "path")), total: $total, more: false, state: $state });
+} COMMENT "Mailbox/get (RFC 8621 §2) : dossiers d'un compte ({ account (absent : celui de la session), limit (1 à 10 000, 10 000 par défaut) }), par chemin : { mailboxes : [{ id, name, parent, role, sort_order, visible_total, unread, total_threads, unread_threads (messages \\Deleted exclus), subscribed }], total, more (vrai au-delà de limit : aucun dossier rendu), state (à passer à fn::mail_mailbox_changes) }. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_email_get
@@ -120,6 +124,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_email_get($params: object) {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
         ids: { checks: [|$v: any| fn::validation_array_of_strings($v, true, 1, 255), |$v: any| fn::validation_array_length($v, 0, 500), |$v: any| fn::validation_array_unique($v)] },
         parts: { checks: [|$v: any| fn::validation_array_length($v, 0, 3), |$v: any| array::map($v, |$x: any| fn::validation_enum($x, ["envelope", "structure", "content"], true))], default: [] },
+        max_bytes: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)], default: 1048576 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -131,10 +136,18 @@ DEFINE FUNCTION OVERWRITE fn::mail_email_get($params: object) {
     LET $account = $loaded.account.id;
     LET $state = $loaded.account.states.email;
     LET $ids = $p.ids ?? (SELECT VALUE email_id FROM mail_message WHERE account = $account AND visible_modseq IS NOT NONE LIMIT 501);
-    IF array::len($ids) > 500 { RETURN fn::result_ok({ emails: [], missing: [], more: true, state: $state }); };
+    IF array::len($ids) > 500 { RETURN fn::result_ok({ emails: [], missing: [], bytes: 0, unread: [], unread_bytes: 0, next_bytes: 0, more: true, state: $state }); };
     LET $emails = fn::mail_emails_read($account, $ids, $p.parts);
-    RETURN fn::result_ok({ emails: $emails, missing: array::complement($ids, $emails.email_id), more: false, state: $state });
-} COMMENT "Email/get (RFC 8621 §4.2) : messages d'un compte ({ account (absent : celui de la session), ids (email_id, 500 au plus, sans doublon ; absent : tous ceux du compte), parts (envelope, structure, content : ce qui est lu en plus des propriétés courtes) }) : { emails (fn::mail_emails_read), missing (inconnus, \\Deleted ou d'un autre compte, sans distinction), more (vrai, sans aucun message : le compte en a plus de 500 et ids est absent), state (à passer à fn::mail_email_changes) }. Droit : titulaire du compte, compte de service";
+    LET $sizes = array::map($emails, |$m| bytes::len(<bytes> <string> [$m.envelope, $m.structure, $m.keywords]));
+    LET $max = $p.max_bytes;
+    LET $kept = array::fold($sizes, { count: 0, bytes: 0 }, |$a, $b| IF $a.bytes + $b <= $max { { count: $a.count + 1, bytes: $a.bytes + $b } } ELSE { { count: $a.count, bytes: $max + 1 } }).count;
+    LET $left = array::slice($sizes, $kept);
+    RETURN fn::result_ok({
+        emails: array::slice($emails, 0, $kept), missing: array::complement($ids, $emails.email_id),
+        bytes: math::sum(array::slice($sizes, 0, $kept)), unread: array::slice($emails, $kept).email_id, unread_bytes: math::sum($left), next_bytes: $left[0] ?? 0,
+        more: false, state: $state
+    });
+} COMMENT "Email/get (RFC 8621 §4.2) : messages d'un compte ({ account (absent : celui de la session), ids (email_id, 500 au plus, sans doublon ; absent : tous ceux du compte), parts (envelope, structure, content : ce qui est lu en plus des propriétés courtes), max_bytes (texte des enveloppes, structures et mots-clés rendus au plus, en octets : 1 Mio par défaut) }) : { emails (fn::mail_emails_read : les premiers, tant que leur texte tient dans max_bytes), missing (inconnus, \\Deleted ou d'un autre compte, sans distinction), bytes (le texte de ceux qui sont rendus), unread (email_id des suivants, à redemander), unread_bytes (leur texte), next_bytes (celui du premier d'entre eux), more (vrai, sans aucun message : le compte en a plus de 500 et ids est absent), state (à passer à fn::mail_email_changes) }. Droit : titulaire du compte, compte de service";
 
 DEFINE FUNCTION OVERWRITE fn::mail_emails_read($account: record<mail_account>, $ids: array<string>, $parts: array<string>) -> array {
     -- Une recherche dans l'index unique (account, email_id) par identifiant : IN en coûte cent fois plus

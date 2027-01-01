@@ -106,7 +106,11 @@ impl MailScope {
         }
     }
 
-    pub(super) async fn blob_copy(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn blob_copy(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let copy = BlobCopyArguments::read(&mut fields, &self.id, &self.mail.limits)?;
         let copy = fields.arguments(Some(copy))?;
         let from = self.other_account(&copy.from_account_id).await?;
@@ -119,7 +123,7 @@ impl MailScope {
             })
             .collect();
         let known = blobs.iter().filter_map(|(_, blob)| blob.as_ref());
-        let stored = from.stored(known).await?;
+        let stored = from.stored(known, meter).await?;
         let until = Instant::now() + TIME_TO_START;
         let mut copied = BTreeMap::new();
         let mut not_copied = BTreeMap::new();

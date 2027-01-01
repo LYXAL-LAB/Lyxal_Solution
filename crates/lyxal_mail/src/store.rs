@@ -33,8 +33,8 @@ use crate::models::{
 use crate::models::{
     AccountResolution, AccountScope, AccountScopeParams, ChangeStates, ChangeStatesParams,
     EmailGetParams, EmailQueryChanges, EmailQueryChangesParams, EmailQueryPage, EmailQueryParams,
-    EmailRows, JmapChanges, JmapChangesParams, JmapMailboxes, JmapStates, MailboxChanges,
-    SearchAccountResolveParams,
+    EmailRows, JmapChanges, JmapChangesParams, JmapMailboxes, JmapMailboxesParams, JmapStates,
+    MailboxChanges, SearchAccountResolveParams,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -497,7 +497,7 @@ impl MailStore {
     }
 
     /// `fn::mail_jmap_mailboxes` : dossiers d'un compte et leur état JMAP.
-    pub async fn jmap_mailboxes(&self, params: AccountScopeParams) -> Call<JmapMailboxes> {
+    pub async fn jmap_mailboxes(&self, params: JmapMailboxesParams) -> Call<JmapMailboxes> {
         self.call_fn("mail_jmap_mailboxes", params).await
     }
 

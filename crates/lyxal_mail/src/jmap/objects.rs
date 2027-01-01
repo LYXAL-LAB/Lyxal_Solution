@@ -20,9 +20,11 @@ use lyxal_mail_proto::jmap::mail::thread::Thread;
 use serde_json::Value;
 
 use super::state::{self, QuotaState};
-use super::{id, json_of, key, method_error, unreadable, MailScope};
+use super::{compute, id, json_of, key, method_error, unreadable, MailScope};
 use crate::error::MailError;
-use crate::models::{AccountGetParams, JmapChanges, JmapMailbox, SyncPoint, ThreadGetParams};
+use crate::models::{
+    AccountGetParams, JmapChanges, JmapMailbox, JmapMailboxesParams, SyncPoint, ThreadGetParams,
+};
 use lyxal_jmap::service::Meter;
 
 /// Changements rendus quand le client n'en borne pas le nombre : ce qu'un `/get` peut relire.
@@ -31,8 +33,13 @@ const DEFAULT_CHANGES: i64 = 500;
 const MAX_CHANGES: i64 = 5_000;
 /// Messages de fils lus sans en connaître d'abord le nombre.
 const FIRST_THREAD_EMAILS: i64 = 2_000;
-/// Mémoire comptée par message d'un fil : identifiant dans la réponse de la base, puis en JSON.
-const THREAD_EMAIL_BYTES: u64 = 512;
+/// Place d'un identifiant : dans la réponse de la base, puis en JSON.
+const ID_BYTES: u64 = 512;
+/// Dossiers lus sans en connaître d'abord le nombre, et place d'un dossier (nom de 255 octets au
+/// plus) : réponse de la base, objet, puis JSON s'il est choisi.
+const FIRST_MAILBOXES: i64 = 100;
+const MAILBOX_BYTES: u64 = 2 * 1024;
+const MAILBOX_JSON_BYTES: u64 = 4 * 1024;
 /// Identifiant du seul quota : volume des messages.
 const STORAGE_QUOTA: &str = "storage";
 
@@ -82,65 +89,94 @@ pub(super) fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
 }
 
 impl MailScope {
-    pub(super) async fn mailbox_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn mailbox_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let get = GetArguments::read(&mut fields, &self.mail.limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &Mailbox::PROPERTIES)?;
-        let read = self
-            .mail
-            .store
-            .jmap_mailboxes(self.grant.scope())
-            .await
-            .map_err(method_error)?;
-        let boxes = read
-            .mailboxes
-            .into_iter()
-            .map(mailbox)
-            .collect::<Result<Vec<_>, _>>()?;
-        let point = SyncPoint::at(read.state);
-        self.select(
-            get.ids,
-            boxes,
-            |found| &found.id,
-            &properties,
-            state::write(point),
-        )
+        let (boxes, at) = self.mailboxes(meter).await?;
+        let most = boxes.len().min(self.mail.limits.max_objects_in_get) as u64;
+        meter.take(most * MAILBOX_JSON_BYTES)?;
+        let state = state::write(SyncPoint::at(at));
+        let select = self.select(get.ids, boxes, |found| &found.id, properties, state);
+        compute(meter, 0, select).await
     }
 
-    /// Objets demandés parmi tous ceux du compte.
+    /// Dossiers du compte et leur état ; leur place reste prise.
+    pub(super) async fn mailboxes(
+        &self,
+        meter: &mut Meter,
+    ) -> Result<(Vec<Mailbox>, i64), MethodError> {
+        let store = &self.mail.store;
+        let mut params = JmapMailboxesParams {
+            account: self.grant.scope().account,
+            limit: FIRST_MAILBOXES,
+        };
+        meter.take(count(params.limit) * MAILBOX_BYTES)?;
+        let mut read = store
+            .jmap_mailboxes(params.clone())
+            .await
+            .map_err(method_error)?;
+        if read.more {
+            meter.take(count(read.total - params.limit) * MAILBOX_BYTES)?;
+            params.limit = read.total;
+            read = store
+                .jmap_mailboxes(params.clone())
+                .await
+                .map_err(method_error)?;
+            // Des dossiers sont apparus entre les deux lectures
+            if read.more {
+                return Err(MethodErrorKind::ServerUnavailable.into());
+            }
+        }
+        meter.give_back(count(params.limit - read.total) * MAILBOX_BYTES);
+        let boxes = read.mailboxes.into_iter().map(mailbox);
+        Ok((boxes.collect::<Result<_, _>>()?, read.state))
+    }
+
+    /// Calcul qui choisit et rend les objets demandés parmi tous ceux du compte. Leur place est
+    /// déjà prise : un objet et le JSON qui en est tiré.
     pub(super) fn select<T: serde::Serialize>(
         &self,
         ids: Option<Vec<Id>>,
         all: Vec<T>,
         id: impl Fn(&T) -> &Id,
-        properties: &[&str],
+        properties: Vec<&'static str>,
         state: String,
-    ) -> Result<Value, MethodError> {
-        let (chosen, not_found) = match ids {
-            None if all.len() > self.mail.limits.max_objects_in_get => {
-                return Err(MethodErrorKind::RequestTooLarge.into());
+    ) -> impl FnOnce(&mut Meter) -> Result<Value, MethodError> {
+        let most = self.mail.limits.max_objects_in_get;
+        let account_id = Some(self.id.clone());
+        move |_| {
+            let (chosen, not_found) = match ids {
+                None if all.len() > most => {
+                    return Err(MethodErrorKind::RequestTooLarge.into());
+                }
+                None => (all, Vec::new()),
+                Some(mut missing) => {
+                    let asked: HashSet<Id> = missing.iter().cloned().collect();
+                    let chosen: Vec<T> = all
+                        .into_iter()
+                        .filter(|object| asked.contains(id(object)))
+                        .collect();
+                    let found: HashSet<&Id> = chosen.iter().map(&id).collect();
+                    missing.retain(|id| !found.contains(id));
+                    (chosen, missing)
+                }
+            };
+            GetResponse {
+                account_id,
+                state: Some(state),
+                list: chosen
+                    .iter()
+                    .map(|object| project(object, &properties))
+                    .collect::<Result<_, _>>()?,
+                not_found,
             }
-            None => (all, Vec::new()),
-            Some(mut missing) => {
-                let asked: HashSet<Id> = missing.iter().cloned().collect();
-                let chosen: Vec<T> = all
-                    .into_iter()
-                    .filter(|object| asked.contains(id(object)))
-                    .collect();
-                let found: HashSet<&Id> = chosen.iter().map(&id).collect();
-                missing.retain(|id| !found.contains(id));
-                (chosen, missing)
-            }
-        };
-        json_of(&GetResponse {
-            account_id: Some(self.id.clone()),
-            state: Some(state),
-            list: chosen
-                .iter()
-                .map(|object| project(object, properties))
-                .collect::<Result<_, _>>()?,
-            not_found,
-        })
+            .into_value()
+        }
     }
 
     pub(super) async fn thread_get(
@@ -157,7 +193,7 @@ impl MailScope {
             threads: get.ids.map(texts),
             max_emails: FIRST_THREAD_EMAILS,
         };
-        meter.take(count(params.max_emails) * THREAD_EMAIL_BYTES)?;
+        meter.take(count(params.max_emails) * ID_BYTES)?;
         let store = &self.mail.store;
         let mut read = store
             .thread_get(params.clone())
@@ -165,36 +201,39 @@ impl MailScope {
             .map_err(method_error)?;
         if read.more && read.total > params.max_emails {
             let more = count(read.total - params.max_emails);
-            meter.take(more.saturating_mul(THREAD_EMAIL_BYTES))?;
+            meter.take(more.saturating_mul(ID_BYTES))?;
             params.max_emails = read.total;
             read = store.thread_get(params).await.map_err(method_error)?;
         }
         if read.more {
             return Err(MethodErrorKind::RequestTooLarge.into());
         }
-        let list = read
-            .threads
-            .into_iter()
-            .map(|thread| {
+        let threads = read.threads;
+        let work = move |_: &mut Meter| {
+            let threads = threads.into_iter().map(|thread| {
                 let thread = Thread {
                     id: id(thread.id)?,
                     email_ids: ids(thread.emails)?,
                 };
                 project(&thread, &properties)
-            })
-            .collect::<Result<_, _>>()?;
-        json_of(&GetResponse {
+            });
+            threads.collect::<Result<_, _>>()
+        };
+        let list = compute(meter, 0, work).await?;
+        GetResponse {
             account_id: Some(self.id.clone()),
             state: Some(state::write(SyncPoint::at(read.state))),
             list,
             not_found: ids(read.missing)?,
-        })
+        }
+        .into_value()
     }
 
     pub(super) async fn changes(
         &self,
         synced: Synced,
         mut fields: Fields,
+        meter: &mut Meter,
     ) -> Result<Value, MethodError> {
         let arguments = ChangesArguments::read(&mut fields)?;
         let arguments = fields.arguments(Some(arguments))?;
@@ -203,13 +242,14 @@ impl MailScope {
         let limit = arguments
             .max_changes
             .map(|max| i64::try_from(max).map_or(MAX_CHANGES, |max| max.min(MAX_CHANGES)));
-        let mut read = self
-            .changes_since(synced, since, limit.unwrap_or(DEFAULT_CHANGES))
-            .await;
+        let first = limit.unwrap_or(DEFAULT_CHANGES);
+        meter.take(count(first) * ID_BYTES)?;
+        let mut read = self.changes_since(synced, since, first).await;
         // Un seul changement de plus de 500 objets : rendu entier si le client ne le borne pas
         if limit.is_none()
             && matches!(&read, Err(error) if error.code() == "MAIL_CHANGES_UNAVAILABLE")
         {
+            meter.take(count(MAX_CHANGES - first) * ID_BYTES)?;
             read = self.changes_since(synced, since, MAX_CHANGES).await;
         }
         let (changes, updated_properties) = read.map_err(method_error)?;
@@ -296,18 +336,23 @@ impl MailScope {
         Ok((quota.into_iter().collect(), state))
     }
 
-    pub(super) async fn quota_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn quota_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let get = GetArguments::read(&mut fields, &self.mail.limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &Quota::PROPERTIES)?;
         let (quotas, state) = self.quota().await?;
+        meter.take(MAILBOX_JSON_BYTES)?;
         self.select(
             get.ids,
             quotas,
             |quota| &quota.id,
-            &properties,
+            properties,
             state.write(),
-        )
+        )(meter)
     }
 
     pub(super) async fn quota_changes(&self, mut fields: Fields) -> Result<Value, MethodError> {

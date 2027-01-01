@@ -18,8 +18,10 @@ use super::filter::date;
 use super::set::{self, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{MailDatetime, SyncPoint, VacationGetParams, VacationSetParams};
-use lyxal_jmap::service::Call;
+use lyxal_jmap::service::{Call, Meter};
 
+/// Place d'une absence lue puis rendue : sujet de 255 caractères, textes de 32 et 64 Kio, quatre fois.
+const VACATION_BYTES: u64 = 512 * 1024;
 /// Écritures étrangères passées entre la lecture et l'écriture, au plus.
 const MAX_ATTEMPTS: usize = 4;
 
@@ -40,6 +42,7 @@ pub(super) fn instant(date: &MailDatetime) -> Result<UtcDate, MethodError> {
 }
 
 impl MailScope {
+    /// Absence du compte ; sa place doit être prise.
     async fn vacation(&self) -> Result<(VacationResponse, i64), MethodError> {
         let params = VacationGetParams {
             account: Some(self.grant.account().to_sql()),
@@ -58,11 +61,16 @@ impl MailScope {
         Ok((response, read.state))
     }
 
-    pub(super) async fn vacation_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn vacation_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let get = GetArguments::read(&mut fields, &self.mail.limits)?;
         let get = fields.arguments(Some(get))?;
         let properties =
             select_properties(get.properties.as_deref(), &VacationResponse::PROPERTIES)?;
+        meter.take(VACATION_BYTES)?;
         let (response, at) = self.vacation().await?;
         let shown = Shown {
             id: id(SINGLETON_ID.to_owned())?,
@@ -72,9 +80,9 @@ impl MailScope {
             get.ids,
             vec![shown],
             |shown| &shown.id,
-            &properties,
+            properties,
             state::write(SyncPoint::at(at)),
-        )
+        )(meter)
     }
 
     pub(super) async fn vacation_set(
@@ -106,6 +114,9 @@ impl MailScope {
                 .not_destroyed
                 .insert(reference.to_string(), refused);
         }
+        if !set.update.is_empty() {
+            call.meter.take(VACATION_BYTES)?;
+        }
         for (reference, patch) in set.update {
             let name = reference.to_string();
             match self
@@ -121,7 +132,7 @@ impl MailScope {
             }
         }
         writer.finish(&mut response).await?;
-        json_of(&response)
+        response.into_value()
     }
 
     /// Lit la réponse, la change et l'écrit entière. Une écriture passée entre-temps fait relire :

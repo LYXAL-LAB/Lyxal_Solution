@@ -18,14 +18,13 @@ use lyxal_mail_proto::jmap::mail::mailbox::{
 use lyxal_surreal::ToSql;
 use serde_json::{json, Value};
 
-use super::objects::mailbox;
 use super::query::mailbox_record;
 use super::set::{self, Failure, Writer, Written};
-use super::{json_of, key, method_error, unreadable, MailScope};
+use super::{json_of, key, unreadable, MailScope};
 use crate::models::{
     JmapMailboxChange, JmapMailboxCreateParams, JmapMailboxDestroyParams, JmapMailboxUpdateParams,
 };
-use lyxal_jmap::service::Call;
+use lyxal_jmap::service::{Call, Meter};
 
 /// Dossiers du compte.
 type Tree = HashMap<Id, Mailbox>;
@@ -54,6 +53,8 @@ struct Destruction {
 struct Work<'w> {
     writer: Writer<'w>,
     response: SetResponse,
+    /// Place prise avant la lecture des dossiers.
+    start: u64,
     tree: Tree,
     creations: Vec<Creation>,
     updates: Vec<Update>,
@@ -83,11 +84,18 @@ fn depth(tree: &Tree, id: &Id) -> usize {
 }
 
 impl MailScope {
-    async fn tree(&self) -> Result<Tree, MethodError> {
-        let read = self.mail.store.jmap_mailboxes(self.grant.scope()).await;
-        let rows = read.map_err(method_error)?.mailboxes.into_iter();
-        rows.map(|row| mailbox(row).map(|found| (found.id.clone(), found)))
-            .collect()
+    async fn tree(&self, meter: &mut Meter) -> Result<Tree, MethodError> {
+        let (boxes, _) = self.mailboxes(meter).await?;
+        let boxes = boxes.into_iter().map(|found| (found.id.clone(), found));
+        Ok(boxes.collect())
+    }
+
+    /// Relit les dossiers, à la place des précédents.
+    async fn reread(&self, work: &mut Work<'_>, meter: &mut Meter) -> Result<(), MethodError> {
+        work.tree = Tree::new();
+        meter.release_to(work.start);
+        work.tree = self.tree(meter).await?;
+        Ok(())
     }
 
     pub(super) async fn mailbox_set(
@@ -102,7 +110,8 @@ impl MailScope {
         let mut work = Work {
             writer: Writer::open(self, Written::Mailbox, expected).await?,
             response: SetResponse::default(),
-            tree: self.tree().await?,
+            start: call.meter.used(),
+            tree: self.tree(call.meter).await?,
             creations: Vec::with_capacity(set.create.len()),
             updates: Vec::with_capacity(set.update.len()),
             destructions: Vec::with_capacity(set.destroy.len()),
@@ -150,11 +159,11 @@ impl MailScope {
         loop {
             let created = self.create_pass(&mut work, call).await?;
             if created {
-                work.tree = self.tree().await?;
+                self.reread(&mut work, call.meter).await?;
             }
             let updated = self.update_pass(&mut work, call).await?;
             if updated {
-                work.tree = self.tree().await?;
+                self.reread(&mut work, call.meter).await?;
             }
             let destroyed = self.destroy_pass(&mut work, call).await?;
             let left = work.creations.len() + work.updates.len() + work.destructions.len();
@@ -167,12 +176,20 @@ impl MailScope {
             if !self.update_together(&mut work, call).await? {
                 break;
             }
-            work.tree = self.tree().await?;
+            self.reread(&mut work, call.meter).await?;
         }
-        self.mailbox_set_response(work).await
+        self.mailbox_set_response(work, call.meter).await
     }
 
-    async fn mailbox_set_response(&self, work: Work<'_>) -> Result<Value, MethodError> {
+    async fn mailbox_set_response(
+        &self,
+        mut work: Work<'_>,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
+        if !work.response.created.is_empty() || !work.renamed.is_empty() {
+            self.reread(&mut work, meter).await?;
+        }
+        let tree = work.tree;
         let mut response = work.response;
         for left in work.creations {
             response.not_created.insert(left.id, late(left.refused));
@@ -186,11 +203,11 @@ impl MailScope {
             response.not_destroyed.insert(name, late(left.refused));
         }
         if !response.created.is_empty() || !work.renamed.is_empty() {
-            let tree = self.tree().await?;
             for made in response.created.values_mut() {
                 let id = made.get("id").and_then(Value::as_str).and_then(Id::new);
                 if let Some(found) = id.and_then(|id| tree.get(&id)) {
                     *made = json_of(found)?;
+                    meter.hold(made)?;
                 }
             }
             for (id, name) in work.renamed {
@@ -201,7 +218,7 @@ impl MailScope {
             }
         }
         work.writer.finish(&mut response).await?;
-        json_of(&response)
+        response.into_value()
     }
 
     /// Tente chaque création une fois ; vrai si une a réussi.

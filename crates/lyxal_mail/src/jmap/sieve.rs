@@ -26,7 +26,7 @@ use serde_json::{json, Value};
 use unicode_normalization::UnicodeNormalization;
 
 use super::set::{self, Failure, Writer, Written};
-use super::{id, json_of, method_error, state, unreadable, MailScope};
+use super::{compute, id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
     JmapSieveActivateParams, JmapSieveCreateParams, JmapSieveDeleteParams, JmapSieveListParams,
     JmapSieveRow, JmapSieveUpdateParams, JmapSieveWritten, MailRecordId, SieveScriptGetParams,
@@ -34,6 +34,10 @@ use crate::models::{
 };
 use crate::sieve::check_script;
 use lyxal_jmap::service::{Call, Meter};
+
+/// Place des scripts d'un compte sans leur texte : 256 au plus (borne du réglage
+/// `sieve_max_scripts`, qui peut avoir baissé depuis), 4 Kio chacun.
+const SCRIPTS_BYTES: u64 = 256 * 4 * 1024;
 
 /// Script tel que `/get` le rend.
 fn script(row: JmapSieveRow) -> Result<SieveScript, MethodError> {
@@ -78,8 +82,9 @@ fn mark(response: &mut SetResponse, script: String, is_active: bool) -> Result<(
 }
 
 impl MailScope {
-    /// Scripts du compte et leur état.
-    async fn scripts(&self) -> Result<(Vec<SieveScript>, i64), MethodError> {
+    /// Scripts du compte et leur état ; leur place reste prise, celle de leur JSON comprise.
+    async fn scripts(&self, meter: &mut Meter) -> Result<(Vec<SieveScript>, i64), MethodError> {
+        meter.take(SCRIPTS_BYTES)?;
         let params = JmapSieveListParams {
             account: Some(self.grant.account().to_sql()),
             scripts: None,
@@ -148,7 +153,7 @@ impl MailScope {
             let text = self.sieve_text(script, *version, meter).await?;
             text.map(String::into_bytes)
         } else {
-            let stored = self.stored(std::iter::once(&blob)).await?;
+            let stored = self.stored(std::iter::once(&blob), meter).await?;
             let Some(file) = stored.get(&blob.source) else {
                 return Ok(None);
             };
@@ -177,34 +182,38 @@ impl MailScope {
             Some(Err(refused)) => return Ok(Some(Err(refused))),
             None => return Ok(None),
         };
-        let held = call.meter.used().saturating_sub(start);
         let max = usize::try_from(self.grant.sieve().max_script_bytes).unwrap_or_default();
-        let compiled = call
-            .meter
-            .blocking(start, move || check_script(&Profile::lyxal(), bytes, max))
-            .await?;
-        // Texte gardé jusqu'à son écriture
-        call.meter.take(held)?;
+        // Le texte garde sa place jusqu'à son écriture
+        let work = move |_: &mut Meter| Ok(check_script(&Profile::lyxal(), bytes, max));
+        let compiled = compute(call.meter, start, work).await?;
         Ok(Some(
             compiled.map_err(|error| invalid_sieve(error.to_string())),
         ))
     }
 
-    pub(super) async fn sieve_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn sieve_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let get = GetArguments::read(&mut fields, &self.mail.limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &SieveScript::PROPERTIES)?;
-        let (scripts, at) = self.scripts().await?;
+        let (scripts, at) = self.scripts(meter).await?;
         self.select(
             get.ids,
             scripts,
             |found| &found.id,
-            &properties,
+            properties,
             state::write(SyncPoint::at(at)),
-        )
+        )(meter)
     }
 
-    pub(super) async fn sieve_query(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn sieve_query(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let query = QueryArguments::read(&mut fields);
         let mut query = fields.arguments(Some(query))?;
         let filter = query.filter.take();
@@ -214,7 +223,7 @@ impl MailScope {
             })
             .transpose()?;
         let sort = read_sort(std::mem::take(&mut query.sort), SieveSort::read)?;
-        let (mut scripts, at) = self.scripts().await?;
+        let (mut scripts, at) = self.scripts(meter).await?;
         scripts.retain(|script| {
             filter
                 .as_ref()
@@ -294,7 +303,7 @@ impl MailScope {
             response.not_updated.insert(reference.to_string(), refused);
         }
         if !set.update.is_empty() {
-            let (mut known, _) = self.scripts().await?;
+            let (mut known, _) = self.scripts(call.meter).await?;
             for (reference, patch) in set.update {
                 let start = call.meter.used();
                 let name = reference.to_string();
@@ -327,7 +336,7 @@ impl MailScope {
                 .await?;
         }
         writer.finish(&mut response).await?;
-        json_of(&response)
+        response.into_value()
     }
 
     async fn sieve_create(

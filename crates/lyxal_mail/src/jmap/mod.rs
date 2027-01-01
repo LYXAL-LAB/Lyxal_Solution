@@ -337,27 +337,31 @@ impl JmapScope for MailScope {
         call: &mut Call<'_>,
     ) -> Result<Value, MethodError> {
         if CoreMethod::parse(method) == Some(CoreMethod::BlobCopy) {
-            return self.blob_copy(arguments).await;
+            return self.blob_copy(arguments, call.meter).await;
         }
         let meter = &mut *call.meter;
         match served(method, self.mail.filters) {
-            Some(MailMethod::MailboxGet) => self.mailbox_get(arguments).await,
+            Some(MailMethod::MailboxGet) => self.mailbox_get(arguments, meter).await,
             Some(MailMethod::MailboxChanges) => {
-                self.changes(objects::Synced::Mailbox, arguments).await
+                self.changes(objects::Synced::Mailbox, arguments, meter)
+                    .await
             }
             Some(MailMethod::ThreadGet) => self.thread_get(arguments, meter).await,
             Some(MailMethod::ThreadChanges) => {
-                self.changes(objects::Synced::Thread, arguments).await
+                self.changes(objects::Synced::Thread, arguments, meter)
+                    .await
             }
             Some(MailMethod::EmailGet) => self.email_get(arguments, meter).await,
-            Some(MailMethod::EmailChanges) => self.changes(objects::Synced::Email, arguments).await,
+            Some(MailMethod::EmailChanges) => {
+                self.changes(objects::Synced::Email, arguments, meter).await
+            }
             Some(MailMethod::MailboxQuery) => self.mailbox_query(arguments, meter).await,
             Some(MailMethod::MailboxQueryChanges) => self.mailbox_query_changes(arguments),
             Some(MailMethod::EmailQuery) => self.email_query(arguments, meter).await,
             Some(MailMethod::EmailQueryChanges) => self.email_query_changes(arguments, meter).await,
             Some(MailMethod::SearchSnippetGet) => self.snippet_get(arguments, meter).await,
             Some(MailMethod::EmailParse) => self.email_parse(arguments, meter).await,
-            Some(MailMethod::QuotaGet) => self.quota_get(arguments).await,
+            Some(MailMethod::QuotaGet) => self.quota_get(arguments, meter).await,
             Some(MailMethod::QuotaChanges) => self.quota_changes(arguments).await,
             Some(MailMethod::QuotaQuery) => self.quota_query(arguments).await,
             Some(MailMethod::QuotaQueryChanges) => self.quota_query_changes(arguments),
@@ -365,24 +369,26 @@ impl JmapScope for MailScope {
             Some(MailMethod::EmailSet) => self.email_set(arguments, call).await,
             Some(MailMethod::EmailCopy) => self.email_copy(arguments, call).await,
             Some(MailMethod::EmailImport) => self.email_import(arguments, call).await,
-            Some(MailMethod::IdentityGet) => self.identity_get(arguments).await,
+            Some(MailMethod::IdentityGet) => self.identity_get(arguments, meter).await,
             Some(MailMethod::IdentityChanges) => {
-                self.changes(objects::Synced::Identity, arguments).await
+                self.changes(objects::Synced::Identity, arguments, meter)
+                    .await
             }
             Some(MailMethod::IdentitySet) => self.identity_set(arguments, call).await,
             Some(MailMethod::EmailSubmissionGet) => self.submission_get(arguments, meter).await,
             Some(MailMethod::EmailSubmissionChanges) => {
-                self.changes(objects::Synced::Submission, arguments).await
+                self.changes(objects::Synced::Submission, arguments, meter)
+                    .await
             }
             Some(MailMethod::EmailSubmissionQuery) => self.submission_query(arguments, meter).await,
             Some(MailMethod::EmailSubmissionQueryChanges) => {
                 self.submission_query_changes(arguments)
             }
             Some(MailMethod::EmailSubmissionSet) => self.submission_set(arguments, call).await,
-            Some(MailMethod::VacationResponseGet) => self.vacation_get(arguments).await,
+            Some(MailMethod::VacationResponseGet) => self.vacation_get(arguments, meter).await,
             Some(MailMethod::VacationResponseSet) => self.vacation_set(arguments, call).await,
-            Some(MailMethod::SieveScriptGet) => self.sieve_get(arguments).await,
-            Some(MailMethod::SieveScriptQuery) => self.sieve_query(arguments).await,
+            Some(MailMethod::SieveScriptGet) => self.sieve_get(arguments, meter).await,
+            Some(MailMethod::SieveScriptQuery) => self.sieve_query(arguments, meter).await,
             Some(MailMethod::SieveScriptSet) => self.sieve_set(arguments, call).await,
             Some(MailMethod::SieveScriptValidate) => self.sieve_validate(arguments, call).await,
             None => Err(MethodErrorKind::UnknownMethod.into()),
@@ -402,7 +408,80 @@ impl JmapScope for MailScope {
     }
 }
 
+/// Exécute `work` hors de la boucle asynchrone. Il emporte ce que `meter` a pris au-delà de `start`,
+/// peut prendre le reste, et rend le tout avec son résultat ; abandonné par l'appelant (délai
+/// dépassé), il garde sa mémoire comptée jusqu'à sa fin.
+async fn compute<T: Send + 'static>(
+    meter: &mut Meter,
+    start: u64,
+    work: impl FnOnce(&mut Meter) -> Result<T, MethodError> + Send + 'static,
+) -> Result<T, MethodError> {
+    let mut held = meter.split_off(start);
+    // Un résultat que personne ne lit est libéré avant sa réservation
+    let task = tokio::task::spawn_blocking(move || (work(&mut held), held));
+    let (result, held) = task.await.map_err(|_| {
+        tracing::error!("JMAP : calcul interrompu");
+        MethodError::from(MethodErrorKind::ServerFail)
+    })?;
+    meter.join(held);
+    result
+}
+
 /// Réponse d'une méthode en valeur JSON.
 fn json_of(response: &impl serde::Serialize) -> Result<Value, MethodError> {
     serde_json::to_value(response).map_err(|_| MethodErrorKind::ServerFail.into())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::compute;
+    use crate::net::{MemoryBudget, MemoryClass};
+    use lyxal_jmap::error::{MethodError, MethodErrorKind};
+    use lyxal_jmap::service::Meter;
+
+    /// Pas de la réservation.
+    const STEP: u64 = 64 * 1024;
+
+    #[tokio::test]
+    async fn an_abandoned_computation_keeps_its_memory_until_its_end() {
+        let budget = MemoryBudget::new(100 * STEP);
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 12 * STEP));
+        meter.take(2 * STEP).unwrap();
+        meter.take(4 * STEP).unwrap();
+        // Il rend ce qu'il libère et garde ce qu'il prend
+        let work = |meter: &mut Meter| {
+            meter.take(STEP)?;
+            meter.give_back(4 * STEP);
+            Ok(())
+        };
+        compute(&mut meter, 2 * STEP, work).await.unwrap();
+        assert_eq!((meter.used(), budget.used()), (3 * STEP, 3 * STEP));
+        // Borné comme la requête
+        let refused = compute(&mut meter, 3 * STEP, |meter: &mut Meter| {
+            meter.take(10 * STEP)
+        })
+        .await;
+        assert_eq!(refused.unwrap_err().kind, MethodErrorKind::RequestTooLarge);
+
+        let (started, starting) = tokio::sync::oneshot::channel();
+        let (finish, finishing) = std::sync::mpsc::channel::<()>();
+        let work = move |meter: &mut Meter| {
+            meter.take(6 * STEP)?;
+            let _ = started.send(());
+            let _ = finishing.recv();
+            Ok::<_, MethodError>(())
+        };
+        tokio::select! {
+            _ = compute(&mut meter, 2 * STEP, work) => unreachable!(),
+            _ = starting => {}
+        }
+        drop(meter);
+        assert_eq!(budget.used(), 7 * STEP);
+        finish.send(()).unwrap();
+        while budget.used() > 0 {
+            tokio::task::yield_now().await;
+        }
+    }
 }

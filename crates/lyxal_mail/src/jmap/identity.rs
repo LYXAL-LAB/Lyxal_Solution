@@ -3,7 +3,7 @@
 //! `Identity/get`, `/set` (RFC 8621 §6). Les identités automatiques sont tenues par la base : lire
 //! n'écrit jamais.
 
-use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
 use lyxal_jmap::fields::Fields;
 use lyxal_jmap::method::{select_properties, GetArguments, SetArguments, SetResponse};
 use lyxal_jmap::patch::PatchObject;
@@ -13,13 +13,19 @@ use lyxal_mail_proto::jmap::mail::identity::{Identity, IdentityCreate, IdentityU
 use lyxal_surreal::ToSql;
 use serde_json::Value;
 
+use super::objects::count;
 use super::set::{self, Failure, Writer, Written};
-use super::{id, json_of, method_error, state, unreadable, MailScope};
+use super::{compute, id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
     IdentityAddress, IdentityCreateParams, IdentityDeleteParams, IdentityListParams, IdentityRow,
     IdentityUpdateParams, SyncPoint,
 };
-use lyxal_jmap::service::Call;
+use lyxal_jmap::service::{Call, Meter};
+
+/// Place des identités lues sans la connaître d'abord, et ce qu'en prend chaque octet : réponse de la
+/// base, objet, puis JSON.
+const FIRST_BYTES: i64 = 128 * 1024;
+const FACTOR: u64 = 4;
 
 fn shown(addresses: Vec<IdentityAddress>) -> Option<Vec<EmailAddress>> {
     let shown = addresses.into_iter().map(|address| EmailAddress {
@@ -53,30 +59,56 @@ fn identity(row: IdentityRow) -> Result<Identity, MethodError> {
 }
 
 impl MailScope {
-    /// Identités du compte et leur état.
-    pub(super) async fn identities(&self) -> Result<(Vec<Identity>, i64), MethodError> {
-        let params = IdentityListParams {
+    /// Identités du compte et leur état ; leur place reste prise, celle de leur JSON comprise.
+    pub(super) async fn identities(
+        &self,
+        meter: &mut Meter,
+    ) -> Result<(Vec<Identity>, i64), MethodError> {
+        let store = &self.mail.store;
+        let mut params = IdentityListParams {
             account: self.grant.scope().account,
             identities: None,
+            max_bytes: FIRST_BYTES,
         };
-        let read = self.mail.store.identity_list(params).await;
-        let read = read.map_err(method_error)?;
+        meter.take(count(params.max_bytes) * FACTOR)?;
+        let mut read = store
+            .identity_list(params.clone())
+            .await
+            .map_err(method_error)?;
+        if read.more {
+            meter.take(count(read.bytes - params.max_bytes).saturating_mul(FACTOR))?;
+            params.max_bytes = read.bytes;
+            read = store
+                .identity_list(params.clone())
+                .await
+                .map_err(method_error)?;
+            // Une identité a grandi entre les deux lectures
+            if read.more {
+                return Err(MethodErrorKind::ServerUnavailable.into());
+            }
+        }
+        meter.give_back(count(params.max_bytes - read.bytes) * FACTOR);
         let rows = read.identities.into_iter().map(identity);
         Ok((rows.collect::<Result<_, _>>()?, read.state))
     }
 
-    pub(super) async fn identity_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn identity_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let get = GetArguments::read(&mut fields, &self.mail.limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &Identity::PROPERTIES)?;
-        let (identities, at) = self.identities().await?;
-        self.select(
+        let (identities, at) = self.identities(meter).await?;
+        let select = self.select(
             get.ids,
             identities,
             |found| &found.id,
-            &properties,
+            properties,
             state::write(SyncPoint::at(at)),
-        )
+        );
+        compute(meter, 0, select).await
     }
 
     pub(super) async fn identity_set(
@@ -93,7 +125,9 @@ impl MailScope {
             match self.identity_create(fields, &mut writer, call).await {
                 Ok(made) => {
                     call.created.insert(creation.clone(), made.id.clone());
-                    response.created.insert(creation, json_of(&made)?);
+                    let made = json_of(&made)?;
+                    call.meter.hold(&made)?;
+                    response.created.insert(creation, made);
                 }
                 Err(failure) => {
                     response.not_created.insert(creation, failure.object()?);
@@ -105,7 +139,7 @@ impl MailScope {
             response.not_updated.insert(reference.to_string(), refused);
         }
         if !set.update.is_empty() {
-            let (mut known, _) = self.identities().await?;
+            let (mut known, _) = self.identities(call.meter).await?;
             for (reference, patch) in set.update {
                 let name = reference.to_string();
                 let one = self.identity_update(&reference, patch, &mut known, &mut writer, call);
@@ -129,7 +163,7 @@ impl MailScope {
             }
         }
         writer.finish(&mut response).await?;
-        json_of(&response)
+        response.into_value()
     }
 
     async fn identity_create(

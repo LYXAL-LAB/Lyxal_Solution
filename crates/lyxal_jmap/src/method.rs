@@ -155,6 +155,39 @@ pub struct GetResponse {
     pub not_found: Vec<Id>,
 }
 
+impl GetResponse {
+    /// Réponse en JSON. Les objets y passent sans copie : leur place n'est comptée qu'une fois.
+    ///
+    /// # Errors
+    ///
+    /// `serverFail` si elle ne s'écrit pas en objet JSON.
+    pub fn into_value(mut self) -> Result<Value, MethodError> {
+        let list = std::mem::take(&mut self.list);
+        filled(&self, [("list", Some(Value::Array(list)))])
+    }
+}
+
+/// `response` en JSON, avec ces membres à la place des siens.
+fn filled<const N: usize>(
+    response: &impl Serialize,
+    members: [(&str, Option<Value>); N],
+) -> Result<Value, MethodError> {
+    let Ok(Value::Object(mut object)) = serde_json::to_value(response) else {
+        return Err(MethodErrorKind::ServerFail.into());
+    };
+    for (name, value) in members {
+        object.extend(value.map(|value| (name.to_string(), value)));
+    }
+    Ok(Value::Object(object))
+}
+
+/// Objets par identifiant ; `None` s'il n'y en a pas.
+fn by_id(objects: &mut BTreeMap<Id, Value>) -> Option<Value> {
+    let objects = std::mem::take(objects).into_iter();
+    let objects: Map<_, _> = objects.map(|(id, one)| (id.to_string(), one)).collect();
+    (!objects.is_empty()).then_some(Value::Object(objects))
+}
+
 /// Arguments de `/changes` (§5.2).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChangesArguments {
@@ -358,6 +391,18 @@ pub struct SetResponse {
     pub not_destroyed: BTreeMap<String, SetError>,
 }
 
+impl SetResponse {
+    /// Comme [`GetResponse::into_value`].
+    ///
+    /// # Errors
+    ///
+    /// `serverFail` si elle ne s'écrit pas en objet JSON.
+    pub fn into_value(mut self) -> Result<Value, MethodError> {
+        let (created, updated) = (by_id(&mut self.created), by_id(&mut self.updated));
+        filled(&self, [("created", created), ("updated", updated)])
+    }
+}
+
 /// Arguments de `/copy` (§5.4).
 #[derive(Debug)]
 pub struct CopyArguments {
@@ -429,6 +474,18 @@ pub struct CopyResponse {
     /// Créations refusées.
     #[serde(serialize_with = "null_if_empty")]
     pub not_created: BTreeMap<Id, SetError>,
+}
+
+impl CopyResponse {
+    /// Comme [`GetResponse::into_value`].
+    ///
+    /// # Errors
+    ///
+    /// `serverFail` si elle ne s'écrit pas en objet JSON.
+    pub fn into_value(mut self) -> Result<Value, MethodError> {
+        let created = by_id(&mut self.created);
+        filled(&self, [("created", created)])
+    }
 }
 
 /// Arguments de `Blob/copy` (§6.3).
@@ -863,6 +920,39 @@ mod tests {
         )
         .unwrap_err();
         assert_eq!(error.kind, MethodErrorKind::RequestTooLarge);
+    }
+
+    #[test]
+    fn a_response_moves_its_objects_into_the_same_json() {
+        let id = || Id::new("a").unwrap();
+        let objects = || BTreeMap::from([(id(), json!({ "id": "a" }))]);
+        let get = GetResponse {
+            account_id: None,
+            state: Some("1".to_string()),
+            list: vec![json!({ "id": "a" })],
+            not_found: vec![id()],
+        };
+        let same = serde_json::to_value(&get).unwrap();
+        assert_eq!(get.into_value().unwrap(), same);
+        for (created, updated) in [(objects(), objects()), (BTreeMap::new(), BTreeMap::new())] {
+            let set = SetResponse {
+                created: created.clone(),
+                updated,
+                ..SetResponse::default()
+            };
+            let same = serde_json::to_value(&set).unwrap();
+            assert_eq!(set.into_value().unwrap(), same);
+            let copy = CopyResponse {
+                from_account_id: None,
+                account_id: id(),
+                old_state: None,
+                new_state: "2".to_string(),
+                created,
+                not_created: BTreeMap::new(),
+            };
+            let same = serde_json::to_value(&copy).unwrap();
+            assert_eq!(copy.into_value().unwrap(), same);
+        }
     }
 
     #[test]

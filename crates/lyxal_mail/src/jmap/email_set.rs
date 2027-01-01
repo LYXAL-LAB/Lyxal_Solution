@@ -57,7 +57,7 @@ impl MailScope {
         let mailboxes = if set.create.is_empty() {
             HashSet::new()
         } else {
-            self.mailbox_ids().await?
+            self.mailbox_ids(call.meter).await?
         };
         for (creation, fields) in set.create {
             let made = if writer.is_late() {
@@ -85,7 +85,7 @@ impl MailScope {
         self.destroy_emails(set.destroy, &mut response, &mut writer, call)
             .await?;
         writer.finish(&mut response).await?;
-        json_of(&response)
+        response.into_value()
     }
 
     /// `Email/set` implicite qui suit une autre méthode (copie, envoi) : son échec est le sien, pas
@@ -114,7 +114,7 @@ impl MailScope {
             self.destroy_emails(destroy, &mut response, &mut writer, call)
                 .await?;
             writer.finish(&mut response).await?;
-            json_of(&response)
+            response.into_value()
         };
         let result = work.await;
         let result = result.map_err(|error| call.failure(error));
@@ -154,9 +154,9 @@ impl MailScope {
         let mut groups: HashMap<Change, Vec<Target>> = HashMap::new();
         for batch in asked.chunks(BATCH) {
             let ids = batch.iter().map(|((_, id), _)| id.as_str().to_owned());
-            let read = self.email_rows(Some(ids.collect()), &[]).await?;
+            let start = call.meter.used();
+            let read = self.email_rows(ids.collect(), &[], call.meter).await?;
             let rows: HashMap<&str, &EmailRow> = read
-                .emails
                 .iter()
                 .map(|row| (row.email_id.as_str(), row))
                 .collect();
@@ -178,6 +178,8 @@ impl MailScope {
                     }
                 }
             }
+            drop(read);
+            call.meter.release_to(start);
         }
         let account = self.grant.account().to_sql();
         for (change, targets) in groups {

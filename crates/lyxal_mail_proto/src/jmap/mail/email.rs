@@ -304,8 +304,7 @@ impl ParseArguments {
 }
 
 /// Réponse d'`Email/parse`.
-#[derive(Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, PartialEq)]
 pub struct ParseResponse {
     /// Compte.
     pub account_id: Id,
@@ -315,6 +314,28 @@ pub struct ParseResponse {
     pub not_parsable: Option<Vec<Id>>,
     /// Contenus inconnus.
     pub not_found: Option<Vec<Id>>,
+}
+
+impl ParseResponse {
+    /// Réponse en JSON ; les messages y passent sans copie.
+    pub fn into_value(self) -> Value {
+        let ids = |ids: Option<Vec<Id>>| {
+            let ids = ids.map(|ids| ids.into_iter().map(Id::into_string).collect::<Value>());
+            ids.unwrap_or_default()
+        };
+        let parsed = self.parsed.map(|parsed| {
+            let parsed = parsed.into_iter().map(|(id, one)| (id.into_string(), one));
+            parsed.collect::<Map<_, _>>()
+        });
+        let members = [
+            ("accountId", self.account_id.into_string().into()),
+            ("parsed", parsed.map_or(Value::Null, Value::Object)),
+            ("notParsable", ids(self.not_parsable)),
+            ("notFound", ids(self.not_found)),
+        ];
+        let members = members.map(|(name, value)| (name.to_owned(), value));
+        Value::Object(members.into_iter().collect())
+    }
 }
 
 /// Propriétés d'un message créé, importé ou copié, rendues dans `created`.

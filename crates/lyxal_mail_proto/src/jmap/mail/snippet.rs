@@ -73,15 +73,29 @@ impl fmt::Debug for SearchSnippet {
 }
 
 /// Réponse de `SearchSnippet/get`.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct SnippetResponse {
     /// Compte.
     pub account_id: Id,
-    /// Extraits.
-    pub list: Vec<SearchSnippet>,
+    /// Extraits ([`SearchSnippet`]).
+    pub list: Vec<Value>,
     /// Messages inconnus ; `None` s'il n'y en a pas.
     pub not_found: Option<Vec<Id>>,
+}
+
+impl SnippetResponse {
+    /// Réponse en JSON ; les extraits y passent sans copie.
+    pub fn into_value(self) -> Value {
+        let not_found = self.not_found;
+        let not_found =
+            not_found.map(|ids| ids.into_iter().map(Id::into_string).collect::<Value>());
+        let members = [
+            ("accountId", self.account_id.into_string().into()),
+            ("list", Value::Array(self.list)),
+            ("notFound", not_found.unwrap_or_default()),
+        ];
+        let members = members.map(|(name, value)| (name.to_owned(), value));
+        Value::Object(members.into_iter().collect())
+    }
 }
 
 #[cfg(test)]
@@ -105,15 +119,16 @@ mod tests {
 
         let response = SnippetResponse {
             account_id: Id::new("ue150411c").unwrap(),
-            list: vec![SearchSnippet {
+            list: vec![serde_json::to_value(SearchSnippet {
                 email_id: read.email_ids[0].clone(),
                 subject: None,
                 preview: None,
-            }],
+            })
+            .unwrap()],
             not_found: None,
         };
         assert_eq!(
-            serde_json::to_value(&response).unwrap(),
+            response.into_value(),
             json!({
                 "accountId": "ue150411c",
                 "list": [{

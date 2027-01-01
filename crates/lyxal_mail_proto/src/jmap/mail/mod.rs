@@ -6,6 +6,7 @@
 pub mod address;
 pub mod blob;
 pub mod body;
+pub mod bound;
 pub mod build;
 pub mod decode;
 pub mod draft;

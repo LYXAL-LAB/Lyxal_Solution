@@ -25,12 +25,13 @@ use lyxal_mail_proto::jmap::mail::search::{collapse_threads, EmailSort, SearchPr
 use lyxal_surreal::{RecordId, ToSql};
 use serde_json::Value;
 
+use super::email::Unread;
 use super::filter::{translate, Selection, Translated};
-use super::objects::{count, ids, mailbox};
-use super::{id, json_of, method_error, state, unreadable, MailScope};
+use super::objects::{count, ids};
+use super::{compute, id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
-    EmailGetParams, EmailQueryChanges, EmailQueryChangesParams, EmailQueryPage, EmailQueryParams,
-    FoundEmail, MailDatetime, RankedEmail, SearchNode, SyncPoint,
+    EmailQueryChanges, EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, FoundEmail,
+    MailDatetime, RankedEmail, SearchNode, SyncPoint,
 };
 use lyxal_jmap::service::Meter;
 
@@ -45,8 +46,6 @@ const MIN_WINDOW: u64 = 50;
 /// Place d'une ligne reçue de la base, sans puis avec ses clés de tri.
 const ROW_BYTES: u64 = 512;
 const KEYED_ROW_BYTES: u64 = 1_536;
-/// Place des dossiers d'un compte : 10 000 au plus (borne du réglage `max_mailboxes_per_account`).
-const MAILBOXES_BYTES: u64 = 10_000 * 1_024;
 /// Place des changements d'une liste : 10 000 messages partis et 1 000 apparus au plus (contrat de
 /// `fn::mail_email_query_changes`), reçus de la base puis en JSON.
 const CHANGES_BYTES: u64 = 11_000 * 512;
@@ -261,7 +260,7 @@ impl Results {
     fn push(
         &mut self,
         found: Found,
-        query: &QueryArguments,
+        anchor: Option<&Id>,
         meter: &mut Meter,
     ) -> Result<(), MethodError> {
         if let Some(threads) = &mut self.threads {
@@ -272,7 +271,7 @@ impl Results {
             threads.insert(found.thread);
         }
         let id = id(found.id)?;
-        if query.anchor.as_ref() == Some(&id) {
+        if anchor == Some(&id) {
             self.anchor = Some(self.ids.len() as u64);
         }
         meter.take((std::mem::size_of::<Id>() + id.as_str().len()) as u64)?;
@@ -326,6 +325,29 @@ impl Windows {
         self.size = (self.size * 4).min(self.max);
         self.scanned <= MAX_SCANNED
     }
+}
+
+/// Trie des messages, dont la place est prise au-delà de `start`, puis en garde un par fil s'il le
+/// faut.
+async fn arrange(
+    mut found: Vec<Found>,
+    start: u64,
+    query: &EmailQuery,
+    meter: &mut Meter,
+) -> Result<Results, MethodError> {
+    let sort = query.sort.clone();
+    let anchor = query.query.anchor.clone();
+    let mut results = Results::new(query.collapse);
+    let work = move |meter: &mut Meter| {
+        let bytes = meter.used();
+        found.sort_unstable_by(|one, other| compare(one, other, &sort));
+        for row in found {
+            results.push(row, anchor.as_ref(), meter)?;
+        }
+        meter.give_back(bytes);
+        Ok(results)
+    };
+    compute(meter, start, work).await
 }
 
 impl MailScope {
@@ -429,14 +451,9 @@ impl MailScope {
         if !selection.nodes.is_empty() || collapse && selection.mailbox.is_none() {
             return Ok(None);
         }
-        meter.take(MAILBOXES_BYTES)?;
-        let read = self.mail.store.jmap_mailboxes(self.grant.scope()).await;
-        let total = read
-            .map_err(method_error)?
-            .mailboxes
-            .into_iter()
-            .map(mailbox)
-            .collect::<Result<Vec<_>, _>>()?
+        let start = meter.used();
+        let (boxes, _) = self.mailboxes(meter).await?;
+        let total = boxes
             .iter()
             .filter(|found| {
                 selection
@@ -452,7 +469,8 @@ impl MailScope {
                 }
             })
             .sum();
-        meter.give_back(MAILBOXES_BYTES);
+        drop(boxes);
+        meter.release_to(start);
         Ok(Some(total))
     }
 
@@ -475,8 +493,7 @@ impl MailScope {
             Some(_) if !query.translated.texts.is_empty() => {
                 let state = self.email_state().await?;
                 let found = self.text_results(&query, meter).await?;
-                self.arrange(found, start, &query, &mut results, meter)
-                    .await?;
+                results = arrange(found, start, &query, meter).await?;
                 state
             }
             Some(selection) => {
@@ -492,7 +509,8 @@ impl MailScope {
                     let wanted = (!all).then_some(wanted);
                     self.scan(selection, &query, wanted, meter, |rows, meter| {
                         for row in rows {
-                            results.push(query.found(row, false)?, &query.query, meter)?;
+                            let row = query.found(row, false)?;
+                            results.push(row, query.query.anchor.as_ref(), meter)?;
                         }
                         Ok(all || !results.is_enough(&query.query, max))
                     })
@@ -510,8 +528,7 @@ impl MailScope {
                             Ok(true)
                         })
                         .await?;
-                    self.arrange(found, start, &query, &mut results, meter)
-                        .await?;
+                    results = arrange(found, start, &query, meter).await?;
                     state
                 }
             }
@@ -529,32 +546,6 @@ impl MailScope {
                 .then(|| total.unwrap_or(results.ids.len() as u64)),
             limit: page.limit,
         })
-    }
-
-    /// Trie des messages, dont la place est prise au-delà de `start`, puis en garde un par fil s'il
-    /// le faut.
-    async fn arrange(
-        &self,
-        mut found: Vec<Found>,
-        start: u64,
-        query: &EmailQuery,
-        results: &mut Results,
-        meter: &mut Meter,
-    ) -> Result<(), MethodError> {
-        let sort = query.sort.clone();
-        let bytes = meter.used().saturating_sub(start);
-        let work = move || {
-            found.sort_by(|one, other| compare(one, other, &sort));
-            found
-        };
-        let found = meter.blocking(start, work).await?;
-        // Les messages reviennent avec leur place
-        meter.take(bytes)?;
-        for row in found {
-            results.push(row, &query.query, meter)?;
-        }
-        meter.give_back(bytes);
-        Ok(())
     }
 
     pub(super) async fn email_query_changes(
@@ -671,14 +662,15 @@ impl MailScope {
         // Le plus ancien message touché arrête la lecture ; compter la veut entière
         let mut oldest = None;
         for ids in present.chunks(MAX_EMAILS) {
-            let params = EmailGetParams {
-                account: self.grant.scope().account,
-                ids: Some(ids.to_vec()),
-                parts: Vec::new(),
-            };
-            let read = store.email_get(params).await.map_err(method_error)?;
-            let first = read.emails.iter().map(|row| micros(&row.received_at)).min();
-            oldest = oldest.into_iter().chain(first).min();
+            let mut wanted = Unread::new(ids.to_vec());
+            while !wanted.is_empty() {
+                let start = meter.used();
+                let read = self.email_page(&mut wanted, &[], meter).await?;
+                let first = read.emails.iter().map(|row| micros(&row.received_at)).min();
+                oldest = oldest.into_iter().chain(first).min();
+                drop(read);
+                meter.release_to(start);
+            }
         }
         let whole = counts || !list.is_latest_first() && oldest.is_some();
         if let Some(selection) = &list.translated.selection {
@@ -722,20 +714,14 @@ impl MailScope {
         fields.arguments(Some(()))?;
         let filter = mailbox_filter(query.filter.take())?;
         let sort = read_sort(std::mem::take(&mut query.sort), MailboxSort::read)?;
-        meter.take(MAILBOXES_BYTES)?;
-        let read = self.mail.store.jmap_mailboxes(self.grant.scope()).await;
-        let read = read.map_err(method_error)?;
-        let boxes = read
-            .mailboxes
-            .into_iter()
-            .map(mailbox)
-            .collect::<Result<Vec<_>, _>>()?;
-        let ids = select_mailboxes(&boxes, filter.as_ref(), &sort, tree);
+        let (boxes, at) = self.mailboxes(meter).await?;
+        let work = move |_: &mut Meter| Ok(select_mailboxes(&boxes, filter.as_ref(), &sort, tree));
+        let ids = compute(meter, 0, work).await?;
         let max = self.mail.limits.max_objects_in_get as u64;
         let page = query.page(&ids, max)?;
         json_of(&QueryResponse {
             account_id: self.id.clone(),
-            query_state: state::write(SyncPoint::at(read.state)),
+            query_state: state::write(SyncPoint::at(at)),
             can_calculate_changes: false,
             position: page.position,
             ids: page.ids,

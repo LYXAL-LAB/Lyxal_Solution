@@ -95,6 +95,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_identity_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
         identities: { checks: [|$v: any| fn::validation_array_of_strings($v, false, 1, 64), |$v: any| fn::validation_array_length($v, 1, 500)] },
+        max_bytes: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)], default: 16777216 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -110,8 +111,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_identity_list($params: object) {
         array::filter(array::map(array::distinct($p.identities), |$id| fn::mail_identity_find($loaded.account.id, $id)), |$row| $row IS NOT NONE)
     };
     LET $found = array::map(array::sort($rows.id), |$id| fn::mail_identity_view(array::find($rows, |$row| $row.id = $id)));
-    RETURN fn::result_ok({ identities: $found, missing: array::complement(array::distinct($p.identities ?? []), $found.id), state: $state });
-} COMMENT "Identity/get (RFC 8621 §6.1) : identités d'un compte ({ account (absent : celui de la session), identities (1 à 500 clés ; absent : toutes) }) : { identities : [{ id, address, name, reply_to, bcc, text_signature, html_signature, automatic }] dans l'ordre de leur création, missing (clés inconnues, d'un autre compte ou détruites), state }. Droit : titulaire du compte, compte de service";
+    -- Ce que pèse une identité : ses signatures, et une place fixe pour elle et pour chaque adresse
+    LET $bytes = math::sum(array::map($found, |$i| 1024 + bytes::len(<bytes> $i.text_signature) + bytes::len(<bytes> $i.html_signature) + 1024 * (array::len($i.reply_to) + array::len($i.bcc))));
+    LET $more = $bytes > $p.max_bytes;
+    RETURN fn::result_ok({ identities: IF $more { [] } ELSE { $found }, missing: array::complement(array::distinct($p.identities ?? []), $found.id), bytes: $bytes, more: $more, state: $state });
+} COMMENT "Identity/get (RFC 8621 §6.1) : identités d'un compte ({ account (absent : celui de la session), identities (1 à 500 clés ; absent : toutes), max_bytes (16 Mio par défaut) }) : { identities : [{ id, address, name, reply_to, bcc, text_signature, html_signature, automatic }] dans l'ordre de leur création, missing (clés inconnues, d'un autre compte ou détruites), bytes (signatures, 1 Kio par identité et par adresse), more (vrai au-delà de max_bytes : aucune identité rendue), state }. Droit : titulaire du compte, compte de service";
 
 DEFINE FUNCTION OVERWRITE fn::mail_identity_changes($params: object) {
     LET $opened = fn::mail_changes_open($params, "identity");

@@ -284,6 +284,23 @@ impl Meter {
         self.release_to(self.used.saturating_sub(bytes));
     }
 
+    /// Détache ce qui a été pris au-delà de `used`, et le droit de prendre le reste, pour un travail
+    /// qui peut survivre à l'appelant.
+    pub fn split_off(&mut self, used: u64) -> Self {
+        let used = self.used.min(used);
+        let reservation = self.reservation.split_off(used);
+        Self {
+            used: std::mem::replace(&mut self.used, used) - used,
+            reservation,
+        }
+    }
+
+    /// Reprend ce que [`Self::split_off`] a détaché.
+    pub fn join(&mut self, part: Self) {
+        self.used += part.used;
+        self.reservation.join(part.reservation);
+    }
+
     /// Exécute `work` hors de la boucle asynchrone. Il emporte ce qui a été pris au-delà de `used` :
     /// abandonné par l'appelant (délai dépassé), il garde sa mémoire comptée jusqu'à sa fin.
     ///
@@ -295,18 +312,14 @@ impl Meter {
         used: u64,
         work: impl FnOnce() -> T + Send + 'static,
     ) -> Result<T, MethodError> {
-        self.used = self.used.min(used);
-        let held = self.reservation.split_off(self.used);
-        let task = tokio::task::spawn_blocking(move || {
-            // `work` rend ses octets avant la réservation
-            let result = work();
-            drop(held);
-            result
-        });
-        task.await.map_err(|_| {
+        let held = self.split_off(used);
+        // Un résultat que personne ne lit est libéré avant sa réservation
+        let task = tokio::task::spawn_blocking(move || (work(), held));
+        let (result, _) = task.await.map_err(|_| {
             tracing::error!("JMAP : calcul interrompu");
-            MethodErrorKind::ServerFail.into()
-        })
+            MethodError::from(MethodErrorKind::ServerFail)
+        })?;
+        Ok(result)
     }
 
     /// Réservation restante, pour ce qui survit à la requête (corps de la réponse).
@@ -968,6 +981,26 @@ pub(crate) mod tests {
             tokio::time::sleep(Duration::from_millis(5)).await;
         }
         drop(meter);
+        assert_eq!(budget.used(), 0);
+    }
+
+    #[test]
+    fn a_part_of_a_meter_shares_its_limit() {
+        let budget = MemoryBudget::new(64 << 20);
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 4 << 20));
+        meter.take(100).unwrap();
+        meter.take(1 << 20).unwrap();
+        let used = budget.used();
+        let mut part = meter.split_off(100);
+        assert_eq!((meter.used(), part.used()), (100, 1 << 20));
+        assert_eq!((part.limit(), budget.used()), ((4 << 20) - 100, used));
+        part.take(1 << 20).unwrap();
+        assert!(part.take(2 << 20).is_err());
+        meter.join(part);
+        assert_eq!(meter.used(), (2 << 20) + 100);
+        meter.take((2 << 20) - 100).unwrap();
+        assert!(meter.take(1).is_err());
+        meter.release_to(0);
         assert_eq!(budget.used(), 0);
     }
 

@@ -11,6 +11,7 @@ use time::OffsetDateTime;
 use unicode_normalization::{is_nfc, UnicodeNormalization};
 
 use super::address::{addresses, grouped_addresses, is_one_line, EmailAddress, EmailAddressGroup};
+use super::bound::{ADDRESS, OBJECT, VALUE};
 use crate::mime::{identifiers, parse_addresses, to_offset_date_time};
 use lyxal_jmap::fields::FromJson;
 use lyxal_jmap::types::Date;
@@ -19,6 +20,11 @@ use lyxal_jmap::types::Date;
 const MAX_LINE_BYTES: usize = 998;
 /// Longueur d'un identifiant de message ou d'une adresse web écrits au plus.
 const MAX_TOKEN_BYTES: usize = 900;
+
+/// Place d'un champ découpé, tableau qui grandit compris.
+const FIELD: u64 = 128;
+/// Place d'un groupe d'adresses, sans ses membres.
+const GROUP: u64 = OBJECT + 3 * VALUE + 32;
 
 /// Forme d'une valeur de champ.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -99,6 +105,26 @@ impl HeaderForm {
             }
             Self::Urls => HeaderValue::Urls(urls(&String::from_utf8_lossy(raw))?),
         })
+    }
+
+    /// Place, par excès, de la valeur JSON que [`Self::read`] tire de `raw`.
+    fn bound(self, raw: &[u8]) -> u64 {
+        let length = raw.len() as u64;
+        // Chaque élément d'une liste a au moins un de ces octets
+        let items = || {
+            1 + raw
+                .iter()
+                .filter(|byte| b",;:<> \t\n".contains(byte))
+                .count() as u64
+        };
+        match self {
+            Self::Raw => VALUE + 3 * length,
+            Self::Text => VALUE + 4 * length,
+            Self::Addresses => VALUE + items() * ADDRESS + 4 * length,
+            Self::GroupedAddresses => VALUE + items() * (ADDRESS + GROUP) + 4 * length,
+            Self::MessageIds | Self::Urls => VALUE + items() * VALUE + 4 * length,
+            Self::Date => VALUE + 64,
+        }
     }
 
     /// Lit une valeur donnée par le client pour écrire un message. `None` si elle est du mauvais
@@ -364,6 +390,59 @@ pub struct HeaderField<'a> {
     pub value: &'a [u8],
 }
 
+/// Champs d'un en-tête, lus au fil de l'eau ([`HeaderFields::parse`]).
+fn fields(header: &[u8]) -> impl Iterator<Item = HeaderField<'_>> {
+    let mut rest = header;
+    std::iter::from_fn(move || loop {
+        if rest.is_empty() {
+            return None;
+        }
+        let (field, after) = rest.split_at(field_length(rest));
+        rest = after;
+        let field = field.strip_suffix(b"\n").unwrap_or(field);
+        let field = field.strip_suffix(b"\r").unwrap_or(field);
+        if field.is_empty() {
+            return None;
+        }
+        let Some(colon) = memchr::memchr(b':', field) else {
+            continue;
+        };
+        let (name, value) = field.split_at(colon);
+        // Blancs permis avant `:` par l'ancienne syntaxe (RFC 5322 §4.5)
+        let name = name.trim_ascii_end();
+        if let (Ok(name), Some(value)) = (std::str::from_utf8(name), value.get(1..)) {
+            if !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_graphic()) {
+                return Some(HeaderField { name, value });
+            }
+        }
+    })
+}
+
+/// Place, par excès, des champs d'un en-tête et des valeurs qui en sont tirées : `headers` si
+/// `whole`, et chacune de `properties`. Rien n'est gardé pour la calculer.
+pub fn header_bound<'p>(
+    header: &[u8],
+    whole: bool,
+    properties: impl Iterator<Item = &'p HeaderProperty> + Clone,
+) -> u64 {
+    fields(header)
+        .map(|field| {
+            let value = field.value.len() as u64;
+            let listed = if whole {
+                OBJECT + 2 * VALUE + 16 + field.name.len() as u64 + 3 * value
+            } else {
+                0
+            };
+            let asked: u64 = properties
+                .clone()
+                .filter(|property| field.name.eq_ignore_ascii_case(&property.name))
+                .map(|property| property.form.bound(field.value))
+                .sum();
+            FIELD + listed + asked
+        })
+        .sum()
+}
+
 /// Champs d'en-tête d'un message ou d'une partie, dans l'ordre.
 #[derive(Clone, Default)]
 pub struct HeaderFields<'a>(Vec<HeaderField<'a>>);
@@ -380,30 +459,7 @@ impl<'a> HeaderFields<'a> {
     /// Découpe un en-tête jusqu'à la première ligne vide, en une passe. Une ligne qui n'est ni un
     /// champ ni la suite d'un champ est sautée.
     pub fn parse(header: &'a [u8]) -> Self {
-        let mut fields = Vec::new();
-        let mut at = 0;
-        while let Some(field) = header.get(at..).filter(|rest| !rest.is_empty()) {
-            let length = field_length(field);
-            at += length;
-            let field = field.get(..length).unwrap_or_default();
-            let field = field.strip_suffix(b"\n").unwrap_or(field);
-            let field = field.strip_suffix(b"\r").unwrap_or(field);
-            if field.is_empty() {
-                break;
-            }
-            let Some(colon) = memchr::memchr(b':', field) else {
-                continue;
-            };
-            let (name, value) = field.split_at(colon);
-            // Blancs permis avant `:` par l'ancienne syntaxe (RFC 5322 §4.5)
-            let name = name.trim_ascii_end();
-            if let (Ok(name), Some(value)) = (std::str::from_utf8(name), value.get(1..)) {
-                if !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_graphic()) {
-                    fields.push(HeaderField { name, value });
-                }
-            }
-        }
-        Self(fields)
+        Self(fields(header).collect())
     }
 
     /// Champs, dans l'ordre du message.

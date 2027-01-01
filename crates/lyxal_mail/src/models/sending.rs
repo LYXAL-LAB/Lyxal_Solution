@@ -31,6 +31,8 @@ pub struct IdentityListParams {
     pub account: Option<String>,
     /// Clés demandées (1 à 500 ; absent : toutes).
     pub identities: Option<Vec<String>>,
+    /// Place des identités rendues au plus ; au-delà : aucune.
+    pub max_bytes: i64,
 }
 
 /// Identité d'envoi.
@@ -69,6 +71,10 @@ impl std::fmt::Debug for IdentityRow {
 pub struct IdentityRows {
     /// Identités.
     pub identities: Vec<IdentityRow>,
+    /// Place des identités du compte : signatures, et 1 Kio par identité et par adresse.
+    pub bytes: i64,
+    /// Place au-delà de celle demandée : aucune identité n'est rendue.
+    pub more: bool,
     /// Clés inconnues dans ce compte.
     pub missing: Vec<String>,
     /// État (`Identity`), lu avec elles.

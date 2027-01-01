@@ -176,7 +176,9 @@ RETURN fn::mail_change_states({ accounts: [type::record(fn::essai_id("jean"))] }
     LET $read = fn::mail_jmap_mailboxes({}).data;
     LET $inbox = array::find($read.mailboxes, |$b| $b.id = type::record($p.jean_inbox));
     RETURN $read.state == $p.etats1.mailbox AND array::len($read.mailboxes) == 6
-        AND $inbox == { id: type::record($p.jean_inbox), name: "INBOX", path: "INBOX", parent: NONE, role: "inbox", sort_order: 0, visible_total: 3, unread: 2, total_threads: 2, unread_threads: 1, subscribed: true }
+        AND $inbox == { id: type::record($p.jean_inbox), name: "INBOX", parent: NONE, role: "inbox", sort_order: 0, visible_total: 3, unread: 2, total_threads: 2, unread_threads: 1, subscribed: true }
+        AND fn::mail_jmap_mailboxes({ limit: 5 }).data == { mailboxes: [], total: 6, more: true, state: $read.state } AND [$read.total, $read.more] == [6, false]
+        AND fn::mail_jmap_mailboxes({ limit: 0 }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_jmap_mailboxes({ account: "auth_identity:jean" }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
@@ -199,6 +201,21 @@ RETURN fn::mail_change_states({ accounts: [type::record(fn::essai_id("jean"))] }
         AND fn::mail_email_get({ ids: array::range(0..501).map(|$i| <string> $i) }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_email_get({ parts: ["body"] }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_emails_read(type::record($p.jean), [$p.e2], []).email_id == [$p.e2];
+};
+
+-- test: messages lus dans une taille : les premiers qui tiennent, les suivants nommés avec leur taille
+-- en tant que: jean
+{
+    LET $p = (SELECT * FROM ONLY passe:ids);
+    LET $asked = { ids: [$p.e3, "inconnu", $p.e1, $p.e4], parts: ["envelope", "structure"] };
+    LET $none = fn::mail_email_get(object::extend($asked, { max_bytes: 0 })).data;
+    LET $one = fn::mail_email_get(object::extend($asked, { max_bytes: $none.next_bytes })).data;
+    LET $all = fn::mail_email_get(object::extend($asked, { max_bytes: $none.unread_bytes })).data;
+    RETURN $none.emails == [] AND $none.missing == ["inconnu"] AND $none.unread == [$p.e3, $p.e1, $p.e4]
+        AND $none.bytes == 0 AND $one.bytes == $none.next_bytes AND $all.bytes == $none.unread_bytes AND 0 < $none.next_bytes AND $none.next_bytes < $none.unread_bytes
+        AND $one.emails.email_id == [$p.e3] AND $one.unread == [$p.e1, $p.e4] AND $one.unread_bytes == $none.unread_bytes - $none.next_bytes
+        AND $all.emails.email_id == [$p.e3, $p.e1, $p.e4] AND $all.unread == [] AND $all.unread_bytes == 0 AND $all.next_bytes == 0
+        AND fn::mail_email_get({ ids: [$p.e1], max_bytes: -1 }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
 -- test: fils lus : messages par date de réception, tous dossiers ; inconnus nommés

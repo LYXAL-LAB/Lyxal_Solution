@@ -95,9 +95,14 @@ impl Jmap {
 
     /// Réponses `[nom, arguments]` d'une suite d'appels.
     pub async fn calls(&self, calls: Value) -> Vec<Value> {
+        self.calls_within(calls, 32 << 20).await
+    }
+
+    /// Comme [`Self::calls`], avec `limit` octets pour la requête.
+    async fn calls_within(&self, calls: Value, limit: u64) -> Vec<Value> {
         let body = json!({ "using": USING, "methodCalls": calls }).to_string();
         let request = self.server.parse(body.as_bytes()).expect("requête");
-        let mut meter = Meter::new(self.budget.reservation(MemoryClass::Read, 32 << 20));
+        let mut meter = Meter::new(self.budget.reservation(MemoryClass::Read, limit));
         let text = self.server.run(&self.session, request, &mut meter).await;
         let mut response: Value = serde_json::from_slice(&text.expect("réponse")).unwrap();
         let responses = response["methodResponses"]
@@ -1039,4 +1044,80 @@ async fn a_large_folder_is_destroyed_in_batches() {
         .value("RETURN (SELECT VALUE id FROM mail_message).len()")
         .await;
     assert_eq!(left, 0);
+}
+
+/// Chaque lecture prend sa place avant de lire : sans elle, la méthode est refusée, même quand sa
+/// réponse aurait tenu.
+#[tokio::test]
+async fn nothing_is_read_without_its_room() {
+    let bench = bench().await;
+    let jean = jean(&bench).await;
+    let jmap = Jmap::open(&bench, &jean).await;
+    let inbox = jmap.call("Mailbox/query", json!({ "filter": { "role": "inbox" } }));
+    let inbox = inbox.await["ids"][0].take();
+    let raw = b"From: jean@alpha.test\r\nSubject: Devis\r\n\r\nBonjour\r\n";
+    let blob = jmap.upload("message/rfc822", raw).await.unwrap()["blobId"].take();
+    let import = json!({ "emails": { "m": { "blobId": blob, "mailboxIds": { inbox.as_str().unwrap(): true } } } });
+    let email = jmap.call("Email/import", import).await["created"]["m"].take();
+    let (id, blob) = (&email["id"], &email["blobId"]);
+    let keyword = json!({ id.as_str().unwrap(): { "keywords/$seen": true } });
+    let calls = [
+        (
+            "Mailbox/get",
+            json!({ "ids": [inbox], "properties": ["id"] }),
+        ),
+        ("Mailbox/query", json!({})),
+        ("Mailbox/set", json!({ "destroy": ["inconnu"] })),
+        (
+            "Mailbox/changes",
+            json!({ "sinceState": jmap.state("Mailbox").await }),
+        ),
+        (
+            "Thread/changes",
+            json!({ "sinceState": jmap.state("Thread").await }),
+        ),
+        (
+            "Email/changes",
+            json!({ "sinceState": jmap.state("Email").await }),
+        ),
+        ("Email/get", json!({ "ids": [id], "properties": ["id"] })),
+        ("Email/get", json!({ "ids": null, "properties": ["id"] })),
+        (
+            "Email/parse",
+            json!({ "blobIds": [blob], "properties": ["size"] }),
+        ),
+        ("Email/set", json!({ "update": keyword })),
+        (
+            "SearchSnippet/get",
+            json!({ "emailIds": [id], "filter": null }),
+        ),
+        ("Identity/get", json!({ "ids": null, "properties": ["id"] })),
+        (
+            "Identity/changes",
+            json!({ "sinceState": jmap.state("Identity").await }),
+        ),
+        (
+            "EmailSubmission/changes",
+            json!({ "sinceState": jmap.state("EmailSubmission").await }),
+        ),
+        (
+            "VacationResponse/get",
+            json!({ "ids": null, "properties": ["id"] }),
+        ),
+        ("SieveScript/get", json!({ "ids": null })),
+        ("SieveScript/query", json!({})),
+    ];
+    let mut read = Vec::new();
+    for (method, mut arguments) in calls {
+        arguments["accountId"] = json!(jmap.account);
+        let call = json!([[method, arguments, "0"]]);
+        let reply = jmap.calls_within(call.clone(), 128 << 10).await.remove(0);
+        if reply[1]["type"] != "requestTooLarge" {
+            read.push(method);
+        }
+        let reply = jmap.calls(call).await.remove(0);
+        assert_eq!(reply[0], method, "{reply}");
+        jmap.assert_no_memory();
+    }
+    assert!(read.is_empty(), "lus sans leur place : {read:?}");
 }

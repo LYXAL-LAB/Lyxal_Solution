@@ -38,7 +38,7 @@ use time::OffsetDateTime;
 use super::blob::Stored;
 use super::objects::count;
 use super::set::{self, Failure, Writer, Written};
-use super::{id, json_of, key, method_error, state, unreadable, MailScope};
+use super::{compute, id, json_of, key, method_error, state, unreadable, MailScope};
 use lyxal_jmap::service::{Call, Meter};
 
 use crate::delivery::ScanOutcome;
@@ -476,15 +476,17 @@ impl MailScope {
                 recipients.extend(page.map(|one| (one.id.to_sql(), one.recipients)));
             }
         }
-        let found = read
-            .submissions
-            .into_iter()
-            .map(|row| {
-                let recipients = recipients.get(&row.id.to_sql());
-                submission(row, recipients)
-            })
-            .collect::<Result<_, _>>()?;
-        Ok((found, read.state))
+        let rows = read.submissions;
+        let work = move |_: &mut Meter| {
+            rows.into_iter()
+                .map(|row| {
+                    let recipients = recipients.get(&row.id.to_sql());
+                    submission(row, recipients)
+                })
+                .collect::<Result<_, _>>()
+        };
+        let start = meter.used();
+        Ok((compute(meter, start, work).await?, read.state))
     }
 
     pub(super) async fn submission_get(
@@ -513,15 +515,19 @@ impl MailScope {
         let known: HashSet<&Id> = found.iter().map(|one| &one.id).collect();
         let mut not_found = get.ids.clone().unwrap_or_default();
         not_found.retain(|id| !known.contains(id));
-        json_of(&GetResponse {
+        let work = move |_: &mut Meter| {
+            let found = found.iter();
+            found
+                .map(|submission| project(submission, &properties))
+                .collect::<Result<_, _>>()
+        };
+        GetResponse {
             account_id: Some(self.id.clone()),
             state: Some(state::write(SyncPoint::at(at))),
-            list: found
-                .iter()
-                .map(|submission| project(submission, &properties))
-                .collect::<Result<_, _>>()?,
+            list: compute(meter, 0, work).await?,
             not_found,
-        })
+        }
+        .into_value()
     }
 
     pub(super) async fn submission_query(
@@ -536,7 +542,9 @@ impl MailScope {
         meter.take(QUERY_BYTES)?;
         let read = self.mail.store.jmap_submission_query(self.grant.scope());
         let read = read.await.map_err(method_error)?;
-        let ids = select_submissions(read.submissions, filter.as_ref(), &sort)?;
+        let rows = read.submissions;
+        let work = move |_: &mut Meter| select_submissions(rows, filter.as_ref(), &sort);
+        let ids = compute(meter, 0, work).await?;
         let max = self.mail.limits.max_objects_in_get as u64;
         let page = query.page(&ids, max)?;
         json_of(&QueryResponse {
@@ -577,7 +585,7 @@ impl MailScope {
         let identities = if set.create.is_empty() {
             Vec::new()
         } else {
-            self.identities().await?.0
+            self.identities(call.meter).await?.0
         };
         for (creation, fields) in set.create {
             let made = if writer.is_late() {
@@ -618,7 +626,7 @@ impl MailScope {
             .await;
         writer.finish(&mut response).await?;
         self.on_success(on_success, &done, call).await;
-        json_of(&response)
+        response.into_value()
     }
 
     /// Met un message en file : l'envoi et son message.
@@ -641,12 +649,12 @@ impl MailScope {
         let unknown = || SetError::invalid_properties(["emailId"]);
         let email = call.created.resolve(&asked.email_id).ok_or_else(unknown)?;
         let parts = [EmailPart::Structure, EmailPart::Content];
-        let read = self.email_rows(Some(vec![email.as_str().to_owned()]), &parts);
+        let mut meter = self.compose_meter();
+        let read = self.email_rows(vec![email.as_str().to_owned()], &parts, &mut meter);
         let read = read.await.map_err(|error| self.not_ready(error))?;
-        let row = read.emails.into_iter().next().ok_or_else(unknown)?;
+        let row = read.into_iter().next().ok_or_else(unknown)?;
         let file = Stored::email(row)?;
 
-        let mut meter = self.compose_meter();
         let raw = self
             .mail
             .blob_bytes(&file, &PartPath::default(), &mut meter)
@@ -676,11 +684,14 @@ impl MailScope {
             date: rfc5322_date(SystemTime::now()),
             hostname: self.mail.hostname.clone(),
         };
-        let ready = meter.blocking(0, move || order.prepare()).await??;
-        // Compté jusqu'à la fin de sa mise en file
-        meter
-            .take(ready.copy.len() as u64)
-            .map_err(|error| self.not_ready(error))?;
+        let work = |meter: &mut Meter| {
+            let ready = order.prepare();
+            // Compté jusqu'à la fin de sa mise en file
+            let copy = ready.as_ref().map_or(0, |ready| ready.copy.len() as u64);
+            meter.release_to(copy + BUILD_OVERHEAD);
+            Ok(ready)
+        };
+        let ready = compute(&mut meter, 0, work).await??;
 
         // Droits, limites et compteurs de la personne : sa session, pas celle de l'hôte
         let person = MailStore::new(self.login.client.clone());

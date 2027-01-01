@@ -15,8 +15,16 @@ use super::message::{MessageEnvelope, SearchNode};
 use super::search::AccountTexts;
 use super::types::{MailDatetime, MailRecordId, MailValue};
 
-/// Paramètres de `fn::mail_account_scope`, de `fn::mail_jmap_states` et de
-/// `fn::mail_jmap_mailboxes`.
+/// Paramètres de `fn::mail_jmap_mailboxes`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapMailboxesParams {
+    /// Compte (`mail_account:<clé>` ; absent : celui de la session).
+    pub account: Option<String>,
+    /// Dossiers rendus au plus (1 à 10 000) ; au-delà : aucun.
+    pub limit: i64,
+}
+
+/// Paramètres de `fn::mail_account_scope` et de `fn::mail_jmap_states`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct AccountScopeParams {
     /// Compte (`mail_account:<clé>` ; absent : celui de la session).
@@ -305,8 +313,6 @@ pub struct JmapMailbox {
     pub id: MailRecordId,
     /// Nom, sans celui des parents.
     pub name: String,
-    /// Chemin.
-    pub path: String,
     /// Dossier parent.
     pub parent: Option<MailRecordId>,
     /// Rôle.
@@ -330,6 +336,10 @@ pub struct JmapMailbox {
 pub struct JmapMailboxes {
     /// Dossiers, par chemin.
     pub mailboxes: Vec<JmapMailbox>,
+    /// Dossiers du compte.
+    pub total: i64,
+    /// Plus de dossiers que demandé : aucun n'est rendu.
+    pub more: bool,
     /// État (`Mailbox`), lu avec eux.
     pub state: i64,
 }
@@ -355,6 +365,8 @@ pub struct EmailGetParams {
     pub ids: Option<Vec<String>>,
     /// Lectures en plus.
     pub parts: Vec<EmailPart>,
+    /// Texte des enveloppes, structures et mots-clés rendus au plus, en octets.
+    pub max_bytes: i64,
 }
 
 /// Message rendu par `fn::mail_email_get`.
@@ -403,6 +415,14 @@ pub struct EmailRows {
     pub emails: Vec<EmailRow>,
     /// Inconnus, `\Deleted` ou d'un autre compte, sans distinction.
     pub missing: Vec<String>,
+    /// Texte des messages rendus, en octets.
+    pub bytes: i64,
+    /// Messages suivants, dont le texte ne tenait pas : à redemander.
+    pub unread: Vec<String>,
+    /// Texte de ceux-là, en octets.
+    pub unread_bytes: i64,
+    /// Texte du premier d'entre eux.
+    pub next_bytes: i64,
     /// Vrai, sans aucun message : le compte en a plus de 500 et aucun n'est nommé.
     pub more: bool,
     /// État (`Email`), lu avec eux.

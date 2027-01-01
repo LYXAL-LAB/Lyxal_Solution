@@ -17,7 +17,7 @@ use lyxal_mail_proto::mime::{self, BodyPart, MimeLimits};
 use lyxal_storage::ByteRange;
 use lyxal_surreal::ToSql;
 
-use super::email::BATCH;
+use super::email::{BATCH, ROW_BYTES};
 use super::read::Pieces;
 use super::{id, method_error, unreadable, Inner, MailScope};
 use crate::error::{MailError, MailResult};
@@ -50,7 +50,7 @@ impl MailScope {
                 }
             }));
         }
-        let stored = self.stored(std::iter::once(&blob)).await?;
+        let stored = self.stored(std::iter::once(&blob), meter).await?;
         let Some(file) = stored.get(&blob.source) else {
             return Ok(None);
         };
@@ -72,11 +72,12 @@ pub(super) struct Stored {
 }
 
 impl MailScope {
-    /// Contenus du compte désignés par `blobs`. Inconnu, échu ou d'un autre compte : absent ; un
+    /// Contenus du compte désignés par `blobs`, dont la place reste prise. Inconnu, échu ou d'un autre compte : absent ; un
     /// script aussi, qui ne se joint pas à un message.
     pub(super) async fn stored(
         &self,
         blobs: impl Iterator<Item = &BlobRef>,
+        meter: &mut Meter,
     ) -> Result<HashMap<BlobSource, Stored>, MethodError> {
         let (mut emails, mut uploads) = (BTreeSet::new(), BTreeSet::new());
         for blob in blobs {
@@ -91,8 +92,8 @@ impl MailScope {
         let emails: Vec<String> = emails.into_iter().collect();
         for batch in emails.chunks(BATCH) {
             let parts = [EmailPart::Structure, EmailPart::Content];
-            let read = self.email_rows(Some(batch.to_vec()), &parts).await?;
-            for row in read.emails {
+            let read = self.email_rows(batch.to_vec(), &parts, meter).await?;
+            for row in read {
                 stored.insert(
                     BlobSource::Email(id(row.email_id.clone())?),
                     Stored::email(row)?,
@@ -104,6 +105,7 @@ impl MailScope {
         }
         let uploads: Vec<String> = uploads.into_iter().collect();
         for batch in uploads.chunks(MAX_UPLOADS) {
+            meter.take(batch.len() as u64 * ROW_BYTES)?;
             let params = UploadOpenParams {
                 account: self.grant.account().to_sql(),
                 uploads: batch.to_vec(),

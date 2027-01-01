@@ -29,7 +29,7 @@ use super::blob::Stored;
 use super::objects::count;
 use super::query::mailbox_record;
 use super::set::{self, Failure, Writer, Written};
-use super::{id, json_of, method_error, unreadable, MailScope};
+use super::{compute, id, json_of, unreadable, MailScope};
 use crate::mime::{datetime, message_params, DeliveryFlags};
 use crate::models::{EmailCreateParams, EmailPart, EmailRow, MailDatetime};
 use crate::net::MemoryClass;
@@ -106,6 +106,23 @@ fn boundary() -> Result<String, MethodError> {
     Ok(format!("{:032x}", u128::from_be_bytes(bytes)))
 }
 
+/// Écrit ou lit un message hors de la boucle asynchrone. De tout ce que `meter` comptait, il ne
+/// reste que le message et sa structure, comptés jusqu'à la fin de son rangement.
+async fn prepare<E: Send + 'static>(
+    meter: &mut Meter,
+    work: impl FnOnce() -> Result<(Vec<u8>, ParsedMessage), E> + Send + 'static,
+) -> Result<Result<(Vec<u8>, ParsedMessage), E>, MethodError> {
+    let work = |meter: &mut Meter| {
+        let made = work();
+        let kept = made
+            .as_ref()
+            .map_or(0, |(raw, _)| raw.len() as u64 + BUILD_OVERHEAD);
+        meter.release_to(kept);
+        Ok(made)
+    };
+    compute(meter, 0, work).await
+}
+
 impl MailScope {
     /// Réserve d'un message en préparation.
     pub(super) fn compose_meter(&self) -> Meter {
@@ -127,13 +144,10 @@ impl MailScope {
         }
     }
 
-    /// Dossiers du compte.
-    pub(super) async fn mailbox_ids(&self) -> Result<HashSet<Id>, MethodError> {
-        let read = self.mail.store.jmap_mailboxes(self.grant.scope()).await;
-        let read = read.map_err(method_error)?.mailboxes;
-        let ids = read.iter().map(|row| super::key(&row.id));
-        ids.collect::<Option<_>>()
-            .ok_or_else(|| unreadable("clé d'un dossier"))
+    /// Dossiers du compte ; leur place reste prise.
+    pub(super) async fn mailbox_ids(&self, meter: &mut Meter) -> Result<HashSet<Id>, MethodError> {
+        let (boxes, _) = self.mailboxes(meter).await?;
+        Ok(boxes.into_iter().map(|found| found.id).collect())
     }
 
     /// Écrit et range un message d'`Email/set`.
@@ -162,7 +176,7 @@ impl MailScope {
             .filter_map(|id| Some((id.clone(), BlobRef::parse(id)?)))
             .collect();
         let stored = self
-            .stored(asked.iter().map(|(_, blob)| blob))
+            .stored(asked.iter().map(|(_, blob)| blob), &mut meter)
             .await
             .map_err(|error| self.not_ready(error))?;
         let mut blobs: HashMap<Id, Vec<u8>> = HashMap::with_capacity(asked.len());
@@ -197,11 +211,7 @@ impl MailScope {
             })?;
             Ok::<_, SetError>((raw, parsed))
         };
-        let (raw, parsed) = meter.blocking(0, work).await??;
-        // Compté jusqu'à la fin de son rangement
-        meter
-            .take(raw.len() as u64)
-            .map_err(|error| self.not_ready(error))?;
+        let (raw, parsed) = prepare(&mut meter, work).await??;
         let message = Message {
             raw: raw.into(),
             parsed,
@@ -229,17 +239,12 @@ impl MailScope {
             .take(raw.len() as u64 + BUILD_OVERHEAD)
             .map_err(|error| self.not_ready(error))?;
         let work = move || parse_deposit(&raw, &MimeLimits::default()).map(|parsed| (raw, parsed));
-        let (raw, parsed) = meter
-            .blocking(0, work)
+        let (raw, parsed) = prepare(&mut *meter, work)
             .await?
             .map_err(|error| match error {
                 MimeError::TooLarge { .. } => self.too_large(),
                 _ => SetError::new(INVALID_EMAIL),
             })?;
-        // Compté jusqu'à la fin de son rangement
-        meter
-            .take(raw.len() as u64)
-            .map_err(|error| self.not_ready(error))?;
         Ok(Some(Message {
             raw: raw.into(),
             parsed,
@@ -299,7 +304,7 @@ impl MailScope {
         let import = fields.arguments(Some(import))?;
         let expected = import.if_in_state.as_deref();
         let mut writer = Writer::open(self, Written::Email, expected).await?;
-        let mailboxes = self.mailbox_ids().await?;
+        let mailboxes = self.mailbox_ids(call.meter).await?;
         let mut done = Creations::default();
         for (creation, email) in import.emails {
             let made = match email {
@@ -325,10 +330,10 @@ impl MailScope {
         let mailbox = target(mailboxes, &email.mailbox, call)?;
         let unknown = || SetError::invalid_properties(["blobId"]);
         let blob = BlobRef::parse(&email.blob_id).ok_or_else(unknown)?;
-        let stored = self.stored(std::iter::once(&blob)).await;
+        let mut meter = self.compose_meter();
+        let stored = self.stored(std::iter::once(&blob), &mut meter).await;
         let stored = stored.map_err(|error| self.not_ready(error))?;
         let file = stored.get(&blob.source).ok_or_else(unknown)?;
-        let mut meter = self.compose_meter();
         let message = self.read_message(file, &blob.part, &mut meter).await?;
         let message = message.ok_or_else(unknown)?;
         let date = email.received_at.map(|date| date.get());
@@ -351,7 +356,7 @@ impl MailScope {
         Writer::open(&from, Written::Email, copy.if_from_in_state.as_deref()).await?;
         let expected = copy.if_in_state.as_deref();
         let mut writer = Writer::open(self, Written::Email, expected).await?;
-        let mailboxes = self.mailbox_ids().await?;
+        let mailboxes = self.mailbox_ids(call.meter).await?;
         let mut done = Creations::default();
         let mut originals = Vec::new();
         for (creation, fields) in copy.create {
@@ -394,10 +399,11 @@ impl MailScope {
     ) -> Result<EmailCreated, Failure> {
         let mailbox = target(mailboxes, &email.mailbox, call)?;
         let parts = [EmailPart::Structure, EmailPart::Content];
-        let read = from.email_rows(Some(vec![email.id.into_string()]), &parts);
+        let mut meter = self.compose_meter();
+        let read = from.email_rows(vec![email.id.into_string()], &parts, &mut meter);
         let read = read.await.map_err(|error| self.not_ready(error))?;
         let unknown = || SetError::new(SetError::NOT_FOUND);
-        let row = read.emails.into_iter().next().ok_or_else(unknown)?;
+        let row = read.into_iter().next().ok_or_else(unknown)?;
         let filing = Filing {
             mailbox,
             flags: match &email.keywords {
@@ -410,7 +416,6 @@ impl MailScope {
             },
         };
         let file = Stored::email(row)?;
-        let mut meter = self.compose_meter();
         let whole = PartPath::default();
         let message = self.read_message(&file, &whole, &mut meter).await?;
         self.inscribe(message.ok_or_else(unknown)?, filing, writer, call)
@@ -451,13 +456,14 @@ impl Creations {
         writer: &Writer<'_>,
     ) -> Result<Value, MethodError> {
         let (old_state, new_state) = writer.states().await?;
-        json_of(&CopyResponse {
+        CopyResponse {
             from_account_id,
             account_id: scope.id.clone(),
             old_state,
             new_state,
             created: self.created,
             not_created: self.not_created,
-        })
+        }
+        .into_value()
     }
 }
