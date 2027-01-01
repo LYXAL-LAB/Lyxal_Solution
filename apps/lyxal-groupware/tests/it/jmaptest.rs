@@ -42,7 +42,7 @@ async fn jmaptest_server() {
     );
     let _ = std::io::Write::flush(&mut std::io::stdout());
     let serve = async {
-        for number in 0.. {
+        for number in 0..100_000 {
             let (mut stream, _) = accounts.accept().await.unwrap();
             let line = format!("{}\n", account(&host, number).await);
             let _ = stream.write_all(line.as_bytes()).await;

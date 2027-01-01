@@ -3942,6 +3942,27 @@ recommandés réussis.
 | Group-Office | écarté : il ne parle qu'à son propre serveur |
 | Mailtemps | application fermée, sur téléphone : essais réels du lot 22 |
 
+### Possibilités SurrealDB évaluées
+
+Vérifiées sur le binaire `surreal` 3.3.4, sous-lots 12a à 12i.
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Champ `VALUE` et index d'un seul champ, pour les pages par date | **utilisés** : les deux bornes sont suivies, dans l'ordre de lecture. Un index composé (dossier, date) n'en suit qu'une : une page ancienne relit tout ce qui est plus récent |
+| Index unique `(account, email_id)` | **utilisé**, un identifiant à la fois : 50 µs, contre 250 à 300 ms pour `email_id IN $liste` |
+| `account = $a AND modseq > $s ORDER BY modseq LIMIT n` | **utilisé** : 0,8 ms ; 250 ms si une borne haute est ajoutée |
+| `ORDER BY id DESC LIMIT` sur une plage d'identifiants | **évité** : rend des fiches fausses (défaut de 3.3.4) |
+| `due_at <= time::now()` sur un champ facultatif | **piège** : `NONE` est plus petit que toute date ; une borne basse est écrite |
+| `LIVE SELECT` | **utilisée**, une par table et par nœud. 1 000 requêtes sur une table ajoutent 10 à 15 ms à chaque écriture de tous les comptes |
+| `CHANGEFEED`, `SHOW CHANGES` | **non retenu** : refusé dans une fonction, sans filtre par compte ni par droit |
+| Séquences | **non retenues** : une transaction annulée laisse un trou ; le numéro avance dans la transaction du compte |
+| Champs `COMPUTED` | **non retenus** : ils ne s'indexent pas |
+| Vues (`AS SELECT`), index `COUNT` | **non retenus** : une fiche de plus à retirer par message ; les compteurs sont tenus avec les fiches |
+| Recherche plein texte | **utilisée** : l'index à jetons opaques du lot 9. `search::score` et `search::highlight` sans objet, aucun mot n'y est lisible |
+| Tables de relation | **non retenues** : un message a un dossier et un fil, tous deux indexés ; une arête retirée coûte un `DELETE` de plus |
+| `DEFINE EVENT`, transactions, `REFERENCE ON DELETE CASCADE`, permissions par table, objets imbriqués | **utilisés** |
+| Similarité (`HNSW`), nouvel accès (`DEFINE ACCESS`) | sans objet |
+
 ## Lot 9 : décisions du CTO et bilan
 
 Plan du lot 9 (recherche plein texte, `SORT`, `THREAD`, POP3) validé par le CTO le 1er décembre

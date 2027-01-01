@@ -274,6 +274,12 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   SurrealKV (`README.md`). La file d'envoi, elle, ne retire plus de
   fiche. Ranger 100 messages en JMAP coûte ce que coûte la base (mesure alternée) : à revoir avec un
   moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
+* **Moteur du serveur de production : RocksDB ou SurrealKV (lot 12).** SurrealKV déplace et efface 1,6 à 4
+  fois plus vite, à lectures par fenêtre égales. Contre lui : une lecture en ordre décroissant ralentit
+  tant que les écritures récentes ne sont pas rangées (143 ms contre 1,6 ms,
+  [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md)) ; les pages par date se lisent en ordre croissant, les
+  autres lectures restent à recenser. À choisir après un essai sur la machine de production : remise
+  continue, plusieurs écrivains, coupure brutale et reprise, sauvegarde, place sur disque.
 * **Avis d'un envoi JMAP.** L'avis de non-remise arrive dans la boîte de la personne, mais
   `dsnBlobIds` reste vide : rien ne le relie à l'envoi. Aucun des logiciels examinés au lot 12 ne lit
   cette propriété ; le lien coûterait un champ et une écriture à chaque avis. À reprendre si l'un
