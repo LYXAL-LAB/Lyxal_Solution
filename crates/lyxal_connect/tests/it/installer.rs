@@ -93,7 +93,7 @@ async fn the_release_registers_without_installing_and_activation_installs() {
         )
         .await,
     );
-    assert_eq!((packages, definitions, operations), (1, 0, 13));
+    assert_eq!((packages, definitions, operations), (1, 0, 16));
     assert!(own_functions(&bench.client).await.is_empty());
 
     // Activation : installation du paquet enregistré, une fois
