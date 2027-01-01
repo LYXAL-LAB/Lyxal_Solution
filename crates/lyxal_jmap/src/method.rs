@@ -516,7 +516,14 @@ impl FromJson for Comparator {
         let property = fields.required("property");
         let is_ascending = fields.value("isAscending").unwrap_or(true);
         let collation = fields.nullable("collation");
-        let other = Fields::new(fields.take_rest());
+        let mut rest = fields.take_rest();
+        // `jmapc` répète dans chaque critère les arguments de la requête, à leur valeur par défaut
+        rest.retain(|name, value| match name.as_str() {
+            "position" | "anchorOffset" => *value != 0,
+            "calculateTotal" => *value != false,
+            _ => true,
+        });
+        let other = Fields::new(rest);
         fields
             .object(property.map(|property| Self {
                 property,
@@ -1008,6 +1015,13 @@ mod tests {
         );
         assert_eq!(
             sort(json!([{"property": "name", "keyword": "x"}])),
+            Err(MethodErrorKind::InvalidArguments)
+        );
+        let strayed =
+            json!({"property": "name", "position": 0, "anchorOffset": 0, "calculateTotal": false});
+        assert!(sort(json!([strayed])).is_ok());
+        assert_eq!(
+            sort(json!([{"property": "name", "position": 5}])),
             Err(MethodErrorKind::InvalidArguments)
         );
         assert_eq!(
