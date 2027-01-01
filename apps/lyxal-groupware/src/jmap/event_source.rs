@@ -21,7 +21,8 @@ use tokio_util::sync::CancellationToken;
 /// Sans signe de vie demandé, un commentaire vérifie quand même que le client est là.
 const COMMENT_EVERY: Duration = Duration::from_secs(60);
 /// Attente avant de se reconnecter, donnée au client, en millisecondes : tirée au hasard, pour
-/// étaler le retour de tous les clients après un arrêt du nœud.
+/// étaler le retour de tous les clients après un arrêt du nœud. Dite à l'arrêt seulement : `meli`
+/// se reconnecte dès qu'il lit `retry`.
 const RECONNECT_MILLIS: std::ops::RangeInclusive<u64> = 1_000..=15_000;
 
 struct Events {
@@ -61,11 +62,11 @@ impl JmapSite {
             .get("last-event-id")
             .filter(|known| !known.is_empty())
             .map(|known| known.to_str().unwrap_or("?"));
-        let mut first = format!("retry: {}\n", fastrand::u64(RECONNECT_MILLIS));
-        if let Some(id) = follower.enable(parameters.types, known) {
-            first.push_str(&format!("id: {id}\n"));
-        }
-        first.push('\n');
+        // Position de départ : un client coupé avant le premier changement la redonne
+        let first = match follower.enable(parameters.types, known) {
+            Some(id) => format!("id: {id}\n\n"),
+            None => ":\n\n".to_owned(),
+        };
         let mut events = Events {
             follower,
             place: opened.place,
@@ -99,7 +100,8 @@ impl Events {
             tokio::select! {
                 () = self.stop.cancelled() => {
                     self.place.end(Cause::Stopped);
-                    return None;
+                    self.finished = true;
+                    break format!("retry: {}\n\n", fastrand::u64(RECONNECT_MILLIS));
                 }
                 event = self.follower.next() => match event {
                     PushEvent::Changed { change, id, waited } => {

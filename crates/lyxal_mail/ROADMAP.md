@@ -4,7 +4,7 @@
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
 au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, transport sûr et rapports
 au lot 7 : rapports DMARC et TLS reçus et émis, MTA-STS, ARC, DANE à l'envoi, `REQUIRETLS`,
-anti-spam au lot 11).
+anti-spam au lot 11, JMAP au lot 12).
 Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
@@ -15,13 +15,19 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence, filtres, temps réel et notifications application fermée faits, sous-lots 12a à 12i) | Conformité (12j) | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
-## Lot 12 : décisions à prendre
+## Points relevés au lot 12 (JMAP)
 
+* **Comptes partagés** : une personne ne voit que le sien ; les droits par dossier viendront avec le
+  partage. `Email/copy` et `Blob/copy` entre deux comptes sont déjà écrits et essayés.
+* **Navigateurs** : ni `Bearer` ni CORS, à ouvrir avec le webmail. Bulwark et Twake Mail en ont besoin
+  pour se connecter depuis une page.
+* **Conformité en CI** : les deux suites publiques (`scripts/conformance/jmap.sh`) restent hors CI,
+  comme `imaptest` ; entrée au lot 21 avec une image préparée. Mailtemps, application fermée, est
+  essayé au lot 22.
 * **Notifications vers l'écran de Lyxal.** Un navigateur ne peut pas ouvrir le WebSocket JMAP
   (`Origin` refusé, J3) et `EventSource` ne lui permet pas d'envoyer un mot de passe d'application.
   Rien ne dit aujourd'hui comment l'écran apprendra qu'un message est arrivé. Pistes, à décider avec
@@ -250,8 +256,6 @@ Mesures et essais détaillés dans [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md
 
 Mesures : [`README.md`](README.md), section « Mesures ».
 
-* **`Email/queryChanges` élargi (sous-lot 12j).** Servi sans autre filtre que le dossier, trié par
-  réception ; à élargir selon ce que demandent les vrais clients (décision J5).
 * **Recherches qui lisent tout le compte (sous-lot 12d).** Tri par sujet, texte présent partout ou
   mot-clé de fil trop rare pour remplir la page : 0,6 à 0,9 s pour 5 000 messages, en proportion de
   la taille ; `METHOD_TIMEOUT` (30 s) arrête les autres. À mesurer sur 100 000 messages.
@@ -270,8 +274,10 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   SurrealKV (`README.md`). La file d'envoi, elle, ne retire plus de
   fiche. Ranger 100 messages en JMAP coûte ce que coûte la base (mesure alternée) : à revoir avec un
   moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
-* **Avis d'un envoi JMAP (sous-lot 12f).** L'avis de non-remise arrive dans la boîte de la personne,
-  mais `dsnBlobIds` reste vide : rien ne le relie à l'envoi. À décider au 12j selon les logiciels.
+* **Avis d'un envoi JMAP.** L'avis de non-remise arrive dans la boîte de la personne, mais
+  `dsnBlobIds` reste vide : rien ne le relie à l'envoi. Aucun des logiciels examinés au lot 12 ne lit
+  cette propriété ; le lien coûterait un champ et une écriture à chaque avis. À reprendre si l'un
+  d'eux la demande.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil et compteurs y sont tenus fiche par fiche. Même

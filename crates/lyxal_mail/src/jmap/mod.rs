@@ -73,7 +73,7 @@ use metrics::SendingMetrics;
 use read::PreviewCache;
 pub use upload::UploadError;
 
-/// Cache d'aperçus d'un nœud, en octets (plan du lot 12, C4).
+/// Cache d'aperçus d'un nœud, en octets.
 const PREVIEW_CACHE_BYTES: usize = 8 * 1024 * 1024;
 /// Longueur d'un nom de dossier au plus, en octets : ce que `fn::mail_mailbox_create` admet.
 const MAX_MAILBOX_NAME_BYTES: u64 = 255;

@@ -33,7 +33,7 @@ use serde_json::{Map, Value};
 
 use crate::memory::MemoryReservation;
 
-/// Durée d'une méthode au plus (plan du lot 12, §7.4).
+/// Durée d'une méthode au plus.
 pub const METHOD_TIMEOUT: Duration = Duration::from_secs(30);
 /// Mémoire comptée pour une valeur JSON, texte non compris : sa place et celle de son nom.
 const VALUE_BYTES: u64 = 80;

@@ -27,6 +27,7 @@ mod jmap_push_load;
 mod jmap_push_subscription;
 mod jmap_search;
 mod jmap_sieve;
+mod jmap_software;
 mod jmap_submission;
 mod jmap_write;
 mod jmaptest;

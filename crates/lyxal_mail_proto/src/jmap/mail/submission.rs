@@ -437,6 +437,12 @@ impl SubmissionCreate {
         let identity_id = fields.required("identityId");
         let email_id = fields.required("emailId");
         let envelope = fields.nullable("envelope");
+        // Posé par le serveur, qui rend la vraie valeur. Le logiciel `meli` écrit toujours « final »
+        // et ne lit pas les refus : il annoncerait un envoi qui n'a pas eu lieu
+        let status: Option<String> = fields.nullable("undoStatus");
+        if status.is_some_and(|status| !matches!(status.as_str(), "pending" | "final")) {
+            fields.reject("undoStatus");
+        }
         fields.object(
             identity_id
                 .zip(email_id)
@@ -607,6 +613,15 @@ mod tests {
         let (id, patch) = &on_success.update_email[0];
         assert_eq!(*id, IdRef::new("#k1490").unwrap());
         assert_eq!(patch.as_ref().unwrap().iter().count(), 3);
+
+        // Requête de `meli`
+        let meli = |status: &str| {
+            SubmissionCreate::read(fields(json!({
+                "identityId": "i", "emailId": "e", "envelope": null, "undoStatus": status
+            })))
+        };
+        assert!(meli("final").unwrap().envelope.is_none());
+        assert!(meli("canceled").is_err());
 
         let created = SubmissionCreate::read(fields(json!({
             "identityId": "I64588216",

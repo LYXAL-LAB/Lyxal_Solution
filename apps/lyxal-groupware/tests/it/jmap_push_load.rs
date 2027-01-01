@@ -544,6 +544,131 @@ async fn jmap_push_load() {
     host.started.mail.close();
 }
 
+/// Lecture à grande échelle (sous-lot 12j) : `LYXAL_PUSH_ACCOUNTS` personnes connectées, chacune
+/// sur sa connexion, relisent leur boîte toutes les dix secondes, pendant que dix messages arrivent
+/// par seconde. Les clients sont dans ce processus : leur travail pèse sur les durées.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "mesure, lancée à la main"]
+async fn jmap_readers_load() {
+    const PERIOD: Duration = Duration::from_secs(10);
+    const ROUNDS: u32 = 12;
+    let accounts = setting("LYXAL_PUSH_ACCOUNTS", 1_000);
+    let extra = "[limits]\nexempt_networks = [\"127.0.0.0/8\"]\nmax_connections = 5000\n";
+    let name = format!("readers{}", std::process::id());
+    let database = remote("lyxal_test", &name).await;
+    let host = Host::start_on(database, &name, extra).await;
+    let domain: String = value(
+        &host.client,
+        "SELECT VALUE <string> id FROM ONLY mail_domain LIMIT 1",
+    )
+    .await;
+    let services = &host.started.services;
+    let deliver = |account: String, mailbox: String, number: usize| {
+        let (ingest, store) = (services.ingest.clone(), services.system.clone());
+        async move {
+            let delivery = lyxal_mail::Delivery {
+                account,
+                mailbox,
+                raw: crate::jmap::short(number, number).into(),
+                received_at: None,
+                flags: lyxal_mail::DeliveryFlags::default(),
+            };
+            let started = Instant::now();
+            ingest.deliver(&store, delivery).await.expect("remise");
+            started.elapsed().as_secs_f64() * 1_000.0
+        }
+    };
+    let mut people = Vec::new();
+    for number in 0..accounts {
+        let person = person(&host, &domain, number).await;
+        let inbox: String = value(
+            &host.client,
+            &format!(
+                "SELECT VALUE <string> id FROM ONLY mail_mailbox WHERE account = {} AND role = 'inbox' LIMIT 1",
+                person.account
+            ),
+        )
+        .await;
+        people.push((person, inbox));
+    }
+    for few in people.chunks(8) {
+        futures::future::join_all(few.iter().map(|(person, inbox)| async {
+            for number in 0..20 {
+                deliver(person.account.clone(), inbox.clone(), number).await;
+            }
+        }))
+        .await;
+    }
+    println!("{accounts} comptes de 20 messages");
+    calm().await;
+    let cpu = usage("self").1;
+    let started = Instant::now();
+    let mut readers = JoinSet::new();
+    for (number, (person, inbox)) in people.iter().enumerate() {
+        let key = |record: &str| crate::jmap::key(record);
+        let body = crate::jmap::request(json!([
+            ["Email/query", { "accountId": key(&person.account), "filter": { "inMailbox": key(inbox) },
+                "sort": [{ "property": "receivedAt", "isAscending": false }], "limit": 50 }, "0"],
+            ["Email/get", { "accountId": key(&person.account),
+                "#ids": { "resultOf": "0", "name": "Email/query", "path": "/ids" },
+                "properties": ["id", "threadId", "mailboxIds", "keywords", "size", "receivedAt", "subject", "from", "to", "hasAttachment"] }, "1"]
+        ]));
+        let (address, headers) = (host.https, format!("{}{JSON}", person.headers));
+        // Arrivées réparties sur la période
+        let first = PERIOD * u32::try_from(number).unwrap() / u32::try_from(accounts).unwrap();
+        readers.spawn(async move {
+            tokio::time::sleep(first).await;
+            let mut connection = Connection::open(address, HOST).await;
+            let mut tick = tokio::time::interval(PERIOD);
+            let (mut times, mut refused) = (Vec::new(), 0);
+            for _ in 0..ROUNDS {
+                tick.tick().await;
+                let started = Instant::now();
+                connection.send("POST", "/jmap/api", &headers, &body).await;
+                let reply = connection.reply().await;
+                if reply.status != 200 || reply.body.contains("[\"error\"") {
+                    refused += 1;
+                    continue;
+                }
+                times.push(started.elapsed().as_secs_f64() * 1_000.0);
+            }
+            (times, refused)
+        });
+    }
+    let mut writers = JoinSet::new();
+    let mut tick = tokio::time::interval(Duration::from_millis(100));
+    let (mut times, mut refused, mut number) = (Vec::new(), 0, 0);
+    while !readers.is_empty() {
+        tokio::select! {
+            Some(reader) = readers.join_next() => {
+                let (mine, lost) = reader.unwrap();
+                times.extend(mine);
+                refused += lost;
+            }
+            _ = tick.tick() => {
+                let (person, inbox) = &people[number * 37 % people.len()];
+                number += 1;
+                writers.spawn(deliver(person.account.clone(), inbox.clone(), 1_000 + number));
+            }
+        }
+    }
+    let for_ = started.elapsed();
+    let mut written = Vec::new();
+    while let Some(time) = writers.join_next().await {
+        written.push(time.unwrap());
+    }
+    println!(
+        "lecture d'une boîte : {} ; {refused} refus",
+        percentiles(times)
+    );
+    println!("remise pendant ce temps : {}", percentiles(written));
+    println!(
+        "processeur du nœud et des clients : {:.0} % d'un cœur",
+        (usage("self").1 - cpu).as_secs_f64() / for_.as_secs_f64() * 100.0
+    );
+    host.stop().await;
+}
+
 /// Application fermée (sous-lot 12i) : `LYXAL_PUSH_ACCOUNTS` comptes d'un abonnement chacun, et un
 /// faux service push dans ce processus (son processeur compte avec celui du nœud).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

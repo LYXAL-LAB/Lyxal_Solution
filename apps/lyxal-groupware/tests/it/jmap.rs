@@ -14,6 +14,7 @@ use axum::body::Body;
 use axum::http::Request;
 use base64::Engine;
 use bytes::Bytes;
+use futures::{stream, StreamExt};
 use lyxal_auth::AppProtocol;
 use lyxal_groupware::net::bind::bind_listeners;
 use lyxal_groupware::net::certificates::Certificates;
@@ -1508,15 +1509,19 @@ async fn jmap_measures() {
     let store = host.store().await;
     let inbox = host.mailbox("inbox").await;
     let started = std::time::Instant::now();
+    // Fils de trois messages : 24 fils à la fois, chaque origine avant ses réponses
     let mut emails = Vec::new();
-    for number in 0..messages {
-        let raw = format!(
-            "{}{}",
-            // Fils de trois messages
-            short(number, number - number % 3),
-            "Une ligne de texte.\r\n".repeat(100)
-        );
-        emails.push(host.deliver(&store, &inbox, raw).await);
+    for first in (0..messages).step_by(72) {
+        let numbers = first..messages.min(first + 72);
+        for origins in [true, false] {
+            let batch = numbers.clone().filter(|one| (one % 3 == 0) == origins);
+            let batch = batch.map(|number| {
+                let text = "Une ligne de texte.\r\n".repeat(100);
+                let raw = format!("{}{text}", short(number, number - number % 3));
+                host.deliver(&store, &inbox, raw)
+            });
+            emails.extend(stream::iter(batch).buffered(8).collect::<Vec<_>>().await);
+        }
     }
     for number in 0..90 {
         let params = lyxal_mail::models::MailboxCreateParams {
@@ -1599,6 +1604,8 @@ async fn jmap_measures() {
         .await;
         println!("{name} : {times:?} ms");
     }
+    // Vue d'aerc : un dossier, messages avec ou sans pièce jointe
+    let recent = json!({ "inMailbox": key(&inbox), "hasAttachment": false });
     for (name, calls) in [
         (
             "Email/changes de 100 changements",
@@ -1644,6 +1651,20 @@ async fn jmap_measures() {
         (
             "Email/queryChanges de 100 drapeaux",
             json!([["Email/queryChanges", { "accountId": account, "sinceQueryState": since }, "0"]]),
+        ),
+        // La même liste tenue à jour, puis relancée
+        (
+            "Email/queryChanges de 100 drapeaux, liste filtrée",
+            json!([["Email/queryChanges", { "accountId": account, "filter": recent, "sinceQueryState": since }, "0"]]),
+        ),
+        (
+            "Email/query de la même liste",
+            json!([["Email/query", { "accountId": account, "filter": recent, "limit": 50 }, "0"]]),
+        ),
+        (
+            "Email/query de 50 autour d'une ancre, au milieu du dossier",
+            json!([["Email/query", { "accountId": account, "filter": { "inMailbox": key(&inbox) },
+                "anchor": emails[messages / 2].email, "anchorOffset": -25, "limit": 50 }, "0"]]),
         ),
         (
             "Mailbox/query de 96 dossiers en arbre",

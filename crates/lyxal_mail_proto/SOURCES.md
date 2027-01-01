@@ -307,7 +307,7 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 « superflu » par Mox) est la forme canonique de « ☺& » pour `encodify` et la RFC 3501 §5.1.3
 (`&-` représente `&`).
 
-## 7. Outils extérieurs (lots 8 à 10, décision I27)
+## 7. Outils extérieurs (lots 8 à 12, décision I27)
 
 | Outil | Version | Licence | Usage |
 | :--- | :--- | :--- | :--- |
@@ -317,6 +317,7 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 | `fetchmail` | paquet du système (6.4.38 d'Ubuntu au passage du sous-lot 9f) | GPL-2.0-or-later | Client POP3 indépendant lancé comme programme par `scripts/conformance/pop3.sh` (hors CI, sous-lot 9f) ; jamais lié ni distribué, aucun code repris |
 | `sievelib` (PyPI) | `==1.6.0`, installé par pip dans un environnement virtuel du dossier de travail | MIT (`COPYING` et métadonnées du paquet, vérifiés le 4 décembre 2026) | Client ManageSieve indépendant (`scripts/conformance/managesieve_sievelib.py`, lancé par `scripts/conformance/managesieve.sh`, hors CI, sous-lot 10e) ; jamais lié ni distribué, aucun code repris |
 | `sieve-connect` | paquet du système (0.90 d'Ubuntu au passage du sous-lot 10e) | BSD-3-Clause (`copyright` du paquet Debian, vérifié le 4 décembre 2026) | Client ManageSieve indépendant lancé comme programme par `scripts/conformance/managesieve.sh` (hors CI, sous-lot 10e) ; jamais lié ni distribué, aucun code repris |
+| Suites et logiciels JMAP | `scripts/conformance/README.md` | même table | Suites `fastmail/JMAP-TestSuite` et `jmapio/jmap-test-suite`, logiciels `aerc`, `meli`, `jmapc` et `jmap-client`, lancés contre l'hôte par `scripts/conformance/jmap.sh` (hors CI, sous-lot 12j) ; Bulwark et Twake Mail, lus seulement. Jamais liés ni distribués, aucun code repris : les requêtes rejouées en CI (`apps/lyxal-groupware/tests/it/jmap_software.rs`) sont écrites pour Lyxal d'après le comportement observé |
 
 `mime::search` (texte pour la recherche) est écrit pour Lyxal, sans code repris.
 

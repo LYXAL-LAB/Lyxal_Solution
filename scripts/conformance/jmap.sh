@@ -70,8 +70,12 @@ if [ "${1:-}" != "--inside" ]; then
     if [ "$1" != run ]; then
         for suite in "$@"; do "prepare_${suite}"; done
     fi
-    cargo test -p lyxal-groupware --test it --no-run 2>&1 | tee "${WORK}/build.log"
-    binary="$(sed -n 's/.*Executable.*(\(.*\))$/\1/p' "${WORK}/build.log")"
+    # JMAPTEST_BINARY : exécutable d'essai déjà compilé
+    binary="${JMAPTEST_BINARY:-}"
+    if [ -z "${binary}" ]; then
+        cargo test -p lyxal-groupware --test it --no-run 2>&1 | tee "${WORK}/build.log"
+        binary="$(sed -n 's/.*Executable.*(\(.*\))$/\1/p' "${WORK}/build.log")"
+    fi
     exec unshare --user --map-root-user --mount --net "$0" --inside "$(realpath "${binary}")" "$@"
 fi
 BINARY="$2"

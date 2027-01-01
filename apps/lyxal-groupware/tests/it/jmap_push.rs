@@ -43,7 +43,8 @@ impl Events {
         assert_eq!(head.header("cache-control"), Some("no-store"));
         let mut events = Self { connection };
         let first = events.next().await.expect("début");
-        assert!(first.starts_with("retry: "), "{first}");
+        // `meli` se reconnecte dès qu'il lit `retry`
+        assert!(!first.contains("retry"), "{first}");
         (events, first)
     }
 
@@ -561,6 +562,8 @@ async fn a_stopping_node_says_goodbye() {
         };
         // Le client répond à la fermeture
         let _ = socket.flush().await;
+        let last = events.next().await.expect("attente avant le retour");
+        assert!(last.starts_with("retry: "), "{last}");
         (code, events.next().await, started.elapsed())
     };
     let (stopped, (code, end, told)) = tokio::join!(host.started.runtime.stop_all(), client);

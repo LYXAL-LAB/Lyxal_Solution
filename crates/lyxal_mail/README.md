@@ -1965,7 +1965,7 @@ limites : [`lyxal-groupware`](../../apps/lyxal-groupware/README.md), §4 terdeci
 | `Core/echo` | |
 | `Mailbox/get`, `/changes` | `updatedProperties` quand seuls les compteurs ont changé ; `myRights` : tout, sauf renommer et supprimer un dossier à rôle |
 | `Thread/get`, `/changes` | messages visibles, du plus ancien au plus récent |
-| `Email/get`, `/changes` | toutes les propriétés, dont `header:…`, corps et aperçu |
+| `Email/get`, `/changes` | toutes les propriétés, dont `header:…`, corps et aperçu ; `partId` : numéro de section d'IMAP en tirets (`2-1`) |
 | `Email/parse` | message joint, encodé ou non, ou message entier |
 | `Quota/get`, `/changes`, `/query`, `/queryChanges` | un quota, `storage`, si le compte en a un ; `queryChanges` répond toujours `cannotCalculateChanges` |
 
@@ -1975,6 +1975,8 @@ Recherche et écriture : sections suivantes. Une autre méthode répond `unknown
   (`fn::mail_account_scope` → `AccountGrant`), puis des lectures système toujours filtrées par ce
   compte. Un autre `accountId` répond `accountNotFound` sans interroger la base ; l'identifiant d'un
   objet d'autrui est `notFound`, comme un identifiant inventé.
+* **Compte désactivé** : lisible, annoncé `isReadOnly` ; une écriture répond
+  `accountReadOnly`.
 * **États.** `1.<state>`, ou `1.<state>.<base>` au milieu d'une synchronisation par pages. `Quota` :
   `1.<volume>` ou `1.<volume>.<limite>`. Un état illisible ou trop vieux répond
   `cannotCalculateChanges`.
@@ -2019,7 +2021,7 @@ froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesuré
 | :--- | :--- |
 | `Mailbox/query`, `/queryChanges` | filtre, tri, `sortAsTree`, `filterAsTree` ; `queryChanges` répond toujours `cannotCalculateChanges` |
 | `Email/query` | tous les filtres de la RFC 8621 ; tris `receivedAt`, `sentAt`, `size`, `from`, `to`, `subject`, `hasKeyword` ; `collapseThreads`, `position`, `anchor`, `calculateTotal` |
-| `Email/queryChanges` | sans filtre ou `inMailbox` seul, trié par `receivedAt`, sans `collapseThreads`, et 20 000 messages au plus devant le plus ancien apparu ; sinon `cannotCalculateChanges` |
+| `Email/queryChanges` | trié par `receivedAt`, sans `collapseThreads` ; filtres sur ce que porte le message : dossiers, dates, taille, pièce jointe, mots-clés, et leurs `AND`, `OR`, `NOT` ; 20 000 messages au plus devant le plus ancien apparu. Sinon `cannotCalculateChanges` |
 | `SearchSnippet/get` | sujet et passage du corps, mots trouvés entre `<mark>` et `</mark>`, tout le reste échappé |
 
 * **Chemins.** Trié par réception décroissante, sans texte : la clé de date du dossier ou du compte
@@ -2039,6 +2041,11 @@ froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesuré
 * **Isolation.** Comme la lecture. Un dossier inconnu ou d'autrui donne une liste vide ; un message
   d'autrui est `notFound` dans `SearchSnippet/get`.
 * **`queryState`** est l'état `Email` : tout changement de message le change.
+* **`queryChanges` d'une liste filtrée.** Les messages touchés depuis l'état donné (1 000 au plus) sont
+  relus par la requête : tous sont dans `removed`, ceux qui conviennent encore reviennent dans `added`
+  avec leur rang (500 au plus). L'état est relu à la fin : s'il a bougé, une reprise, puis
+  `cannotCalculateChanges`. Refusés : texte et en-têtes (un index refait change la liste sans changer un
+  message), mots-clés de fil, et une liste qui ne porte que sur un dossier supprimé.
 * **Extraits.** 256 Kio de texte lus par message, 16 Mio par appel ; au-delà, `preview` vaut `null`.
 
 | Fonction | Contrat |
@@ -2363,8 +2370,8 @@ logiciel rend le code, et les changements partent. Sans preuve, l'abonnement est
   exacts de `push_hosts`. Le nom est résolu et contrôlé à chaque envoi ; réseaux internes refusés, aucune
   redirection suivie.
 * **Adresse secrète** : elle suffit pour écrire à l'appareil. Scellée en base avec les clés, elle n'est dans
-  aucune réponse, erreur, mesure ni journal. Au niveau `debug` seulement, la bibliothèque HTTP écrit le nom
-  du service joint.
+  aucune réponse, erreur, mesure ni journal. L'hôte fait taire sous
+  `info` les bibliothèques HTTP, qui écriraient le nom du service joint (`lyxal_host`).
 * **20 abonnements** par compte, et 20 créations par heure, même détruites depuis.
 
 **Un envoi.** Ce qui est comparé est l'état, pas un événement : un arrêt ou une requête `LIVE` coupée ne
@@ -3819,6 +3826,103 @@ exécutions, dont 400 réponses d'absence), 143 ms au plus (premier passage, cac
 | Vues (`DEFINE TABLE … AS SELECT`), index `COUNT` | **non retenus** : 32 scripts au plus par compte |
 | `FLEXIBLE` | **non retenu** : `summary` a une forme fermée, typée |
 | `DEFINE ACCESS` | **non retenu** : sessions existantes |
+
+## Lot 12 : décisions du CTO et bilan
+
+Plan du lot 12 (JMAP du courrier) validé par le CTO et exécuté en dix sous-lots, 12a à 12j. Ce qui
+doit lui survivre est ici ; l'état de chaque partie est décrit par les sections « … JMAP » de ce
+fichier, par les README de [`lyxal_mail_proto`](../lyxal_mail_proto/README.md), de
+[`lyxal_jmap`](../lyxal_jmap/README.md) et de
+[`lyxal-groupware`](../../apps/lyxal-groupware/README.md) ; les points ouverts par la
+[`ROADMAP.md`](ROADMAP.md).
+
+### Décisions encore valables
+
+| # | Question | Réponse |
+| :-: | :--- | :--- |
+| J1 | Un message dans plusieurs dossiers | **non** : `maxMailboxesPerEmail` vaut 1, permis par la norme ; les étiquettes sont des mots-clés |
+| J2 | Messages `\Deleted` d'IMAP | absents de JMAP (RFC 8621 §4.1.1) ; `$deleted` refusé en écriture |
+| J3 | Connexion | mot de passe d'application en Basic ; `Bearer` et CORS avec le webmail |
+| J7 | Aperçu | calculé à la demande, gardé en mémoire ; jamais en clair en base |
+| J8 | Téléversements | gardés 24 h, 50 Mo par fichier, 1 Gio et 1 000 fichiers par compte, hors quota |
+| J9 | Services push | liste d'hôtes connus, élargie par l'exploitant ; `keys` obligatoire, plus strict que la norme |
+| J11, G-1 | Absence et filtres | à part l'une des autres ; une seule réponse, celle du script s'il en fait une |
+| J12, F-8 | Envoi différé, annulation | 30 jours au plus ; délai d'annulation réglable, 0 par défaut |
+| A-1 | `Email.id` | un par inscription : deux copies d'une même remise ont deux identifiants |
+| D-1 | Requête trop coûteuse | `unsupportedFilter` ou `unsupportedSort`, jamais une liste tronquée ni un total faux |
+| E-3 | Écriture d'issue inconnue | jamais rejouée par le serveur ; `ifInState` protège le client qui recommence |
+| F-5 | Envois des ports 587 et 465 | absents d'`EmailSubmission` : ils n'ont ni `Email` ni identité |
+| F-6 | Renvoyer tel quel un message reçu | refusé (`forbiddenFrom`) : son auteur est un tiers |
+| H-1 | Droit retiré | connexion fermée en 30 s au plus |
+| Z-1 | `Email/queryChanges` | listes filtrées sur ce que porte le message, triées par réception |
+| Z-2 | `dsnBlobIds` | reste vide : aucun logiciel examiné ne le lit |
+| Z-3 | Journal | bibliothèques HTTP muettes sous `info`, quel que soit `RUST_LOG` |
+| Z-4 | Suites publiques | hors CI, comme `imaptest` |
+
+### Écarts volontaires
+
+À la valeur par défaut de la norme, chacun pour un logiciel nommé :
+
+| Écart | Logiciel qui en a besoin |
+| :--- | :--- |
+| `subParts` rendu dans `bodyStructure` même sans `bodyProperties` | **Bulwark** : il demande `bodyStructure` seul et parcourt `subParts` pour trouver les pièces jointes |
+| Tri : `keyword`, `collation` et `position` acceptés là où ils ne servent pas, s'ils ne demandent rien | **jmapc** : il les envoie toujours |
+| `undoStatus` `pending` ou `final` accepté, sans effet, à la création d'un envoi ; `canceled` refusé | **meli** : il envoie `final`, et annoncerait parti un message refusé |
+| EventSource : `retry:` envoyé seulement quand le nœud s'arrête | **meli** : il se reconnecte sans fin s'il le reçoit à l'ouverture |
+
+À ce que la norme permet sans l'exiger :
+
+* `Mailbox/queryChanges`, `EmailSubmission/queryChanges`, `Quota/queryChanges` : toujours
+  `cannotCalculateChanges`, annoncé par `canCalculateChanges: false` ;
+* un fil ne change jamais après l'arrivée d'un message (décision M7) : une réponse arrivée avant le
+  message d'origine reste dans un autre fil. L'algorithme est libre (RFC 8621 §3) ;
+* deux dossiers de même nom sous un même parent : `invalidProperties` ;
+* un compte d'origine sans la méthode demandée : `fromAccountNotFound` ;
+* `Blob/get` et `/lookup` (RFC 9404), MDN (RFC 9007) et comptes partagés : absents.
+
+### Conformité (sous-lot 12j)
+
+`scripts/conformance/jmap.sh` joue deux suites publiques contre l'hôte complet ; versions et licences :
+[`scripts/conformance/README.md`](../../scripts/conformance/README.md).
+
+**`jmapio/jmap-test-suite`** : 279 essais obligatoires réussis, 14 échecs, 11 non joués ; les 5
+recommandés réussis.
+
+| Échecs | La suite attend | Nous |
+| :--- | :--- | :--- |
+| `mailbox/query-changes-*` (4) | des changements | `cannotCalculateChanges`, permis par RFC 8620 §5.6 |
+| `mailbox/set-duplicate-name-same-parent` | `alreadyExists` | `invalidProperties` : RFC 8621 §2 interdit le doublon sans nommer d'erreur, et `alreadyExists` est défini pour `/copy` (RFC 8620 §5.4) |
+| `thread/get-thread-by-id`, `email/get-thread-id-consistent`, `email/filter-some-in-thread-have-keyword`, `email/filter-none-in-thread-have-keyword`, `email/collapse-threads-sort-determines-representative` (5) | un fil qui réunit une réponse importée avant son origine | deux fils (M7) |
+| `email/get-mailbox-ids`, `email/set-update-add-mailbox`, `email/set-update-remove-mailbox`, `email/set-destroy-removes-from-all-mailboxes` (4) | un message dans deux dossiers | un seul (J1) |
+| Non joués : comptes partagés (5), service public `smee.io` (6) | | partage absent ; push couvert par notre faux service |
+
+**`fastmail/JMAP-TestSuite`** : 173 fichiers.
+
+| Échecs | La suite attend | Nous |
+| :--- | :--- | :--- |
+| 14 fichiers `AddressBook/…` et `ContactCard/…` | l'écriture des contacts | pas encore servie : `unknownMethod` (lot 20) |
+| `Email/import/good-imports`, `Mailbox/set/destroy/…mail-in-other-boxes` | un message dans deux dossiers | un seul (J1) |
+| `Email/query/filtering` | des réponses aux sujets différents dans un même fil | un autre fil : RFC 8621 §3 conseille de comparer le sujet |
+| `Email/queryChanges/simple` | filtre `text` et tri par sujet | `cannotCalculateChanges`, à dessein (Z-1) |
+| `Email/set/…content-transfer-encoding…`, `…headers-property-forbidden-in-body-structure`, `…no-size-with-partid`, `Mailbox/set/create/immutable-fields`, `Mailbox/set/update/basic` | le refus, avec les noms exacts choisis par la suite dans `properties` | le même refus, avec la propriété de premier niveau : RFC 8620 §5.3 ne fixe pas la précision |
+| `Email/set/…email-body-value-restrictions` | `isTruncated: null` accepté | refusé : RFC 8621 §4.6, `false` ou absent |
+| `EmailSubmission/get/basic` | un `charset` dans `bodyValues` accepté | refusé : la propriété n'existe pas |
+| `Mailbox/get/limiting-properties`, `some-entities` | `isSubscribed` faux à la création | vrai ; la norme ne dit rien |
+| `Mailbox/query/filtering-with-filter-operators` | tri des noms selon la casse | sans la casse : le choix est laissé au serveur (RFC 8620 §5.5) |
+| `Mailbox/query/sorting-and-limiting` | `position` 0 au-delà du total | le total ; liste vide dans les deux cas |
+
+**Logiciels.** Lancés contre l'hôte, ou rejoués d'après leur code ; leurs suites de requêtes sont en CI
+(`apps/lyxal-groupware/tests/it/jmap_software.rs`).
+
+| Logiciel | Résultat |
+| :--- | :--- |
+| `aerc` | tout réussi, dont les messages arrivés en direct ; copier un message dans un second dossier est refusé (J1) |
+| `meli` | tout réussi, envoi compris, sauf copier un message dans un second dossier (J1). Après un envoi, il range lui-même une copie dans « Envoyés » : le message y est deux fois. Au commit examiné, il oublie parfois de démarrer son suivi en direct ; essayé avec ce défaut corrigé dans notre copie |
+| `jmapc` | tout réussi |
+| `jmap-client` | **inutilisable tel quel** : il annonce trois capacités de brouillon, et RFC 8620 §3.6.1 impose `unknownCapability`. Sans elles, tout réussi sauf `"keywords/x": false` et `maxChanges: 0`, contraires à la norme |
+| Bulwark, Twake Mail | suites rejouées, toutes réussies ; depuis un navigateur, ils ont besoin de CORS (J3) |
+| Group-Office | écarté : il ne parle qu'à son propre serveur |
+| Mailtemps | application fermée, sur téléphone : essais réels du lot 22 |
 
 ## Lot 9 : décisions du CTO et bilan
 

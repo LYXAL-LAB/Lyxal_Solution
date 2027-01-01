@@ -36,7 +36,7 @@ pub struct CoreLimits {
 }
 
 impl Default for CoreLimits {
-    /// Valeurs du plan du lot 12 (§7.4).
+    /// Limites annoncées par défaut.
     fn default() -> Self {
         Self {
             max_size_upload: 50_000_000,
