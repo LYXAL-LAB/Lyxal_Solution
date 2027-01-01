@@ -224,10 +224,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
     LET $fit = array::fold($sizes, { count: 0, bytes: 0, open: true, mine: [] }, |$acc, $one| {
         IF !$acc.open { RETURN $acc; };
         LET $id = $one.id;
-        LET $value = IF $one.shared { (SELECT id, size FROM ONLY calendar_personal WITH INDEX calendar_personal_object WHERE object = $id AND identity = $identity LIMIT 1) } ELSE { NONE };
-        LET $bytes = $acc.bytes + $one.size + ($value.size ?? 0);
+        LET $personal = IF $one.shared { (SELECT id, size FROM ONLY calendar_personal WITH INDEX calendar_personal_object WHERE object = $id AND identity = $identity LIMIT 1) } ELSE { NONE };
+        LET $bytes = $acc.bytes + $one.size + ($personal.size ?? 0);
         IF $most != NONE AND $bytes > $most { RETURN object::extend($acc, { open: false }); };
-        RETURN { count: $acc.count + 1, bytes: $bytes, open: true, mine: IF $value = NONE { $acc.mine } ELSE { array::append($acc.mine, [<string> $id, $value.id]) } };
+        RETURN { count: $acc.count + 1, bytes: $bytes, open: true, mine: IF $personal = NONE { $acc.mine } ELSE { array::append($acc.mine, [<string> $id, $personal.id]) } };
     });
     LET $kept = $fit.count;
     LET $mine = object::from_entries($fit.mine);
