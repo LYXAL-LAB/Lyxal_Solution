@@ -3,6 +3,8 @@
 #
 # Description OpenAPI officielle de Pinterest, gardée hors du dépôt. Aucun déclencheur : l'ordre de la liste des
 # épingles n'est pas documenté et elle ne se filtre pas par date.
+#
+# Bac à sable officiel (api-sandbox.pinterest.com) : une application en accès d'essai n'écrit que là. Jetons distincts.
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/pinterest --spec <fichier>
 
 # Opération écrite à la main : essai et « qui suis-je » (functions/pinterest.surql)
@@ -14,7 +16,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["marketing", "analytics"]
 documentation = "https://developers.pinterest.com/docs/api/v5/"
-base_url = "https://api.pinterest.com/v5"
+base_url = "https://{environment.api}/v5"
 
 [source]
 url = "https://raw.githubusercontent.com/pinterest/api-description/main/v5/openapi.yaml (version 5.32.0, lue le 2027-01-01)"
@@ -25,7 +27,7 @@ license = "MIT (description non recopiée : gardée hors du dépôt, empreinte d
 # Tableaux et épingles secrets : portées offertes, jamais exigées
 [auth]
 entries = [
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.pinterest.com/oauth/", token_url = "https://api.pinterest.com/v5/oauth/token", revoke_url = "https://api.pinterest.com/v5/oauth/token/revoke", client_auth = "client_secret_basic", pkce = "none", scope_separator = ",", default_scopes = ["user_accounts:read", "boards:read", "pins:read"], offered_scopes = ["boards:write", "pins:write", "boards:read_secret", "boards:write_secret", "pins:read_secret", "pins:write_secret", "user_accounts:write", "ads:read", "catalogs:read", "catalogs:write"], token_params = [{ name = "continuous_refresh", value = "true" }] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.pinterest.com/oauth/", token_url = "https://{environment.api}/v5/oauth/token", revoke_url = "https://{environment.api}/v5/oauth/token/revoke", client_auth = "client_secret_basic", pkce = "none", scope_separator = ",", default_scopes = ["user_accounts:read", "boards:read", "pins:read"], offered_scopes = ["boards:write", "pins:write", "boards:read_secret", "boards:write_secret", "pins:read_secret", "pins:write_secret", "user_accounts:write", "ads:read", "catalogs:read", "catalogs:write"], token_params = [{ name = "continuous_refresh", value = "true" }] },
 ]
 
 # 100 requêtes par seconde et par personne en accès ordinaire, 1 000 par jour en accès d'essai ; des limites plus
@@ -33,6 +35,7 @@ entries = [
 [rate_limit]
 per_second = 5
 level = "connection"
+wait = { header = "x-ratelimit-reset", unit = "seconds" }
 
 [inputs]
 comma_lists = true
@@ -137,6 +140,9 @@ redact = ["password"]
 # Un nom de compte n'est pas un numéro (motif d'origine à anticipation, récrit)
 [inputs.patterns]
 username = "^.*[^0-9].*$"
+
+[cases.config]
+environment = "production"
 
 [cases.input.ad_metric_state_get]
 date = "2026-01-15"

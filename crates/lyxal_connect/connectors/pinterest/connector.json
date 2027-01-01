@@ -13,19 +13,34 @@
   "documentation": "https://developers.pinterest.com/docs/api/v5/",
   "hosts": {
     "exact": [
+      "api-sandbox.pinterest.com",
       "api.pinterest.com",
       "www.pinterest.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.pinterest.com/v5",
+  "base_url": "https://{environment.api}/v5",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.pinterest.com"
+        },
+        "sandbox": {
+          "api": "api-sandbox.pinterest.com"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "oauth2_code",
       "apply": "bearer",
       "authorize_url": "https://www.pinterest.com/oauth/",
-      "token_url": "https://api.pinterest.com/v5/oauth/token",
-      "revoke_url": "https://api.pinterest.com/v5/oauth/token/revoke",
+      "token_url": "https://{environment.api}/v5/oauth/token",
+      "revoke_url": "https://{environment.api}/v5/oauth/token/revoke",
       "client_auth": "client_secret_basic",
       "pkce": "none",
       "scope_separator": ",",
@@ -56,7 +71,11 @@
   ],
   "rate_limit": {
     "per_second": 5,
-    "level": "connection"
+    "level": "connection",
+    "wait": {
+      "header": "x-ratelimit-reset",
+      "unit": "seconds"
+    }
   },
   "test": {
     "operation": "account_whoami"
