@@ -578,6 +578,18 @@ pub const BATCH: EmbeddedPackage = embedded!("batch");
 pub const SYSTEME_IO: EmbeddedPackage = embedded!("systeme_io");
 /// Connecteur Customer.io (messages automatisés et données des personnes, lot P12).
 pub const CUSTOMER_IO: EmbeddedPackage = embedded!("customer_io");
+/// Connecteur Avis Vérifiés (avis clients de Skeepers, lot P13).
+pub const AVIS_VERIFIES: EmbeddedPackage = embedded!("avis_verifies");
+/// Connecteur Partoo (présence locale et avis, lot P13).
+pub const PARTOO: EmbeddedPackage = embedded!("partoo");
+/// Connecteur Trustpilot (avis clients, lot P13).
+pub const TRUSTPILOT: EmbeddedPackage = embedded!("trustpilot");
+/// Connecteur Mention (veille sur le web et les réseaux sociaux, lot P13).
+pub const MENTION: EmbeddedPackage = embedded!("mention");
+/// Connecteur Buffer (publications sur les réseaux sociaux, lot P13).
+pub const BUFFER: EmbeddedPackage = embedded!("buffer");
+/// Connecteur Pinterest (épingles, tableaux et catalogues, lot P13).
+pub const PINTEREST: EmbeddedPackage = embedded!("pinterest");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -774,6 +786,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     BATCH,
     SYSTEME_IO,
     CUSTOMER_IO,
+    AVIS_VERIFIES,
+    PARTOO,
+    TRUSTPILOT,
+    MENTION,
+    BUFFER,
+    PINTEREST,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux
