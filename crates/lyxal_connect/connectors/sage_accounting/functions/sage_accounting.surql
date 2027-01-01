@@ -54,7 +54,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sage_accounting_v0_user_whoami_response
 -- total ; la clé (identifiant et date de modification) écarte ce qui a déjà été vu. Un document
 -- modifié pendant la lecture passe en fin de liste et décale les numéros de page : la page suivante
 -- est donc relue depuis la dernière date rendue, et le numéro de page n'avance que si la page entière
--- porte cette même date, ou si le service n'a pas suivi l'ordre demandé.
+-- porte cette même date. Dès qu'une page n'est pas dans l'ordre demandé, la passe finit par numéro de page.
 -- Résumé sans libellé, contact ni montant : le document se relit par son opération _get.
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_sage_accounting_v0_document_changes_request($p: object) -> object {
@@ -69,7 +69,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sage_accounting_v0_document_changes_req
         headers: IF $p.input.x_business IS NONE { {} } ELSE { { "x-business": $p.input.x_business } },
         auth: "default"
     };
-} COMMENT "Sage Accounting GET /{ressource} : construit la requête ({ input : resource, x_business, cursor (plus grand updated_at déjà vu ; absent : premier passage) ; page : { top, since, page } })" PERMISSIONS FULL;
+} COMMENT "Sage Accounting GET /{ressource} : construit la requête ({ input : resource, x_business, cursor (plus grand updated_at déjà vu ; absent : premier passage) ; page : { top, since, page, unordered (ordre demandé ignoré par le service) } })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_sage_accounting_v0_document_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_sage_accounting_v0_error($p); };
@@ -98,7 +98,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sage_accounting_v0_document_changes_res
     IF $p.input.cursor IS NOT NONE AND !array::is_empty($rows) AND $page_number * 100 < $total {
         LET $from = $p.page.since ?? $p.input.cursor;
         LET $dates = array::map($rows, |$d| <datetime> $d.updated_at);
-        RETURN fn::result_ok({ output: { items: $items }, next: IF <datetime> $top > <datetime> $from AND $dates == array::sort($dates) { { top: $top, since: $top, page: 1 } } ELSE { { top: $top, since: $from, page: $page_number + 1 } } });
+        -- Ordre ignoré une fois : par numéro de page jusqu'à la fin de la passe, même si une page suivante est rangée
+        IF $p.page.unordered = true OR $dates != array::sort($dates) {
+            RETURN fn::result_ok({ output: { items: $items }, next: { top: $top, since: $from, page: $page_number + 1, unordered: true } });
+        };
+        RETURN fn::result_ok({ output: { items: $items }, next: IF <datetime> $top > <datetime> $from { { top: $top, since: $top, page: 1 } } ELSE { { top: $top, since: $from, page: $page_number + 1 } } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
 } COMMENT "Sage Accounting GET /{ressource} : lit la réponse ($items : clé = identifiant et date de modification, type = ressource, résumé sans contact ni montant ; curseur = plus grand updated_at à la seconde, sur la dernière page ; page suivante tant que $total n'est pas atteint, relue depuis la dernière date rendue)" PERMISSIONS FULL;

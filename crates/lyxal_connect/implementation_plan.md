@@ -6346,7 +6346,7 @@ Ajout validé par le CTO le 2027-01-01 (délégation), réalisé au lot F8 (§17
 liste et décale les pages : un autre pouvait être sauté. Les deux services filtrent par date, borne comprise (`updated_after`,
 `updated_or_created_since`). La page suivante repart donc de la dernière date rendue ; la clé écarte les doublons. Le numéro de page
 n'avance que si la page entière porte la même date. `sage_accounting` garde aussi le numéro quand la page n'est pas dans l'ordre
-demandé, que la documentation ne garantit pas. Le parcours par clé de GitLab n'est pas pris : le filtre par date suffit et vaut
+demandé, que la documentation ne garantit pas, et finit alors la passe par numéro. Le parcours par clé de GitLab n'est pas pris : le filtre par date suffit et vaut
 pour les sites plus anciens.
 
 **3. Innovorder.** Les 53 points d'accès des guides, ni couverts ni exclus au lot P10, sont triés : 16 couverts, 37 exclus avec leur
