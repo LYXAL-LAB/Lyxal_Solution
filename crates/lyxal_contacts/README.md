@@ -156,7 +156,7 @@ aux règles des agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#import-d
 | :--- | :--- |
 | `ContactsStore` | appels typés des fonctions `fn::contacts_*` |
 | `ContactsDav` | magasin du moteur de `lyxal_dav` pour une personne |
-| `search::ContactsSearch` | recherche d'une personne dans les carnets qu'elle lit ; sans appelant avant le 20g-2 |
+| `search::ContactsSearch` | recherche d'une personne dans les carnets qu'elle lit, appelée par `ContactCard/query` |
 | `ContactsImports` | range un fichier `.vcf` dans un carnet |
 | `ContactsMaintenance` | suppressions, carnets des personnes parties, textes rescellés après une rotation |
 | `ContactsModule` | module pour `lyxal_runtime` |
