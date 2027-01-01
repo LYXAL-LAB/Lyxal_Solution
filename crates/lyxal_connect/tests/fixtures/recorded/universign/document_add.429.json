@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "transaction_id": "exemple",
+    "document": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/transactions/exemple/documents",
+    "query": {},
+    "body_form": {
+      "document": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

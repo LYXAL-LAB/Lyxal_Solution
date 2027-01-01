@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "template_id": "tpl_exemple",
+    "name": "Contrat Exemple",
+    "autostart": false,
+    "participants": [
+      {
+        "id": "$1740405926564",
+        "email": "personne@exemple.test",
+        "full_name": "Camille Exemple"
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc_0VK8",
+        "file": "file_exemple",
+        "name": "Contrat.pdf"
+      }
+    ],
+    "fields": [
+      {
+        "id": "fld_dn0",
+        "page": 2,
+        "x": 324,
+        "y": 422
+      }
+    ],
+    "metadata": [
+      {
+        "key": "dossier",
+        "value": "D-12"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/transactions/template",
+    "body_form": {
+      "template_id": "tpl_exemple",
+      "name": "Contrat Exemple",
+      "autostart": "false",
+      "participants[$1740405926564].email": "personne@exemple.test",
+      "participants[$1740405926564].full_name": "Camille Exemple",
+      "documents[doc_0VK8].file": "file_exemple",
+      "documents[doc_0VK8].name": "Contrat.pdf",
+      "fields[fld_dn0].page": "2",
+      "fields[fld_dn0].x": "324",
+      "fields[fld_dn0].y": "422",
+      "metadata[dossier]": "D-12"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "transaction",
+      "id": "tx_exemple",
+      "name": "Contrat Exemple",
+      "state": "draft",
+      "actions": [
+        {
+          "id": "act_a",
+          "url": "https://exemple.test/lien",
+          "state": "open"
+        }
+      ]
+    }
+  },
+  "output": {
+    "object": "transaction",
+    "id": "tx_exemple",
+    "name": "Contrat Exemple",
+    "state": "draft",
+    "actions": [
+      {
+        "id": "act_a",
+        "state": "open"
+      }
+    ]
+  }
+}

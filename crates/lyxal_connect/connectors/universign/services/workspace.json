@@ -1,0 +1,245 @@
+{
+  "operations": [
+    {
+      "id": "consumption_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la consommation de l'espace de travail",
+        "en": "Get the consumption of the workspace"
+      },
+      "input": {
+        "fields": {
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "consumptions",
+          "summary"
+        ],
+        "query": {
+          "created_gt": "input.created_gt",
+          "created_lt": "input.created_lt"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "issuing_entity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entités émettrices",
+        "en": "List issuing entities"
+      },
+      "input": {
+        "fields": {
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 20
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "only_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "retired": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "issuing-entities"
+        ],
+        "query": {
+          "size": "input.size",
+          "name": "input.name",
+          "starting_after": "input.starting_after",
+          "only_active": "input.only_active",
+          "retired": "input.retired"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/content/-1/id",
+        "has_more": "/has_more",
+        "items": "/content"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/content",
+        "key": "issuing_entities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "issuing_entity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entité émettrice",
+        "en": "Get an issuing entity"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "issuing-entities",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "vault_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les coffres d'archivage",
+        "en": "List vaults"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "vaults"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "vaults"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "vault_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un coffre d'archivage",
+        "en": "Get a vault"
+      },
+      "input": {
+        "fields": {
+          "vault_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "vaults",
+          "input.vault_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

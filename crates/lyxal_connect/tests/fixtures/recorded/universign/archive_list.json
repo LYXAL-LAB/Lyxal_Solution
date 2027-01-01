@@ -1,0 +1,176 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/archives",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "content": [
+        {
+          "object": "transaction-archive",
+          "id": "tx_MBWlPmd8bBLQ",
+          "created_at": "2025-07-04T14:47:47.239Z",
+          "started_at": "2025-07-04T14:49:01.938Z",
+          "closed_at": "2025-07-04T14:50:29.206Z",
+          "name": "tx_MBWlPmd8bBLQ",
+          "language": "fr",
+          "folder_id": "fol_DGX2qbq6yGmm",
+          "folder_name": "Default folder",
+          "creator": {
+            "email": "personne@exemple.test",
+            "name": "Camille Exemple"
+          },
+          "participants": [
+            {
+              "email": "personne@exemple.test",
+              "name": "Signataire"
+            }
+          ],
+          "sealers": [],
+          "documents": [
+            {
+              "id": "doc_y6Al",
+              "name": "Contract template.pdf",
+              "available": true
+            }
+          ],
+          "metadata": {},
+          "uploads": [],
+          "issuing_entity": {
+            "id": "iss_aX0wDPD86DlQ"
+          },
+          "state": "completed",
+          "private": true
+        },
+        {
+          "object": "transaction-archive",
+          "id": "tx_qrqYa6r29ybv",
+          "created_at": "2025-05-21T12:54:09.059Z",
+          "started_at": "2025-05-21T12:56:11.790Z",
+          "closed_at": "2025-06-05T12:56:12.361Z",
+          "name": "Transaction with waiting period",
+          "language": "en",
+          "folder_id": "fol_DGX2qbq6yGmm",
+          "folder_name": "Default folder",
+          "creator": {
+            "email": "personne@exemple.test",
+            "name": "Camille Exemple"
+          },
+          "participants": [
+            {
+              "email": "personne@exemple.test"
+            }
+          ],
+          "sealers": [],
+          "documents": [
+            {
+              "id": "doc_MZ0A",
+              "name": "Contract template.pdf",
+              "available": true
+            }
+          ],
+          "metadata": {},
+          "uploads": [],
+          "issuing_entity": {
+            "id": "iss_aX0wDPD86DlQ"
+          },
+          "state": "expired",
+          "private": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "archives": [
+      {
+        "object": "transaction-archive",
+        "id": "tx_MBWlPmd8bBLQ",
+        "created_at": "2025-07-04T14:47:47.239Z",
+        "started_at": "2025-07-04T14:49:01.938Z",
+        "closed_at": "2025-07-04T14:50:29.206Z",
+        "name": "tx_MBWlPmd8bBLQ",
+        "language": "fr",
+        "folder_id": "fol_DGX2qbq6yGmm",
+        "folder_name": "Default folder",
+        "creator": {
+          "email": "personne@exemple.test",
+          "name": "Camille Exemple"
+        },
+        "participants": [
+          {
+            "email": "personne@exemple.test",
+            "name": "Signataire"
+          }
+        ],
+        "sealers": [],
+        "documents": [
+          {
+            "id": "doc_y6Al",
+            "name": "Contract template.pdf",
+            "available": true
+          }
+        ],
+        "metadata": {},
+        "uploads": [],
+        "issuing_entity": {
+          "id": "iss_aX0wDPD86DlQ"
+        },
+        "state": "completed",
+        "private": true
+      },
+      {
+        "object": "transaction-archive",
+        "id": "tx_qrqYa6r29ybv",
+        "created_at": "2025-05-21T12:54:09.059Z",
+        "started_at": "2025-05-21T12:56:11.790Z",
+        "closed_at": "2025-06-05T12:56:12.361Z",
+        "name": "Transaction with waiting period",
+        "language": "en",
+        "folder_id": "fol_DGX2qbq6yGmm",
+        "folder_name": "Default folder",
+        "creator": {
+          "email": "personne@exemple.test",
+          "name": "Camille Exemple"
+        },
+        "participants": [
+          {
+            "email": "personne@exemple.test"
+          }
+        ],
+        "sealers": [],
+        "documents": [
+          {
+            "id": "doc_MZ0A",
+            "name": "Contract template.pdf",
+            "available": true
+          }
+        ],
+        "metadata": {},
+        "uploads": [],
+        "issuing_entity": {
+          "id": "iss_aX0wDPD86DlQ"
+        },
+        "state": "expired",
+        "private": true
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "tx_qrqYa6r29ybv"
+  }
+}

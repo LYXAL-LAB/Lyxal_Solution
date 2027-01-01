@@ -1,0 +1,212 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur universign (lot P14 ; plan §17.64).
+# Universign : transactions de signature, participants, documents signés et fichiers de preuve.
+#
+# Description écrite par Lyxal d'après la référence publique (https://apps.universign.com/docs/api, lue le 2027-01-01),
+# gardée hors du dépôt : plan §17.64, « Descriptions tierces et préparation ».
+#
+# Aucune opération ne signe, n'appose un cachet ni ne donne un consentement à la place d'une personne ; aucun lien vers la
+# page d'action d'un participant n'est rendu (actions[].url). Les pièces d'identité fournies ne se lisent pas.
+# metadata et options (clés libres) : offertes par transaction_create_full, en JSON ; les opérations en formulaire ne
+# savent pas écrire « metadata[clé] », ni deux fois le même champ : copies, suiveurs, consentements et rappels n'y sont pas
+# offerts, et un ordre ou une saisie se fixe une personne à la fois.
+#
+# Webhooks non repris : signés en PS256 (JWT), besoin lyxal_crypto signalé.
+
+keep = ["file_upload", "transaction_create_from_template", "transaction_changes"]
+
+[connector]
+id = "universign"
+version = "0.1.0"
+stability = "beta"
+categories = ["signature"]
+documentation = "https://apps.universign.com/docs/api"
+base_url = "https://{environment.api}"
+
+[source]
+url = "https://apps.universign.com/docs/api (référence publique lue le 2027-01-01 ; description écrite par Lyxal)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+[cases]
+auth = "bearer"
+
+[cases.config]
+environment = "production"
+
+# Limite non chiffrée par Universign (rate_limit_error, 429) : débit prudent
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[test]
+operation = "transaction_list"
+
+[errors]
+style = "json_pointer"
+code = "/error"
+
+[inputs]
+plain = ["phone_number", "language", "lang"]
+free_objects = ["metadata", "options"]
+base64_content = ["content"]
+
+[pagination.operations]
+transaction_list = { style = "cursor_param", param = "starting_after", next = "/content/-1/id", has_more = "/has_more", items = "/content" }
+archive_list = { style = "cursor_param", param = "starting_after", next = "/content/-1/id", has_more = "/has_more", items = "/content" }
+template_list = { style = "cursor_param", param = "starting_after", next = "/content/-1/id", has_more = "/has_more", items = "/content" }
+issuing_entity_list = { style = "cursor_param", param = "starting_after", next = "/content/-1/id", has_more = "/has_more", items = "/content" }
+
+# url : page d'action d'un participant (signature, relecture, dépôt de pièces)
+[secrets]
+redact = ["url"]
+
+# Départ, pause, annulation, relance et message : des personnes reçoivent un courriel ou ne peuvent plus signer
+# (de même transaction_create_from_template, écrite à la main, quand autostart est vrai)
+[writes]
+sensitive = ["transaction_start", "transaction_pause", "transaction_cancel", "transaction_create_full", "participant_remind", "participant_message_send"]
+
+[exclude]
+"POST /v1/files" = "écrite à la main (file_upload) : envoi d'un fichier en multipart/form-data"
+"POST /v1/transactions/template" = "écrite à la main (transaction_create_from_template) : noms de champs composés, participants[id].email"
+"POST /v1/transactions/{transaction_id}/captures/{document_type}" = "demande une pièce d'identité ou un justificatif à une personne : à régler dans Universign"
+"POST /v1/transactions/{transaction_id}/seals/{seal_id}" = "appose un cachet au nom de l'entreprise"
+"POST /v1/transactions/{transaction_id}/sealers/{seal_id}/authorize" = "autorise un cachet qualifié avec le code PIN du certificat"
+"GET /v1/transactions/{transaction_id}/captured-documents/{cdoc_id}/download" = "pièce d'identité ou justificatif remis par un participant"
+"GET /v1/archives/{transaction_id}/captured-documents/{cdoc_id}/download" = "pièce d'identité ou justificatif remis par un participant"
+"POST /v1/transactions/{transaction_id}/documents/{document_id}/revoke-download" = "coupe l'accès des signataires à leurs documents : à décider dans Universign"
+"POST /v1/archives/{transaction_id}/documents/{document_id}/revoke_download" = "coupe l'accès des signataires à leurs documents : à décider dans Universign"
+"POST /v1/api-keys" = "rend une clé d'API"
+"POST /v1/webhook-endpoints" = "webhooks signés en PS256, que le module ne sait pas vérifier"
+"POST /v1/master-accounts/{msa_id}/workspaces" = "création d'un espace de travail et de ses clés"
+"POST /v1/id-validations" = "vérification d'une pièce d'identité"
+"POST /v1/registrations" = "enregistrement d'une identité pour un certificat"
+"GET /v1/certificates/match" = "recherche du certificat d'une personne par son identité"
+"POST /v1/seals" = "appose un cachet au nom de l'entreprise, sans transaction"
+"POST /v1/sealers/{sealer_id}/sign-hash" = "signe une empreinte avec le certificat de l'entreprise"
+"POST /v1/sealers/{sealer_id}/xades" = "signe un fichier XML avec le certificat de l'entreprise"
+"GET /v1/sealers/{sealer_id}" = "certificat d'un cachet, sans usage ici"
+"POST /v1/timestamp/pades" = "horodatage facturé d'un fichier, hors d'une transaction"
+"POST /v1/timestamp/rfc3161" = "horodatage en ASN.1, hors d'une transaction"
+"GET /v1/events/report" = "ancien chemin du relevé de consommation (consumption_get)"
+"POST /v1/vaults" = "coffre d'archivage, à configurer dans Universign"
+"POST /v1/vaults/{vault_id}" = "coffre d'archivage, à configurer dans Universign"
+"DELETE /v1/vaults/{vault_id}" = "coffre d'archivage, à configurer dans Universign"
+"POST /v1/vaults/{vault_id}/deploy" = "coffre d'archivage, à configurer dans Universign"
+"POST /v1/vaults/{vault_id}/undeploy" = "coffre d'archivage, à configurer dans Universign"
+"POST /v1/vaults/{vault_id}/config/namirial" = "demande le mot de passe du coffre"
+"POST /v1/issuing-entities" = "entité au nom de laquelle les demandes partent : à régler dans Universign"
+"POST /v1/issuing-entities/{id}" = "entité au nom de laquelle les demandes partent : à régler dans Universign"
+"POST /v1/issuing-entities/{id}/activate" = "entité au nom de laquelle les demandes partent : à régler dans Universign"
+"POST /v1/issuing-entities/{id}/deactivate" = "entité au nom de laquelle les demandes partent : à régler dans Universign"
+"POST /v1/issuing-entities/{id}/retire" = "entité au nom de laquelle les demandes partent : à régler dans Universign"
+
+[services.labels.transactions]
+fr = "Transactions"
+en = "Transactions"
+
+[services.labels.files]
+fr = "Fichiers"
+en = "Files"
+
+[services.labels.documents]
+fr = "Documents et champs"
+en = "Documents and fields"
+
+[services.labels.participants]
+fr = "Participants"
+en = "Participants"
+
+[services.labels.archives]
+fr = "Transactions archivées"
+en = "Archived transactions"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.workspace]
+fr = "Espace de travail"
+en = "Workspace"
+
+[labels_fr]
+archive_document_download = "Télécharger un document signé archivé"
+archive_evidence_download = "Télécharger le fichier de preuve d'une transaction archivée"
+archive_get = "Lire une transaction archivée"
+archive_list = "Lister les transactions archivées"
+consumption_get = "Lire la consommation de l'espace de travail"
+document_add = "Ajouter un document à une transaction"
+document_delete = "Retirer un document d'une transaction"
+document_update = "Modifier un document d'une transaction"
+field_create = "Ajouter un champ à un document"
+field_delete = "Retirer un champ d'un document"
+field_update = "Modifier un champ d'un document"
+initials_fields_create = "Demander des paraphes sur un document"
+issuing_entity_get = "Lire une entité émettrice"
+issuing_entity_list = "Lister les entités émettrices"
+participant_editor_set = "Confier la saisie de participants à une personne"
+participant_message_list = "Lister les messages échangés avec un participant"
+participant_message_mark_read = "Marquer le message d'un participant comme lu"
+participant_message_send = "Écrire à un participant"
+participant_remind = "Relancer les participants"
+participant_reviewer_set = "Désigner un relecteur"
+participant_sequence_set = "Fixer l'ordre des participants"
+participant_set = "Ajouter ou modifier un participant"
+participant_signer_set = "Attribuer un champ à un signataire"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+transaction_cancel = "Annuler une transaction"
+transaction_create = "Créer une transaction en brouillon"
+transaction_create_full = "Créer une transaction complète"
+transaction_document_download = "Télécharger un document signé"
+transaction_evidence_download = "Télécharger le fichier de preuve"
+transaction_get = "Lire une transaction"
+transaction_list = "Lister les transactions"
+transaction_pause = "Mettre une transaction en pause"
+transaction_start = "Envoyer une transaction aux participants"
+transaction_update = "Modifier une transaction"
+vault_get = "Lire un coffre d'archivage"
+vault_list = "Lister les coffres d'archivage"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/transactions/{transaction_id}/documents/{document_id}" = "document_delete"
+"DELETE /v1/transactions/{transaction_id}/documents/{document_id}/fields/{field_id}" = "field_delete"
+"GET /v1/archives" = "archive_list"
+"GET /v1/archives/{transaction_id}" = "archive_get"
+"GET /v1/archives/{transaction_id}/documents/{document_id}/download" = "archive_document_download"
+"GET /v1/archives/{transaction_id}/requester-attestation" = "archive_evidence_download"
+"GET /v1/consumptions/summary" = "consumption_get"
+"GET /v1/issuing-entities" = "issuing_entity_list"
+"GET /v1/issuing-entities/{id}" = "issuing_entity_get"
+"GET /v1/templates" = "template_list"
+"GET /v1/templates/{template_id}" = "template_get"
+"GET /v1/transactions" = "transaction_list"
+"GET /v1/transactions/{transaction_id}" = "transaction_get"
+"GET /v1/transactions/{transaction_id}/archive/documents/{document_id}/download" = "transaction_document_download"
+"GET /v1/transactions/{transaction_id}/participants/messages" = "participant_message_list"
+"GET /v1/transactions/{transaction_id}/requester-attestation" = "transaction_evidence_download"
+"GET /v1/vaults" = "vault_list"
+"GET /v1/vaults/{vault_id}" = "vault_get"
+"POST /v1/transactions" = "transaction_create"
+"POST /v1/transactions/full" = "transaction_create_full"
+"POST /v1/transactions/{transaction_id}" = "transaction_update"
+"POST /v1/transactions/{transaction_id}/cancel" = "transaction_cancel"
+"POST /v1/transactions/{transaction_id}/documents" = "document_add"
+"POST /v1/transactions/{transaction_id}/documents/{document_id}" = "document_update"
+"POST /v1/transactions/{transaction_id}/documents/{document_id}/fields" = "field_create"
+"POST /v1/transactions/{transaction_id}/documents/{document_id}/fields/{field_id}" = "field_update"
+"POST /v1/transactions/{transaction_id}/documents/{document_id}/initials-fields" = "initials_fields_create"
+"POST /v1/transactions/{transaction_id}/editions" = "participant_editor_set"
+"POST /v1/transactions/{transaction_id}/participants" = "participant_set"
+"POST /v1/transactions/{transaction_id}/participants/messages" = "participant_message_send"
+"POST /v1/transactions/{transaction_id}/participants/messages/{message_id}" = "participant_message_mark_read"
+"POST /v1/transactions/{transaction_id}/participants/remind" = "participant_remind"
+"POST /v1/transactions/{transaction_id}/pause" = "transaction_pause"
+"POST /v1/transactions/{transaction_id}/reviews" = "participant_reviewer_set"
+"POST /v1/transactions/{transaction_id}/sequencing" = "participant_sequence_set"
+"POST /v1/transactions/{transaction_id}/signatures" = "participant_signer_set"
+"POST /v1/transactions/{transaction_id}/start" = "transaction_start"

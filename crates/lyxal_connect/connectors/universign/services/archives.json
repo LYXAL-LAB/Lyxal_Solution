@@ -1,0 +1,330 @@
+{
+  "operations": [
+    {
+      "id": "archive_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions archivées",
+        "en": "List archived transactions"
+      },
+      "input": {
+        "fields": {
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "creator": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "closed_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "text_search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "issuing_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "archives"
+        ],
+        "query": {
+          "size": "input.size",
+          "starting_after": "input.starting_after",
+          "folder_id": "input.folder_id",
+          "creator": "input.creator",
+          "created_gt": "input.created_gt",
+          "created_lt": "input.created_lt",
+          "closed_at_gt": "input.closed_at_gt",
+          "text_search": "input.text_search",
+          "private": "input.private",
+          "issuing_entity_id": "input.issuing_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/content/-1/id",
+        "has_more": "/has_more",
+        "items": "/content"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/content",
+        "key": "archives"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "archive_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transaction archivée",
+        "en": "Get an archived transaction"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "archives",
+          "input.transaction_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "archive_document_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un document signé archivé",
+        "en": "Download a signed document of an archived transaction"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "archives",
+          "input.transaction_id",
+          "documents",
+          "input.document_id",
+          "download"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "archive_evidence_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger le fichier de preuve d'une transaction archivée",
+        "en": "Download the evidence file of an archived transaction"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "archives",
+          "input.transaction_id",
+          "requester-attestation"
+        ],
+        "query": {
+          "lang": "input.lang"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "transaction_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions terminées",
+        "en": "List finished transactions"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 50
+    }
+  ]
+}

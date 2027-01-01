@@ -1,0 +1,885 @@
+{
+  "operations": [
+    {
+      "id": "participant_editor_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Confier la saisie de participants à une personne",
+        "en": "Add or remove an editor of participants"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "editor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "editions"
+        ],
+        "body": {
+          "form": {
+            "editor": "input.editor",
+            "recipient": "input.recipient",
+            "delete": "input.delete"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou modifier un participant",
+        "en": "Set a participant"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "designation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "invitation_subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "invitation_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "reminder_subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reminder_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "signed_documents_subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "signed_documents_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "send_signed_documents_mail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "full_name_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "request_full_name": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "phone_number_type": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "request_phone_number": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "do_not_invite_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "stall_trigger": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "delete_stall_trigger": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "min_signature_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "level0",
+                    "level1",
+                    "level2",
+                    "level3",
+                    "level4"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "identity_proofing_presence": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "certificate_authority_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "waiting_period": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "participants"
+        ],
+        "body": {
+          "form": {
+            "email": "input.email",
+            "designation": "input.designation",
+            "description": "input.description",
+            "invitation_subject": "input.invitation_subject",
+            "invitation_message": "input.invitation_message",
+            "reminder_subject": "input.reminder_subject",
+            "reminder_message": "input.reminder_message",
+            "signed_documents_subject": "input.signed_documents_subject",
+            "signed_documents_message": "input.signed_documents_message",
+            "send_signed_documents_mail": "input.send_signed_documents_mail",
+            "full_name": "input.full_name",
+            "full_name_type": "input.full_name_type",
+            "request_full_name": "input.request_full_name",
+            "phone_number": "input.phone_number",
+            "phone_number_type": "input.phone_number_type",
+            "request_phone_number": "input.request_phone_number",
+            "do_not_invite_before": "input.do_not_invite_before",
+            "stall_trigger": "input.stall_trigger",
+            "delete_stall_trigger": "input.delete_stall_trigger",
+            "min_signature_level": "input.min_signature_level",
+            "identity_proofing_presence": "input.identity_proofing_presence",
+            "certificate_authority_name": "input.certificate_authority_name",
+            "waiting_period": "input.waiting_period"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages échangés avec un participant",
+        "en": "List the messages exchanged with a participant"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "participants",
+          "messages"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Écrire à un participant",
+        "en": "Send a message to a participant"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "participants",
+          "messages"
+        ],
+        "body": {
+          "form": {
+            "email": "input.email",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_message_mark_read",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer le message d'un participant comme lu",
+        "en": "Mark a participant message as read"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "participants",
+          "messages",
+          "input.message_id"
+        ],
+        "body": {
+          "form": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_remind",
+      "effect": "write",
+      "labels": {
+        "fr": "Relancer les participants",
+        "en": "Send manual reminders"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "participants",
+          "remind"
+        ],
+        "body": {
+          "form": {
+            "email": "input.email"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_reviewer_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Désigner un relecteur",
+        "en": "Add or remove a reviewer"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reviewer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "reviews"
+        ],
+        "body": {
+          "form": {
+            "reviewer": "input.reviewer",
+            "recipient": "input.recipient",
+            "delete": "input.delete"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_sequence_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer l'ordre des participants",
+        "en": "Order the participants"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "sequencing"
+        ],
+        "body": {
+          "form": {
+            "before": "input.before",
+            "after": "input.after",
+            "delete": "input.delete"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "participant_signer_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer un champ à un signataire",
+        "en": "Assign a field to a signer"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "signer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "transactions",
+          "input.transaction_id",
+          "signatures"
+        ],
+        "body": {
+          "form": {
+            "signer": "input.signer",
+            "field": "input.field",
+            "delete": "input.delete"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "vault_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/vaults/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "vault",
+      "id": "vlt_id",
+      "name": "ACME Vault",
+      "provider": "namirial",
+      "description": "Main archive vault",
+      "deployed": true,
+      "needs_redeploy": false,
+      "config": {
+        "id_setup": "setup-1",
+        "id_company": "company-1",
+        "vat_id": "FR-123",
+        "username": "client-id"
+      },
+      "created_at": "2026-05-28T10:00:00Z",
+      "schema_fields": [
+        {
+          "object": "schema_field",
+          "name": "SignedDocument",
+          "kind": "document_type",
+          "required": true,
+          "provider_ref": "461"
+        }
+      ],
+      "rules": [
+        {
+          "object": "rule",
+          "id": "rul_id",
+          "name": "Signed documents",
+          "description": "Route signed documents to the archive",
+          "conditions": [
+            {
+              "source": "document.kind",
+              "operator": "equals",
+              "values": [
+                "document"
+              ]
+            }
+          ],
+          "instructions": [
+            {
+              "field_name": "SignedDocument",
+              "value": "SignedDocument"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "object": "vault",
+    "id": "vlt_id",
+    "name": "ACME Vault",
+    "provider": "namirial",
+    "description": "Main archive vault",
+    "deployed": true,
+    "needs_redeploy": false,
+    "config": {
+      "id_setup": "setup-1",
+      "id_company": "company-1",
+      "vat_id": "FR-123",
+      "username": "client-id"
+    },
+    "created_at": "2026-05-28T10:00:00Z",
+    "schema_fields": [
+      {
+        "object": "schema_field",
+        "name": "SignedDocument",
+        "kind": "document_type",
+        "required": true,
+        "provider_ref": "461"
+      }
+    ],
+    "rules": [
+      {
+        "object": "rule",
+        "id": "rul_id",
+        "name": "Signed documents",
+        "description": "Route signed documents to the archive",
+        "conditions": [
+          {
+            "source": "document.kind",
+            "operator": "equals",
+            "values": [
+              "document"
+            ]
+          }
+        ],
+        "instructions": [
+          {
+            "field_name": "SignedDocument",
+            "value": "SignedDocument"
+          }
+        ]
+      }
+    ]
+  }
+}

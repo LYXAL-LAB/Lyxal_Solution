@@ -1,0 +1,111 @@
+{
+  "id": "universign",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.universign.name",
+    "description": "connect.universign.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://apps.universign.com/docs/api",
+  "hosts": {
+    "exact": [
+      "api.alpha.universign.com",
+      "api.universign.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.universign.com"
+        },
+        "test": {
+          "api": "api.alpha.universign.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "transaction_list"
+  },
+  "services": [
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions",
+        "en": "Transactions"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents et champs",
+        "en": "Documents and fields"
+      }
+    },
+    {
+      "id": "participants",
+      "labels": {
+        "fr": "Participants",
+        "en": "Participants"
+      }
+    },
+    {
+      "id": "archives",
+      "labels": {
+        "fr": "Transactions archivées",
+        "en": "Archived transactions"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espace de travail",
+        "en": "Workspace"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "transactions_closed",
+      "kind": "polling",
+      "operation": "transaction_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.universign.transactions_closed"
+      }
+    }
+  ]
+}

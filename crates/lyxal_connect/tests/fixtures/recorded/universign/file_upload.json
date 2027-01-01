@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "filename": "contrat.pdf",
+    "content_type": "application/pdf",
+    "content_base64": "Qm9uam91ciAhCg=="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/files",
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"file\"; filename=\"contrat.pdf\"",
+      "Content-Type: application/pdf\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "file",
+      "id": "file_exemple"
+    }
+  },
+  "output": {
+    "id": "file_exemple"
+  }
+}

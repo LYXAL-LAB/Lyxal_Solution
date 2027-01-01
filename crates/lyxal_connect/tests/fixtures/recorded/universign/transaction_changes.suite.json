@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "cursor": "2026-12-30T10:00:00.000Z"
+  },
+  "page": {
+    "after": "tx_a",
+    "top": "2026-12-30T10:12:47.579Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/archives",
+    "query": {
+      "size": "100",
+      "closed_at_gt": "2026-12-30T09:00:00.000Z",
+      "starting_after": "tx_a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": false,
+      "content": [
+        {
+          "object": "transaction-archive",
+          "id": "tx_b",
+          "closed_at": "2026-12-30T10:05:00.000Z",
+          "name": "Contrat tx_b",
+          "folder_id": "fol_exemple",
+          "participants": [
+            {
+              "email": "personne@exemple.test"
+            }
+          ],
+          "state": "expired"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "tx_b",
+        "at": "2026-12-30T10:05:00.000Z",
+        "type": "transaction.expired",
+        "data": {
+          "transaction_id": "tx_b",
+          "state": "expired",
+          "name": "Contrat tx_b",
+          "folder_id": "fol_exemple",
+          "closed_at": "2026-12-30T10:05:00.000Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-30T10:12:47.579Z"
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "template_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/templates/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "template",
+      "id": "tpl_ky4Mygq1de3J",
+      "folder_id": "fol_JxmJlV5P922X",
+      "created_at": "2024-07-09T14:15:18.644Z",
+      "duration": 20160,
+      "template_name": "New template",
+      "folder_name": "Default folder",
+      "language": "fr",
+      "sender_name_display": "issuing_entity",
+      "creator": {
+        "name": "Camille Exemple",
+        "email": "personne@exemple.test",
+        "workspace_name": "DemoWS"
+      },
+      "state": "published",
+      "publishable": true,
+      "participants": [
+        {
+          "email": "$1720534563486",
+          "designation": "Camille Exemple",
+          "phone_number_type": "suggestion",
+          "request_phone_number": false,
+          "min_signature_level": "level1",
+          "schedule": [
+            0
+          ],
+          "ongoing_conversation": false,
+          "has_unread_message": false,
+          "waiting_period": 0,
+          "shared_contact": false,
+          "removable": false,
+          "full_name_type": "suggestion",
+          "request_full_name": false,
+          "level1_auth_means": [
+            "sms"
+          ],
+          "signature_image_policy": "none"
+        },
+        {
+          "email": "personne@exemple.test",
+          "phone_number": "+33100000000",
+          "phone_number_type": "suggestion",
+          "min_signature_level": "level1",
+          "schedule": [
+            0
+          ],
+          "ongoing_conversation": false,
+          "has_unread_message": false,
+          "waiting_period": 0,
+          "shared_contact": false,
+          "removable": false,
+          "fullname_suggestion": "Camille Exemple",
+          "phone_number_suggestion": "+33100000000",
+          "full_name": "Camille Exemple",
+          "full_name_type": "suggestion",
+          "level1_auth_means": [
+            "sms"
+          ],
+          "signature_image_policy": "none"
+        }
+      ],
+      "sealers": [],
+      "documents": [
+        {
+          "id": "doc_QPoP",
+          "name": "Contract template.pdf",
+          "name_locked": true,
+          "type": "final",
+          "updatable": true,
+          "deletable": false,
+          "fields": [
+            {
+              "id": "fld_BJMl",
+              "type": "label",
+              "position": {
+                "page": 2,
+                "x": 184,
+                "y": 238,
+                "width": 0,
+                "height": 19
+              },
+              "built_in": false,
+              "updatable": true,
+              "deletable": true,
+              "value_locked": true,
+              "font_size": 12
+            },
+            {
+              "id": "fld_dQE7",
+              "position": {
+                "page": 2,
+                "x": 315,
+                "y": 413,
+                "width": 200,
+                "height": 50
+              },
+              "type": "signature",
+              "built_in": false,
+              "consents": [],
+              "optional_consents": [],
+              "required": true,
+              "updatable": true,
+              "deletable": false
+            }
+          ],
+          "removable": false,
+          "available": true,
+          "metadata": {},
+          "editable": true,
+          "big_file": false
+        }
+      ],
+      "field_groups": [
+        {
+          "id": "fld_dQE7",
+          "type": "field",
+          "fields": [
+            "fld_dQE7"
+          ]
+        },
+        {
+          "id": "fld_wao",
+          "type": "field",
+          "fields": [
+            "fld_wao"
+          ]
+        }
+      ],
+      "instructions": {
+        "signatures": [
+          {
+            "signer": "Camille Exemple",
+            "field": "fld_dQE7"
+          },
+          {
+            "signer": "personne@exemple.test",
+            "field": "fld_wao"
+          }
+        ],
+        "reviews": [],
+        "captures": [],
+        "sequencing": [],
+        "editions": []
+      },
+      "actions": [
+        {
+          "id": "act_yYAGb07gK1yv2",
+          "actor": "Camille Exemple",
+          "tasks": [
+            {
+              "type": "signature",
+              "field": "fld_dQE7"
+            }
+          ]
+        },
+        {
+          "id": "act_Qqae7dvQz8Avx",
+          "actor": "personne@exemple.test",
+          "tasks": [
+            {
+              "type": "signature",
+              "field": "fld_wao"
+            },
+            {
+              "type": "signature",
+              "field": "fld_E4wb"
+            }
+          ]
+        }
+      ],
+      "action_graph": {
+        "act_yYAGb07gK1yv2": [
+          "end"
+        ],
+        "start": [
+          "act_yYAGb07gK1yv2",
+          "act_Qqae7dvQz8Avx"
+        ],
+        "act_Qqae7dvQz8Avx": [
+          "end"
+        ]
+      },
+      "metadata": {},
+      "carbon_copies": [],
+      "allow_carbon_copy": false,
+      "last_publication_date": "2024-09-25T10:10:11.261Z",
+      "last_publisher": {
+        "name": "Camille Exemple",
+        "email": "personne@exemple.test",
+        "workspace_name": "DemoWS"
+      },
+      "issuing_entity": {
+        "name": "DemoWS",
+        "id": "iss_xa1LoEebXQM3",
+        "active": true
+      }
+    }
+  },
+  "output": {
+    "object": "template",
+    "id": "tpl_ky4Mygq1de3J",
+    "folder_id": "fol_JxmJlV5P922X",
+    "created_at": "2024-07-09T14:15:18.644Z",
+    "duration": 20160,
+    "template_name": "New template",
+    "folder_name": "Default folder",
+    "language": "fr",
+    "sender_name_display": "issuing_entity",
+    "creator": {
+      "name": "Camille Exemple",
+      "email": "personne@exemple.test",
+      "workspace_name": "DemoWS"
+    },
+    "state": "published",
+    "publishable": true,
+    "participants": [
+      {
+        "email": "$1720534563486",
+        "designation": "Camille Exemple",
+        "phone_number_type": "suggestion",
+        "request_phone_number": false,
+        "min_signature_level": "level1",
+        "schedule": [
+          0
+        ],
+        "ongoing_conversation": false,
+        "has_unread_message": false,
+        "waiting_period": 0,
+        "shared_contact": false,
+        "removable": false,
+        "full_name_type": "suggestion",
+        "request_full_name": false,
+        "level1_auth_means": [
+          "sms"
+        ],
+        "signature_image_policy": "none"
+      },
+      {
+        "email": "personne@exemple.test",
+        "phone_number": "+33100000000",
+        "phone_number_type": "suggestion",
+        "min_signature_level": "level1",
+        "schedule": [
+          0
+        ],
+        "ongoing_conversation": false,
+        "has_unread_message": false,
+        "waiting_period": 0,
+        "shared_contact": false,
+        "removable": false,
+        "fullname_suggestion": "Camille Exemple",
+        "phone_number_suggestion": "+33100000000",
+        "full_name": "Camille Exemple",
+        "full_name_type": "suggestion",
+        "level1_auth_means": [
+          "sms"
+        ],
+        "signature_image_policy": "none"
+      }
+    ],
+    "sealers": [],
+    "documents": [
+      {
+        "id": "doc_QPoP",
+        "name": "Contract template.pdf",
+        "name_locked": true,
+        "type": "final",
+        "updatable": true,
+        "deletable": false,
+        "fields": [
+          {
+            "id": "fld_BJMl",
+            "type": "label",
+            "position": {
+              "page": 2,
+              "x": 184,
+              "y": 238,
+              "width": 0,
+              "height": 19
+            },
+            "built_in": false,
+            "updatable": true,
+            "deletable": true,
+            "value_locked": true,
+            "font_size": 12
+          },
+          {
+            "id": "fld_dQE7",
+            "position": {
+              "page": 2,
+              "x": 315,
+              "y": 413,
+              "width": 200,
+              "height": 50
+            },
+            "type": "signature",
+            "built_in": false,
+            "consents": [],
+            "optional_consents": [],
+            "required": true,
+            "updatable": true,
+            "deletable": false
+          }
+        ],
+        "removable": false,
+        "available": true,
+        "metadata": {},
+        "editable": true,
+        "big_file": false
+      }
+    ],
+    "field_groups": [
+      {
+        "id": "fld_dQE7",
+        "type": "field",
+        "fields": [
+          "fld_dQE7"
+        ]
+      },
+      {
+        "id": "fld_wao",
+        "type": "field",
+        "fields": [
+          "fld_wao"
+        ]
+      }
+    ],
+    "instructions": {
+      "signatures": [
+        {
+          "signer": "Camille Exemple",
+          "field": "fld_dQE7"
+        },
+        {
+          "signer": "personne@exemple.test",
+          "field": "fld_wao"
+        }
+      ],
+      "reviews": [],
+      "captures": [],
+      "sequencing": [],
+      "editions": []
+    },
+    "actions": [
+      {
+        "id": "act_yYAGb07gK1yv2",
+        "actor": "Camille Exemple",
+        "tasks": [
+          {
+            "type": "signature",
+            "field": "fld_dQE7"
+          }
+        ]
+      },
+      {
+        "id": "act_Qqae7dvQz8Avx",
+        "actor": "personne@exemple.test",
+        "tasks": [
+          {
+            "type": "signature",
+            "field": "fld_wao"
+          },
+          {
+            "type": "signature",
+            "field": "fld_E4wb"
+          }
+        ]
+      }
+    ],
+    "action_graph": {
+      "act_yYAGb07gK1yv2": [
+        "end"
+      ],
+      "start": [
+        "act_yYAGb07gK1yv2",
+        "act_Qqae7dvQz8Avx"
+      ],
+      "act_Qqae7dvQz8Avx": [
+        "end"
+      ]
+    },
+    "metadata": {},
+    "carbon_copies": [],
+    "allow_carbon_copy": false,
+    "last_publication_date": "2024-09-25T10:10:11.261Z",
+    "last_publisher": {
+      "name": "Camille Exemple",
+      "email": "personne@exemple.test",
+      "workspace_name": "DemoWS"
+    },
+    "issuing_entity": {
+      "name": "DemoWS",
+      "id": "iss_xa1LoEebXQM3",
+      "active": true
+    }
+  }
+}
