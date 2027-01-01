@@ -43,7 +43,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `consult` | `company_agreement_get` | `POST /consult/acco` | read | — | http_status |
 | `consult` | `consult_ping_get` | `GET /consult/ping` | read | — | http_status |
 | `consult` | `jorf_latest_list` | `POST /consult/lastNJo` | read | — | http_status |
-| `consult` | `jorf_summary_list` | `POST /consult/jorfCont` | read | — | http_status |
+| `consult` | `jorf_summary_list` | `POST /consult/jorfCont` | read | page_number | http_status |
 | `consult` | `jorf_text_by_eli_get` | `POST /consult/eliAndAliasRedirectionTexte` | read | — | http_status |
 | `consult` | `jorf_text_by_nor_get` | `POST /consult/getJoWithNor` | read | — | http_status |
 | `consult` | `jorf_text_by_part_get` | `POST /consult/jorfPart` | read | — | http_status |
@@ -54,16 +54,16 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `consult` | `parliamentary_debate_get` | `POST /consult/debat` | read | — | http_status |
 | `consult` | `section_version_list` | `POST /consult/getSectionByCid` | read | — | http_status |
 | `lists` | `administrative_document_list` | `POST /list/docsAdmins` | read | — | http_status |
-| `lists` | `bocc_list` | `POST /list/bocc` | read | — | http_status |
-| `lists` | `bocc_text_list` | `POST /list/boccTexts` | read | — | http_status |
-| `lists` | `code_list` | `POST /list/code` | read | — | http_status |
-| `lists` | `collective_agreement_list` | `POST /list/conventions` | read | — | http_status |
-| `lists` | `law_decree_list` | `POST /list/loda` | read | — | http_status |
+| `lists` | `bocc_list` | `POST /list/bocc` | read | page_number | http_status |
+| `lists` | `bocc_text_list` | `POST /list/boccTexts` | read | page_number | http_status |
+| `lists` | `code_list` | `POST /list/code` | read | page_number | http_status |
+| `lists` | `collective_agreement_list` | `POST /list/conventions` | read | page_number | http_status |
+| `lists` | `law_decree_list` | `POST /list/loda` | read | page_number | http_status |
 | `lists` | `legislative_file_list` | `POST /list/dossiersLegislatifs` | read | — | http_status |
 | `lists` | `legislature_list` | `POST /list/legislatures` | read | — | http_status |
 | `lists` | `list_ping_get` | `GET /list/ping` | read | — | http_status |
-| `lists` | `parliamentary_debate_list` | `POST /list/debatsParlementaires` | read | — | http_status |
-| `lists` | `parliamentary_written_question_list` | `POST /list/questionsEcritesParlementaires` | read | — | http_status |
+| `lists` | `parliamentary_debate_list` | `POST /list/debatsParlementaires` | read | page_number | http_status |
+| `lists` | `parliamentary_written_question_list` | `POST /list/questionsEcritesParlementaires` | read | page_number | http_status |
 | `misc` | `dates_without_jo_list` | `GET /misc/datesWithoutJo` | read | — | http_status |
 | `misc` | `deployment_information_get` | `GET /misc/commitId` | read | — | http_status |
 | `misc` | `years_without_table_list` | `GET /misc/yearsWithoutTable` | read | — | http_status |
@@ -94,5 +94,5 @@ Version `0.1.1` (spécification `1.6.2.5`) : ajouts ou modifications compatibles
 - [x] `i18n` : clés lyxal_i18n connect.legifrance.name, connect.legifrance.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : document_search.recherche.champs[].criteres[] : objet de plus de 4 niveaux, taille sérialisée bornée ; document_search.recherche.filtres[].dates.end : format date-time contredit par l'exemple, écarté ; document_search.recherche.filtres[].dates.start : format date-time contredit par l'exemple, écarté ; document_search.recherche.filtres[].singleDate : format date-time contredit par l'exemple, écarté ; jorf_summary_list.date : format date-time contredit par l'exemple, écarté ; law_decree_list.publication_date.end : format date-time contredit par l'exemple, écarté ; law_decree_list.publication_date.start : format date-time contredit par l'exemple, écarté ; law_decree_list.signature_date.end : format date-time contredit par l'exemple, écarté ; law_decree_list.signature_date.start : format date-time contredit par l'exemple, écarté
 - [x] `license` : licence de la spécification : Licence Ouverte 2.0 (déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/legifrance/LICENSE
-- [x] `output` : 5 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : chrono_ping_get, consult_ping_get, list_ping_get, search_ping_get, suggest_ping_get ; administrative_document_list : réponse entière (executionTime, totalResultNumber, years à côté de results) ; annual_table_list : réponse entière (executionTime, totalNbResult à côté de tables) ; article_version_list : réponse entière (executionTime à côté de listArticle) ; bocc_list : réponse entière (executionTime, totalResultNumber à côté de results) ; bocc_text_list : réponse entière (departments, executionTime, idccs, totalResultNumber à côté de texts) ; code_list : réponse entière (codeNames, executionTime, states, totalResultNumber à côté de results) ; collective_agreement_list : réponse entière (executionTime, legalStatus, moteCles, totalResultNumber, typeTexte à côté de results) ; dates_without_jo_list : réponse entière (executionTime à côté de lstDateDisabled) ; document_search : réponse entière (executionTime, facets, totalResultNumber, typePagination à côté de results) ; jorf_latest_list : réponse entière (executionTime, totalNbResult à côté de containers) ; jorf_summary_list : réponse entière (executionTime, totalNbResult à côté de items) ; law_decree_list : réponse entière (executionTime, legalStatus, natures, totalResultNumber à côté de results) ; legislative_file_list : réponse entière (executionTime, legislature à côté de dossiersLegislatifs) ; legislature_list : réponse entière (executionTime à côté de legislatures) ; parliamentary_debate_list : réponse entière (displaySize, executionTime, totalResultNumber, typePublicationFacet, typesPublication à côté de results) ; parliamentary_written_question_list : réponse entière (displaySize, executionTime, totalResultNumber, typesParlement à côté de results) ; section_version_list : réponse entière (executionTime à côté de listSection) ; text_element_version_list : réponse entière (datePublication, executionTime à côté de regroupements) ; text_version_list : réponse entière (datePublication, executionTime à côté de regroupements)
+- [x] `output` : 5 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : chrono_ping_get, consult_ping_get, list_ping_get, search_ping_get, suggest_ping_get ; administrative_document_list : réponse entière (executionTime, totalResultNumber, years à côté de results) ; annual_table_list : réponse entière (executionTime, totalNbResult à côté de tables) ; article_version_list : réponse entière (executionTime à côté de listArticle) ; dates_without_jo_list : réponse entière (executionTime à côté de lstDateDisabled) ; document_search : réponse entière (executionTime, facets, totalResultNumber, typePagination à côté de results) ; jorf_latest_list : réponse entière (executionTime, totalNbResult à côté de containers) ; legislative_file_list : réponse entière (executionTime, legislature à côté de dossiersLegislatifs) ; legislature_list : réponse entière (executionTime à côté de legislatures) ; section_version_list : réponse entière (executionTime à côté de listSection) ; text_element_version_list : réponse entière (datePublication, executionTime à côté de regroupements) ; text_version_list : réponse entière (datePublication, executionTime à côté de regroupements)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)

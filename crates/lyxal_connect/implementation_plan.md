@@ -6388,6 +6388,50 @@ date rendue ; rapport de trésorerie d'Innovorder exclu ; export e-reporting d'I
 
 Points non confirmés : `README.md`, « Lot F7 ».
 
+### 17.62. Lot F8 — page suivante posée dans le corps, curseur à deux paramètres
+
+Ajout de format validé dans son principe par le CTO le 2027-01-01 (délégation). Aucune dépendance, aucune cryptographie, aucun code
+d'erreur nouveau.
+
+**1. Format.**
+
+| Ajout | Style | Règle |
+| :--- | :--- | :--- |
+| `field` à la place de `param` | `page_number`, `offset_limit` | Champ de premier niveau du corps JSON, ou variable GraphQL employée par le document. Lié à une entrée. Numéro écrit en nombre |
+| `increasing` | `body_cursor` | Rang rendu par le service, écrit en nombre, supérieur à celui de la page lue |
+| `tie = { param, next }` | `cursor_param` avec `next` | Seconde valeur prise sur le même élément que le curseur, envoyée avec lui |
+
+**2. Une suite qui n'avance pas s'arrête.** Rang qui n'augmente pas, départage absent ou couple égal à celui de la page lue :
+`CONNECT_RESPONSE_INVALID`. Service qui ignore le numéro posé dans le corps : deux pages de suite aux éléments égaux, même code. Ce
+dernier contrôle est en Rust (`src/client.rs`) et ne voit que les pages d'un même appel. Budget de temps et `max_pages` inchangés.
+
+**3. Déclaration contrôlée deux fois**, avec les mêmes règles : `ConnectorPackage` (Rust), puis `fn::connect_operations_register` à la
+publication (`CONNECT_OPERATION_DECLARATION_INVALID`). Un champ non lié à une entrée, ou une variable que le document n'emploie pas, est
+refusé : sinon le service relirait la première page.
+
+**4. Application.** Les 20 listes qui attendaient ce format le reçoivent ; leurs raisons sont retirées (24 restent).
+
+| Connecteur | Listes | Déclaration | Génération |
+| :--- | :-: | :--- | :--- |
+| `legifrance` | 8 | `page_number`, `pageNumber` ; total rendu et taille pour 7, page vide pour `jorf_summary_list` (taille facultative) | rejouée ; taille bornée à 100, maximum documenté |
+| `monday` | 8 | `page_number`, variable `page`, jusqu'à une page vide | non reprise : schéma changé chez l'éditeur |
+| `posthog` | 1 | `body_cursor`, `offset` depuis `/nextOffset`, tant que `/hasMore` | non reprise : description changée |
+| `clickup` | 3 | `cursor_param`, `start` et `start_id` du dernier commentaire | rejouée, même empreinte |
+
+**Fonctions nouvelles, internes** : `fn::connect_declared_given`, `fn::connect_declared_page_valid`. **Core réutilisé** :
+`fn::validation_required_string`. Aucune fonction du Core manquante.
+
+**Possibilités SurrealDB évaluées** : aucune table, requête, séquence ni événement ajouté. La suite d'une liste reste une fonction pure sur la
+réponse. Garder les pages lues en base pour les comparer (table, `CHANGEFEED`) n'est pas retenu : il y faudrait une écriture par page, pour
+un contrôle que Rust fait en mémoire.
+
+**Essais** : `declarees.test.surql`, `catalogue.test.surql`, connecteurs d'essai `test_echo` et `test_shop`, `pages_placed_in_the_body_or_tied_advance_or_fail`
+(requêtes HTTP réelles), générateur. Cas enregistrés à deux pages pour `legifrance`, `monday`, `posthog`, `clickup` ; « la page n'avance pas »
+pour `posthog` et `clickup`.
+
+**À confirmer aux essais réels** : `clickup`, le commentaire de repère n'est pas rendu de nouveau par la page suivante (sinon la dernière
+page finirait en erreur) ; `monday`, une page au-delà de la dernière est vide.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

@@ -134,6 +134,15 @@ en = "Miscellaneous"
 # corps de la requête : aucun style de pagination déclaré ne porte le numéro de page dans un
 # corps JSON, la page suivante se demande par l'entrée page_number
 [output.operations]
+# Réponse entière : total et facettes (états, natures, types) gardés à côté de la liste
+bocc_list = {}
+bocc_text_list = {}
+code_list = {}
+collective_agreement_list = {}
+jorf_summary_list = {}
+law_decree_list = {}
+parliamentary_debate_list = {}
+parliamentary_written_question_list = {}
 years_without_table_list = {}
 canonical_article_version_list = {}
 
@@ -283,16 +292,20 @@ deployment_information_get = "Get the deployment and version information of the 
 dates_without_jo_list = "List the dates without a Journal officiel"
 years_without_table_list = "List the years without an annual table"
 
-# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-jorf_summary_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-bocc_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-bocc_text_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-code_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-collective_agreement_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-parliamentary_debate_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-law_decree_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
-parliamentary_written_question_list = "le numéro de page se donne dans le corps de la requête, que la suite déclarée ne sait pas remplir : page demandée par l'appelant, jusqu'au total rendu"
+[pagination]
+size_max = 100
+
+[pagination.operations]
+# « Numéro de la page à consulter », « Nombre de résultats par page (max 100) » (description) : numéro posé dans le corps, jusqu'au total rendu
+bocc_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+bocc_text_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/texts" }
+code_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+collective_agreement_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+parliamentary_debate_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+law_decree_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+parliamentary_written_question_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+# Taille facultative : suite jusqu'à une page vide
+jorf_summary_list = { style = "page_number", field = "pageNumber", items = "/items" }
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

@@ -2905,6 +2905,25 @@ qui offrent une entrée de page sans suite déclarée (plan §17.60).
 | 2 | Innovorder, trésorerie | Rapport exclu : il est servi par un hôte de production à part, sans adresse de préproduction documentée, et le jeton d'une préproduction y partirait. À reprendre si Innovorder donne cette adresse |
 | 3 | Innovorder, export e-reporting | Exclu : jusqu'à 150 secondes, alors qu'un appel s'arrête à 30. Les mêmes chiffres se lisent jour par jour |
 
+## Lot F8 : numéro de page dans le corps, curseur à deux paramètres
+
+Vingt listes où l'appelant demandait lui-même chaque page les suivent maintenant seules : `legifrance` (8), `monday` (8), `posthog` (1)
+et `clickup` (3). Détail des trois ajouts au format : `CONNECTORS.md` §5 ; application : plan §17.62.
+
+Une suite qui n'avance pas finit en `CONNECT_RESPONSE_INVALID`. Un programme qui demande une page à la fois (`max_pages` à 1) doit
+comparer lui-même deux pages égales : Rust ne voit que les pages d'un même appel.
+
+**Non confirmé sans compte réel** : `clickup`, le dernier commentaire lu n'est pas rendu de nouveau par la page suivante ; `monday`, une
+page au-delà de la dernière est vide.
+
+## Décisions prises au lot F8 (à valider par le CTO)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Numéro posé dans le corps | Il doit être lié à une entrée de l'opération, sinon le paquet est refusé |
+| 2 | Deux pages de suite égales | Arrêt en erreur, et non fin silencieuse : la liste serait incomplète sans que personne le sache |
+| 3 | `legifrance`, taille de page | Bornée à 100, le maximum que la description donne |
+
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
 Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `hospitality`. Aucun

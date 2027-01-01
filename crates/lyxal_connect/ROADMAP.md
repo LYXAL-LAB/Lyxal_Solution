@@ -256,9 +256,6 @@ Compléments du lot P7 :
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
 
-**Suite d'une liste** (relevé au lot F7, ajout de format à décider par le CTO) : numéro ou rang de page écrit dans un corps JSON ou
-dans les variables GraphQL (`legifrance` 8 listes, `monday` 8, `posthog` 1), et suite à deux paramètres (`clickup`, 3 listes).
-
 Compléments du lot P12 :
 
 * **Octopush** : déclencheur sans secret partagé, si l'essai réel montre qu'aucun en-tête ne peut être ajouté (interrogation).

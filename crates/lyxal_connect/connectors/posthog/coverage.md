@@ -61,7 +61,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `error_tracking` | `error_issue_activity_list` | `GET /api/projects/{project_id}/error_tracking/issues/{id}/activity/` | read | — | json_pointer |
 | `error_tracking` | `error_issue_assign` | `PATCH /api/projects/{project_id}/error_tracking/issues/{id}/assign/` | write | — | success_code |
 | `error_tracking` | `error_issue_detail_get` | `POST /api/projects/{project_id}/error_tracking/query/issue/` | read | — | json_pointer |
-| `error_tracking` | `error_issue_event_list` | `POST /api/projects/{project_id}/error_tracking/query/issue_events/` | read | — | json_pointer |
+| `error_tracking` | `error_issue_event_list` | `POST /api/projects/{project_id}/error_tracking/query/issue_events/` | read | body_cursor | json_pointer |
 | `error_tracking` | `error_issue_get` | `GET /api/projects/{project_id}/error_tracking/issues/{id}/` | read | — | json_pointer |
 | `error_tracking` | `error_issue_list` | `GET /api/projects/{project_id}/error_tracking/issues/` | read | next_url | json_pointer |
 | `error_tracking` | `error_issue_merge` | `POST /api/projects/{project_id}/error_tracking/issues/{id}/merge/` | write | — | success_code |
