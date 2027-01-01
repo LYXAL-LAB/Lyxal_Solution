@@ -48,12 +48,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_sign_v0_account_whoami_response
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_sign_v0_signature_request_send_file_request($p: object) -> object {
     LET $i = $p.input;
-    LET $text = |$v: any| IF type::is_bool($v) { IF $v { "1" } ELSE { "0" } } ELSE { <string> $v };
     LET $simple = array::map(["title", "subject", "message", "allow_decline", "allow_reassign", "use_text_tags", "hide_text_tags", "expires_at", "test_mode"], |$n| [$n, $i[$n]]);
     LET $signers = array::flatten(array::map($i.signers, |$s, $k| array::map(["name", "email_address", "order"], |$n| ["signers[" + <string> $k + "][" + $n + "]", $s[$n]])));
     LET $copies = array::map($i.cc_email_addresses ?? [], |$c, $k| ["cc_email_addresses[" + <string> $k + "]", $c]);
     LET $all = array::filter(array::concat($simple, $signers, $copies), |$e| $e[1] IS NOT NONE AND $e[1] IS NOT NULL);
-    RETURN { method: "POST", path: ["signature_request", "send"], body: { encoder: "multipart_form_data", value: { fields: object::from_entries(array::map($all, |$e| [$e[0], $text($e[1])])), file: { field: "files[0]", filename: $i.filename, content_type: $i.content_type, content_base64: $i.content_base64 } } }, auth: "default" };
+    RETURN { method: "POST", path: ["signature_request", "send"], body: { encoder: "multipart_form_data", value: { fields: object::from_entries(array::map($all, |$e| [$e[0], IF type::is_bool($e[1]) { IF $e[1] { "1" } ELSE { "0" } } ELSE { <string> $e[1] }])), file: { field: "files[0]", filename: $i.filename, content_type: $i.content_type, content_base64: $i.content_base64 } } }, auth: "default" };
 } COMMENT "Dropbox Sign POST /signature_request/send : construit la requête (un fichier envoyé, signataires, copies, options ; valeurs absentes omises)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_sign_v0_signature_request_send_file_response($p: object) -> object {

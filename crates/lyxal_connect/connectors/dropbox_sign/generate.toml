@@ -52,6 +52,31 @@ code = "/error/error_name"
 skip_binary = true
 free_objects = ["metadata"]
 
+# Taille fixée au maximum documenté : le total rendu dit alors quelle page est la dernière
+[inputs.defaults.bulk_send_job_get]
+page_size = 100
+
+[inputs.defaults.bulk_send_job_list]
+page_size = 100
+
+[inputs.defaults.fax_list]
+page_size = 100
+
+[inputs.defaults.fax_line_list]
+page_size = 100
+
+[inputs.defaults.signature_request_list]
+page_size = 100
+
+[inputs.defaults.team_member_list]
+page_size = 100
+
+[inputs.defaults.sub_team_list]
+page_size = 100
+
+[inputs.defaults.template_list]
+page_size = 100
+
 [inputs.body_omitted]
 "POST /signature_request/send" = ["signers/pin", "grouped_signers/signers/pin", "client_id"]
 "PUT /signature_request/edit/{signature_request_id}" = ["signers/pin", "grouped_signers/signers/pin", "client_id"]

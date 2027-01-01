@@ -54,7 +54,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_universign_v0_file_upload_response($p: 
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_universign_v0_transaction_create_from_template_request($p: object) -> object {
     LET $i = $p.input;
-    LET $text = |$v: any| IF type::is_bool($v) { IF $v { "true" } ELSE { "false" } } ELSE { <string> $v };
     LET $simple = array::map(["template_id", "name", "expires_at", "folder_id", "autostart"], |$n| [$n, $i[$n]]);
     LET $rows = array::flatten(array::map([
         ["participants", ["email", "full_name", "phone_number", "remove"]],
@@ -63,7 +62,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_universign_v0_transaction_create_from_t
     ], |$group| array::flatten(array::map($i[$group[0]] ?? [], |$row| array::map($group[1], |$n| [$group[0] + "[" + $row.id + "]." + $n, $row[$n]])))));
     LET $metadata = array::map($i.metadata ?? [], |$m| ["metadata[" + $m.key + "]", $m.value]);
     LET $all = array::filter(array::concat($simple, $rows, $metadata), |$e| $e[1] IS NOT NONE AND $e[1] IS NOT NULL);
-    RETURN { method: "POST", path: ["v1", "transactions", "template"], body: { form: object::from_entries(array::map($all, |$e| [$e[0], $text($e[1])])) }, auth: "default" };
+    RETURN { method: "POST", path: ["v1", "transactions", "template"], body: { form: object::from_entries(array::map($all, |$e| [$e[0], <string> $e[1]])) }, auth: "default" };
 } COMMENT "Universign POST /v1/transactions/template : construit la requête (modèle, nom, échéance, dossier, envoi immédiat ; participants, documents, champs et métadonnées du modèle en « groupe[identifiant].champ » ; champs absents omis)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_universign_v0_transaction_create_from_template_response($p: object) -> object {

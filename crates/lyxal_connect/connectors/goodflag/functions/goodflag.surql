@@ -49,9 +49,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_goodflag_v0_account_whoami_response($p:
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_goodflag_v0_document_upload_request($p: object) -> object {
     LET $i = $p.input;
-    LET $text = |$v: any| IF $v IS NONE { NONE } ELSE IF $v { "true" } ELSE { "false" };
     LET $query = object::from_entries(array::filter([
-        ["createDocuments", $text($i.create_documents ?? true)], ["unzip", $text($i.unzip)], ["convertToPdf", $text($i.convert_to_pdf)], ["pdf2pdfa", $i.pdf2pdfa],
+        ["createDocuments", <string> ($i.create_documents ?? true)], ["unzip", IF $i.unzip IS NONE { NONE } ELSE { <string> $i.unzip }], ["convertToPdf", IF $i.convert_to_pdf IS NONE { NONE } ELSE { <string> $i.convert_to_pdf }], ["pdf2pdfa", $i.pdf2pdfa],
         ["signatureProfileId", IF $i.as_attachment = true { "" } ELSE { $i.signature_profile_id }]
     ], |$e| $e[1] IS NOT NONE));
     RETURN { method: "POST", path: ["api", "workflows", $i.workflow_id, "parts"], query: $query, body: { encoder: "multipart_form_data", value: { fields: {}, file: { field: "document", filename: $i.filename, content_type: $i.content_type, content_base64: $i.content_base64 } } }, auth: "default" };

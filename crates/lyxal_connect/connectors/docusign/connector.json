@@ -19,16 +19,18 @@
       "docusign.net"
     ]
   },
-  "base_url": "https://{server}.docusign.net/restapi/v2.1/accounts/{account_id}",
+  "base_url": "https://{server}.{environment.domain}/restapi/v2.1/accounts/{account_id}",
   "address_labels": {
     "environment": {
       "source": "config",
       "default": "production",
       "hosts": {
         "production": {
+          "domain": "docusign.net",
           "login": "account.docusign.com"
         },
         "sandbox": {
+          "domain": "docusign.net",
           "login": "account-d.docusign.com"
         }
       }

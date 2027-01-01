@@ -52,6 +52,46 @@ operation = "account_whoami"
 style = "json_pointer"
 code = "/code"
 
+# Taille fixée au maximum documenté : le total rendu dit alors quelle page est la dernière
+[inputs.defaults.workflow_list]
+items_per_page = 50
+
+[inputs.defaults.document_list]
+items_per_page = 50
+
+[inputs.defaults.supporting_document_list]
+items_per_page = 50
+
+[inputs.defaults.template_list]
+items_per_page = 50
+
+[inputs.defaults.template_document_list]
+items_per_page = 50
+
+[inputs.defaults.contact_list]
+items_per_page = 50
+
+[inputs.defaults.organization_list]
+items_per_page = 50
+
+[inputs.defaults.user_list]
+items_per_page = 50
+
+[inputs.defaults.group_list]
+items_per_page = 50
+
+[inputs.defaults.notification_list]
+items_per_page = 50
+
+[inputs.defaults.signature_profile_list]
+items_per_page = 50
+
+[inputs.defaults.consent_page_list]
+items_per_page = 50
+
+[inputs.defaults.layout_list]
+items_per_page = 50
+
 [pagination.operations]
 workflow_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
 document_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
