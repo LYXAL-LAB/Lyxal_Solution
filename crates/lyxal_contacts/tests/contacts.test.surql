@@ -61,7 +61,7 @@
     LET $made = fn::essai_put("a", "un.vcf", { expected: [{ book: "a", name: "un.vcf", absent: true }] });
     LET $read = fn::contacts_card_get_many({ book: "a", names: ["absent.vcf", "un.vcf"], content: true }).data;
     LET $c = fn::contacts_book_get({ book: "a" }).data;
-    RETURN $made.ok AND $made.data == { created: true, epoch: $c.epoch, seq: 1 } AND $c.{ seq, card_count, total_size } == { seq: 1, card_count: 1, total_size: 100 }
+    RETURN $made.ok AND $made.data == { created: true, epoch: $c.epoch, seq: 1, books: [{ id: $c.id, epoch: $c.epoch, seq: 1 }] } AND $c.{ seq, card_count, total_size } == { seq: 1, card_count: 1, total_size: 100 }
         AND $read.epoch == $c.epoch AND $read.items[0] == { name: "absent.vcf", card: NONE, content: NONE, sealed_key: NONE } AND $read.items[1].card.{ uid, seq, size } == { uid: "un.vcf", seq: 1, size: 100 }
         AND $read.items[1].content == <bytes> "chiffre" AND $read.items[1].sealed_key == "enc:v2:essai:QUJD" AND fn::essai_contact("a", "un.vcf").content == NONE;
 };
@@ -94,8 +94,8 @@
 -- en tant que: jean
 {
     LET $id = <string> fn::essai_contact("a", "un.vcf").card.id;
-    RETURN fn::essai_put("a", "deux.vcf", { uid: "un.vcf" }).error.{ code, details } == { code: "CONTACTS_UID_CONFLICT", details: { name: "un.vcf" } }
-        AND fn::essai_put("a", "un.vcf", { card: $id, uid: "autre" }).error.{ code, details } == { code: "CONTACTS_UID_CONFLICT", details: { name: "un.vcf" } }
+    RETURN fn::essai_put("a", "deux.vcf", { uid: "un.vcf" }).error.{ code, details } == { code: "CONTACTS_UID_CONFLICT", details: { name: "un.vcf", card: $id } }
+        AND fn::essai_put("a", "un.vcf", { card: $id, uid: "autre" }).error.{ code, details } == { code: "CONTACTS_UID_CONFLICT", details: { name: "un.vcf", card: $id } }
         AND fn::essai_put("b", "un.vcf", { uid: "un.vcf" }).ok
         AND fn::essai_put("a", "vole.vcf", { card: $id }).error.code == "CONTACTS_CHANGED";
 };
@@ -134,12 +134,13 @@ RETURN fn::essai_put("a", "x.vcf", {}).error.code == "CONTACTS_NOT_FOUND" AND ar
     LET $a = fn::contacts_book_get({ book: "a" }).data;
     LET $b = fn::contacts_book_get({ book: "b" }).data;
     LET $m = { book: "a", name: "un.vcf", to_book: "b", to_name: "un.vcf" };
+    LET $there = <string> fn::essai_contact("b", "un.vcf").card.id;
     LET $refused = fn::contacts_card_move($m).error.code;
     LET $uid = fn::contacts_card_move(object::extend($m, { to_name: "neuf.vcf" })).error;
     LET $moved = fn::contacts_card_move(object::extend($m, { overwrite: true }));
     LET $a2 = fn::contacts_book_get({ book: "a" }).data;
     LET $b2 = fn::contacts_book_get({ book: "b" }).data;
-    RETURN $refused == "CONTACTS_NAME_EXISTS" AND $uid.{ code, details } == { code: "CONTACTS_UID_CONFLICT", details: { name: "un.vcf" } }
+    RETURN $refused == "CONTACTS_NAME_EXISTS" AND $uid.{ code, details } == { code: "CONTACTS_UID_CONFLICT", details: { name: "un.vcf", card: $there } }
         AND $moved.data == { created: false, epoch: $b.epoch, seq: $b.seq + 2 }
         AND $a2.{ seq, card_count, total_size } == { seq: $a.seq + 1, card_count: $a.card_count - 1, total_size: $a.total_size - 40 }
         AND $b2.{ seq, card_count, total_size } == { seq: $b.seq + 2, card_count: 1, total_size: 40 }

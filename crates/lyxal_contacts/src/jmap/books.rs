@@ -2,7 +2,7 @@
 
 //! `AddressBook/get` et `/changes` (RFC 9610 §2), sur les carnets lus à l'ouverture du compte.
 
-use super::{json_of, key, state::BookState, ContactsScope};
+use super::{json_of, key, state::BookState, AccountView};
 use crate::models::{AccessLevel, AccountBook};
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind},
@@ -17,8 +17,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
-/// Propriétés connues. `shareWith` n'est jamais rendue : les partages ne se lisent pas encore par
-/// JMAP, et `null` dirait qu'il n'y en a pas.
+/// Propriétés connues.
 const PROPERTIES: [&str; 8] = [
     "id",
     "name",
@@ -33,13 +32,15 @@ const PROPERTIES: [&str; 8] = [
 /// Carnet tel qu'une personne le voit.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct AddressBook<'b> {
-    id: Id,
+pub(super) struct AddressBook<'b> {
+    pub(super) id: Id,
     name: &'b str,
     description: Option<&'b str>,
     sort_order: i64,
     is_default: bool,
     is_subscribed: bool,
+    /// Toujours `null` : ce serveur n'offre pas la RFC 9670 (RFC 9610 §2), et `mayShare` est faux.
+    share_with: Option<()>,
     my_rights: Rights,
 }
 
@@ -54,7 +55,7 @@ struct Rights {
 }
 
 impl<'b> AddressBook<'b> {
-    fn new(book: &'b AccountBook) -> Result<Self, MethodError> {
+    pub(super) fn new(book: &'b AccountBook) -> Result<Self, MethodError> {
         Ok(Self {
             id: key(&book.id)?,
             name: &book.name,
@@ -62,6 +63,7 @@ impl<'b> AddressBook<'b> {
             sort_order: book.sort_order,
             is_default: book.default,
             is_subscribed: book.subscribed,
+            share_with: None,
             my_rights: Rights {
                 may_read: true,
                 may_write: book.level.writes(),
@@ -72,26 +74,28 @@ impl<'b> AddressBook<'b> {
     }
 }
 
-impl ContactsScope {
-    fn address_books(&self) -> Result<Vec<AddressBook<'_>>, MethodError> {
-        self.books.iter().map(AddressBook::new).collect()
+/// État de ces carnets.
+pub(super) fn state_of(books: &[AccountBook]) -> Result<BookState, MethodError> {
+    let mut state = BookState::default();
+    for book in books {
+        let book = AddressBook::new(book)?;
+        let seen = json_of(&book)?.to_string();
+        state.insert(book.id, &seen);
     }
+    Ok(state)
+}
 
-    fn book_state(&self) -> Result<BookState, MethodError> {
-        let mut state = BookState::default();
-        for book in self.address_books()? {
-            let seen = json_of(&book)?.to_string();
-            state.insert(book.id, &seen);
-        }
-        Ok(state)
-    }
-
+impl AccountView {
     pub(super) fn book_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
         let limits = &self.contacts.limits;
         let get = GetArguments::read(&mut fields, limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &PROPERTIES)?;
-        let books = self.address_books()?;
+        let books: Vec<_> = self
+            .books
+            .iter()
+            .map(AddressBook::new)
+            .collect::<Result<_, _>>()?;
         if get.ids.is_none() && books.len() > limits.max_objects_in_get {
             return Err(MethodErrorKind::RequestTooLarge.into());
         }
@@ -106,7 +110,7 @@ impl ContactsScope {
             .collect::<Result<_, _>>()?;
         json_of(&GetResponse {
             account_id: Some(self.id.clone()),
-            state: Some(self.book_state()?.write()),
+            state: Some(state_of(&self.books)?.write()),
             list,
             not_found,
         })
@@ -118,7 +122,7 @@ impl ContactsScope {
         // État que cette réponse fera atteindre, un carnet à la fois
         let mut reached = BookState::read(&arguments.since_state)
             .ok_or(MethodErrorKind::CannotCalculateChanges)?;
-        let now = self.book_state()?;
+        let now = state_of(&self.books)?;
         let before = reached.0.clone();
         let gone = before.keys().filter(|id| !now.0.contains_key(id));
         let changed = now

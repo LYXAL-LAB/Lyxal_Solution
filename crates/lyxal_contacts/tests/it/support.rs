@@ -11,8 +11,8 @@ use lyxal_crypto::{
     hmac::sign_hmac_sha256, EncryptionKey, HmacKey, KeyId, ResolvedKey, SecretBytes,
 };
 use lyxal_dav::webdav::{
-    DavBody, DavContext, DavEngine, DavHeaders, DavLimits, DavMemory, DavMethod, DavStore,
-    ResourcePath,
+    DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod,
+    DavStore, ResourcePath,
 };
 use lyxal_runtime::{manifest::ManifestParser, resource::ResourceProvider, RuntimeError};
 use lyxal_secrets::{FileKeys, MasterKeys, SealedTexts, SecretsStore};
@@ -242,6 +242,17 @@ impl Person {
         headers: &[(&str, &str)],
         body: &str,
     ) -> Reply {
+        self.try_send(method, address, headers, body).await.unwrap()
+    }
+
+    /// Même demande, dont le magasin peut échouer : trop d'écritures au même moment.
+    pub async fn try_send(
+        &self,
+        method: &str,
+        address: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> Result<Reply, DavFailure> {
         let context = DavContext {
             principal: self.principal.clone(),
             principals: path("/dav/alpha/principals/"),
@@ -261,8 +272,7 @@ impl Person {
         };
         let reply = engine
             .answer(&address, &headers, call.unwrap(), &mut Unlimited)
-            .await
-            .unwrap();
+            .await?;
         let mut text = String::new();
         match reply.body {
             DavBody::Empty | DavBody::Length(_) => {}
@@ -274,11 +284,11 @@ impl Person {
                 }
             }
         }
-        Reply {
+        Ok(Reply {
             status: reply.status,
             headers: reply.headers,
             body: text,
-        }
+        })
     }
 
     pub async fn put(&self, address: &str, text: &str) -> Reply {

@@ -5,7 +5,7 @@
 use super::{
     json_of, key, method_error,
     state::{mark, CardState, Received},
-    ContactsScope,
+    AccountView,
 };
 use crate::{
     models::{
@@ -58,7 +58,7 @@ struct Opened {
     text: Option<Vec<u8>>,
 }
 
-impl ContactsScope {
+impl AccountView {
     /// État des fiches à l'ouverture du compte : un changement survenu depuis sera rendu par
     /// `/changes`.
     pub(super) fn card_state(&self) -> CardState {
@@ -150,7 +150,7 @@ impl ContactsScope {
         let read = items.len();
         let mut opened = Vec::with_capacity(read);
         for (id, item) in page.iter().zip(items) {
-            match item.book.as_ref().filter(|book| self.holds(book)) {
+            match item.book.as_ref().filter(|book| self.held(book).is_some()) {
                 Some(book) => opened.push(Opened {
                     id: id.clone(),
                     book: key(book)?,
@@ -167,7 +167,11 @@ impl ContactsScope {
     }
 
     /// Fiches de ces identifiants, dans l'ordre, jusqu'à la borne d'un appel.
-    async fn find(&self, ids: &[Id], content: bool) -> Result<Vec<PlacedCard>, MethodError> {
+    pub(super) async fn find(
+        &self,
+        ids: &[Id],
+        content: bool,
+    ) -> Result<Vec<PlacedCard>, MethodError> {
         let cards = ids.iter().map(card_record);
         let params = CardFindParams {
             cards: cards.collect(),
@@ -185,7 +189,7 @@ impl ContactsScope {
         Ok(items)
     }
 
-    async fn text(&self, id: &Id, item: PlacedCard) -> Result<Vec<u8>, MethodError> {
+    pub(super) async fn text(&self, id: &Id, item: PlacedCard) -> Result<Vec<u8>, MethodError> {
         let sealed = item.content.zip(item.sealed_key);
         let (content, key) = sealed.ok_or_else(|| super::unreadable("texte d'une fiche"))?;
         let (bodies, card) = (&self.contacts.bodies, card_record(id));
@@ -331,7 +335,11 @@ impl ContactsScope {
         meter.take(PHOTO_BYTES)?;
         let found = self.find(std::slice::from_ref(&card), true).await?;
         let found = found.into_iter().next();
-        let found = found.filter(|one| one.book.as_ref().is_some_and(|book| self.holds(book)));
+        let found = found.filter(|one| {
+            one.book
+                .as_ref()
+                .is_some_and(|book| self.held(book).is_some())
+        });
         let Some(found) = found else {
             return Ok(None);
         };
@@ -363,14 +371,17 @@ fn is_known(property: &str) -> bool {
     is_own(property) || is_card_property(property)
 }
 
-fn card_record(id: &Id) -> ContactsRecordId {
+pub(super) fn card_record(id: &Id) -> ContactsRecordId {
     ContactsRecordId::new("contacts_card", id.as_str())
 }
 
 /// Place d'une fiche pendant sa conversion, par excès : son texte, ses lignes et leurs valeurs, lues
 /// puis écrites en JSON.
 fn weight(card: &Opened) -> u64 {
-    let text = card.text.as_deref().unwrap_or_default();
+    text_weight(card.text.as_deref().unwrap_or_default())
+}
+
+pub(super) fn text_weight(text: &[u8]) -> u64 {
     text.iter()
         .fold(4 * text.len() as u64 + 4_096, |sum, byte| {
             sum + match byte {
@@ -381,9 +392,16 @@ fn weight(card: &Opened) -> u64 {
         })
 }
 
-fn parsed(text: &[u8]) -> Option<Vcard> {
+pub(super) fn parsed(text: &[u8]) -> Option<Vcard> {
     let cards = parse_vcards(text, &Limits::default()).ok()?.value;
     cards.into_iter().next()
+}
+
+pub(super) fn read_options(photos: &CardPhotos) -> ReadOptions<'_> {
+    ReadOptions {
+        blobs: photos,
+        ..ReadOptions::default()
+    }
 }
 
 /// Objet rendu ; `None` si la fiche ne se lit pas en JSContact.
@@ -391,11 +409,7 @@ fn contact(card: &Opened, asked: Option<&[String]>) -> Option<Value> {
     let mut object = match &card.text {
         Some(text) => {
             let photos = CardPhotos::new(card.id.as_str(), None);
-            let options = ReadOptions {
-                blobs: &photos,
-                ..ReadOptions::default()
-            };
-            let view = CardView::read(&parsed(text)?, &options).ok()?;
+            let view = CardView::read(&parsed(text)?, &read_options(&photos)).ok()?;
             view.value.public_object()
         }
         None => Map::new(),

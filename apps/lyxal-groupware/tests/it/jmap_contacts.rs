@@ -144,7 +144,7 @@ async fn mail_and_contacts_share_a_session() {
         .as_object()
         .unwrap();
     assert!(capabilities.contains_key(MAIL));
-    let expected = json!({ "maxAddressBooksPerCard": 1, "mayCreateAddressBook": false });
+    let expected = json!({ "maxAddressBooksPerCard": 1, "mayCreateAddressBook": true });
     assert_eq!(capabilities[CONTACTS], expected);
     for capability in [MAIL, CONTACTS] {
         assert_eq!(session["primaryAccounts"][capability], json!(account));
@@ -318,6 +318,143 @@ async fn mail_and_contacts_share_a_session() {
     closed(&lea).await;
 
     assert!(host.metric("contacts.search.done") > 0);
+    assert_eq!(host.metric("contacts.unreadable"), 0);
+    eventually("mémoire rendue", || host.memory() == 0).await;
+    host.stop().await;
+}
+
+/// Écrire en HTTPS réel : première écriture, photo téléversée par le courrier, lecteur, partage en
+/// écriture, copie entre comptes sous l'identifiant du courrier, compte invisible.
+#[tokio::test]
+async fn contacts_are_written_over_https() {
+    let extra = format!("contacts = true\n{DAV}");
+    let host = Host::start("jmap_contacts_set", &extra).await;
+    let account = key(&host.account);
+    let both = ["mail.mailbox.access", "contacts.access"];
+    let jean = client(&host, ("jean", "alpha"), &both).await;
+    let owner = identity(&host, "jean").await;
+    let own = person(&host, "lea", "alpha").await;
+    let lea = client(&host, ("lea", "alpha"), &["contacts.access"]).await;
+    let home = format!("/dav/alpha/contacts/{owner}/");
+
+    // Jean n'a jamais ouvert ses contacts : son premier carnet et sa première fiche, avec une photo
+    let upload = format!("/jmap/upload/{account}/");
+    let sent = jean
+        .send("POST", &upload, "Content-Type: image/gif\r\n", GIF)
+        .await;
+    assert_eq!(sent.status, 201, "{}", sent.body);
+    let sent: Value = serde_json::from_str(&sent.body).unwrap();
+    let photo = json!({ "p": { "@type": "Media", "kind": "photo", "blobId": sent["blobId"] } });
+    let answers = calls(
+        &jean,
+        json!([
+            ["AddressBook/set", { "accountId": account, "create": { "b": { "name": "Clients" } } }, "0"],
+            ["ContactCard/set", { "accountId": account, "create": {
+                "z": { "addressBookIds": { "#b": true }, "uid": "zoe", "name": { "full": "Zoé" }, "media": photo } } }, "1"],
+        ]),
+    )
+    .await;
+    let book = answers[0]["created"]["b"]["id"].as_str().unwrap();
+    let zoe = answers[1]["created"]["z"]["id"].as_str().unwrap();
+    // CardDAV la lit, photo comprise ; un logiciel CardDAV l'écrit ; JMAP modifie la suite
+    let keys = "SELECT VALUE string::concat((SELECT VALUE key FROM ONLY contacts_view WHERE book = $parent.book LIMIT 1), '/', name) FROM ONLY contacts_card LIMIT 1";
+    let place: String = value(&host.client, keys).await;
+    let address = format!("{home}{place}");
+    let read = jean.send("GET", &address, "", "").await;
+    assert!(read.body.contains("R0lGODlhYWI="), "{}", read.body);
+    let text = read
+        .body
+        .replace("END:VCARD", "X-INTERNE:garde\r\nEND:VCARD");
+    let wrote = jean
+        .send("PUT", &address, "Content-Type: text/vcard\r\n", &text)
+        .await;
+    assert_eq!(wrote.status, 204, "{}", wrote.body);
+    let stale = json!({ "accountId": account, "ifInState": answers[1]["newState"], "update": { (zoe): { "name/full": "Non" } } });
+    let stale = call(&jean, "ContactCard/set", stale).await;
+    assert_eq!(stale["type"], "stateMismatch", "{stale}");
+    let update =
+        json!({ "accountId": account, "update": { (zoe): { "name/full": "Zoé Martin" } } });
+    let updated = call(&jean, "ContactCard/set", update.clone()).await;
+    assert!(updated["updated"][zoe].is_object(), "{updated}");
+    let read = jean.send("GET", &address, "", "").await.body;
+    for kept in ["FN:Zoé Martin", "X-INTERNE:garde", "R0lGODlhYWI="] {
+        assert!(read.contains(kept), "{kept} {read}");
+    }
+
+    // Compte invisible ou inconnu : la même réponse aux écritures
+    let writes = json!([
+        ["AddressBook/set", { "accountId": "COMPTE", "create": { "b": { "name": "x" } } }, "0"],
+        ["ContactCard/set", { "accountId": "COMPTE", "destroy": [zoe] }, "1"],
+        ["ContactCard/copy", { "accountId": own, "fromAccountId": "COMPTE", "create": { "c": { "id": zoe } } }, "2"],
+    ]);
+    let ask = async |account: &str| {
+        let calls = writes.to_string().replace("COMPTE", account);
+        let body = request(&[CORE, CONTACTS], serde_json::from_str(&calls).unwrap());
+        lea.send("POST", "/jmap/api", JSON, &body).await.body
+    };
+    let unknown = ask("inconnu").await;
+    assert_eq!(unknown.matches("accountNotFound").count(), 2, "{unknown}");
+    assert!(unknown.contains("fromAccountNotFound"), "{unknown}");
+    for hidden in [&owner, &account] {
+        assert_eq!(&ask(hidden).await, &unknown);
+    }
+
+    // Léa lit le carnet de Jean : elle n'y écrit pas, et en copie une fiche dans son premier carnet
+    let share = |level: &str| {
+        format!("RELATE auth_identity:⟨{own}⟩->contacts_access->contacts_book:⟨{book}⟩ CONTENT {{ tenant: auth_organization:alpha, level: '{level}', name: 'Clients' }};")
+    };
+    run(&host.client, &share("read")).await;
+    let on_jean = json!({ "accountId": owner, "update": { (zoe): { "name/full": "Vol" } } });
+    let refused = call(&lea, "ContactCard/set", on_jean.clone()).await;
+    assert_eq!(refused["type"], "accountReadOnly", "{refused}");
+    let copied = calls(
+        &lea,
+        json!([
+            ["AddressBook/set", { "accountId": own, "create": { "b": { "name": "À moi" } } }, "0"],
+            ["ContactCard/copy", { "accountId": own, "fromAccountId": owner, "create": {
+                "c": { "id": zoe, "addressBookIds": { "#b": true } } } }, "1"],
+        ]),
+    )
+    .await;
+    let mine = copied[1]["created"]["c"]["id"].as_str();
+    let mine = mine.unwrap_or_else(|| panic!("{copied:?}"));
+    let read = json!({ "accountId": own, "ids": [mine] });
+    let read = call(&lea, "ContactCard/get", read).await;
+    assert_eq!(read["list"][0]["name"]["full"], "Zoé Martin", "{read}");
+    assert!(!read["list"][0]["media"].as_object().unwrap().is_empty());
+
+    // Partage en écriture, jamais ouvert par Léa ; puis Jean copie depuis le carnet de Léa vers son
+    // compte, que le courrier nomme
+    run(&host.client, "DELETE contacts_access WHERE level = 'read';").await;
+    run(&host.client, &share("write")).await;
+    let written = call(&lea, "ContactCard/set", on_jean).await;
+    assert!(written["updated"][zoe].is_object(), "{written}");
+    run(
+        &host.client,
+        &format!("RELATE auth_identity:⟨{owner}⟩->contacts_access->(SELECT VALUE id FROM contacts_book WHERE owner = auth_identity:⟨{own}⟩) CONTENT {{ tenant: auth_organization:alpha, level: 'write', name: 'Léa' }};"),
+    )
+    .await;
+    let moving = |from: &str, to: &str, id: &str, book: &str| {
+        json!([["ContactCard/copy", { "accountId": to, "fromAccountId": from, "onSuccessDestroyOriginal": true,
+            "create": { "c": { "id": id, "addressBookIds": { (book): true } } } }, "0"]])
+    };
+    let gone = json!({ "accountId": account, "destroy": [zoe] });
+    call(&jean, "ContactCard/set", gone).await;
+    let moved = calls(&jean, moving(&own, &account, mine, book)).await;
+    let back = moved[0]["created"]["c"]["id"].as_str();
+    let back = back.unwrap_or_else(|| panic!("{moved:?}"));
+    assert_eq!(moved[0]["accountId"], json!(account));
+    assert_eq!(moved[1]["destroyed"], json!([mine]), "{moved:?}");
+    // … et depuis son compte, nommé par le courrier, vers le carnet de Léa
+    let theirs = json!({ "accountId": own, "ids": null });
+    let theirs = call(&jean, "AddressBook/get", theirs).await;
+    let theirs = theirs["list"][0]["id"].as_str().unwrap();
+    let moved = calls(&jean, moving(&account, &own, back, theirs)).await;
+    assert_eq!(moved[0]["fromAccountId"], json!(account));
+    assert!(moved[0]["created"]["c"]["id"].is_string(), "{moved:?}");
+    assert_eq!(moved[1]["accountId"], json!(account));
+    assert_eq!(moved[1]["destroyed"], json!([back]), "{moved:?}");
+
     assert_eq!(host.metric("contacts.unreadable"), 0);
     eventually("mémoire rendue", || host.memory() == 0).await;
     host.stop().await;

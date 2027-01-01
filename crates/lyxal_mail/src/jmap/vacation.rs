@@ -15,7 +15,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 
 use super::filter::date;
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{MailDatetime, SyncPoint, VacationGetParams, VacationSetParams};
 use lyxal_jmap::service::Call;
@@ -177,6 +177,6 @@ impl MailScope {
                 Err(failure) => return Err(failure),
             }
         }
-        Err(try_later().into())
+        Err(SetError::try_later().into())
     }
 }

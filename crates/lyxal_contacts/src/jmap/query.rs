@@ -2,7 +2,7 @@
 
 //! `ContactCard/query` et `/queryChanges` (RFC 9610 §3.3 et §3.4).
 
-use super::{error::search_error, json_of, key, ContactsScope};
+use super::{error::search_error, json_of, key, AccountView};
 use crate::{
     models::ContactsRecordId,
     search::{
@@ -31,7 +31,7 @@ const PAGE_BYTES: u64 = 12 * 1024 * 1024;
 /// Place d'une fiche trouvée et de ses clés de tri.
 const FOUND_BYTES: u64 = 320;
 
-impl ContactsScope {
+impl AccountView {
     pub(super) async fn card_query(
         &self,
         mut fields: Fields,

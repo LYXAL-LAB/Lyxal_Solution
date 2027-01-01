@@ -271,6 +271,11 @@ impl SetError {
         Self::new(Self::ALREADY_EXISTS).with("existingId", existing.as_str())
     }
 
+    /// Refus passager : la même demande peut réussir plus tard.
+    pub fn try_later() -> Self {
+        Self::new(Self::RATE_LIMIT).describe("Try again later.")
+    }
+
     /// Nom de l'erreur sur le fil.
     pub fn kind(&self) -> &'static str {
         self.kind

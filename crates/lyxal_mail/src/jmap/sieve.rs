@@ -25,7 +25,7 @@ use lyxal_surreal::ToSql;
 use serde_json::{json, Value};
 use unicode_normalization::UnicodeNormalization;
 
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
     JmapSieveActivateParams, JmapSieveCreateParams, JmapSieveDeleteParams, JmapSieveListParams,
@@ -339,7 +339,7 @@ impl MailScope {
         let asked = SieveScriptChange::create(fields)?;
         let blob = asked.blob_id;
         if writer.is_late() {
-            return Err(try_later().into());
+            return Err(SetError::try_later().into());
         }
         let (content, summary) = self.sieve_content(blob.as_ref(), call).await?;
         let params = JmapSieveCreateParams {
@@ -381,7 +381,7 @@ impl MailScope {
         let name = name.map(|name| name.nfc().collect::<String>());
         if name.is_some() || asked.blob_id.is_some() {
             if writer.is_late() {
-                return Err(try_later().into());
+                return Err(SetError::try_later().into());
             }
             let (content, summary) = match &asked.blob_id {
                 Some(blob) => {
@@ -439,7 +439,7 @@ impl MailScope {
         let unknown = || SetError::new(SetError::NOT_FOUND);
         let id = call.created.resolve(reference).ok_or_else(unknown)?;
         if writer.is_late() {
-            return Err(try_later().into());
+            return Err(SetError::try_later().into());
         }
         let params = JmapSieveDeleteParams {
             account: self.grant.account().to_sql(),

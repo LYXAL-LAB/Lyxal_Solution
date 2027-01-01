@@ -75,6 +75,51 @@ impl fmt::Debug for AccountBook {
     }
 }
 
+/// Numéro atteint par un carnet, à une époque.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct BookSeq {
+    /// Carnet.
+    pub id: ContactsRecordId,
+    /// Époque.
+    pub epoch: String,
+    /// Numéro.
+    pub seq: i64,
+}
+
+impl From<&AccountBook> for BookSeq {
+    fn from(book: &AccountBook) -> Self {
+        Self {
+            id: book.id.clone(),
+            epoch: book.epoch.clone(),
+            seq: book.seq,
+        }
+    }
+}
+
+/// Compte d'une écriture, et l'état où il doit encore être : `CONTACTS_STATE_CHANGED` sinon.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct AccountSeen {
+    /// Propriétaire ; absent : personne supprimée.
+    pub owner: Option<String>,
+    /// État exigé des contacts : tous les carnets du compte.
+    pub cards: Option<Vec<BookSeq>>,
+    /// État exigé des carnets.
+    pub books: Option<Vec<AccountBook>>,
+}
+
+/// Carnets d'un compte autour d'une écriture, lus dans sa transaction.
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct AccountStep {
+    pub(crate) before: Vec<AccountBook>,
+    pub(crate) after: Vec<AccountBook>,
+}
+
+/// Résultat de l'écriture d'un carnet dont le compte est nommé.
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct BooksWritten {
+    pub(crate) account: AccountStep,
+}
+
 /// Ce qu'un client a reçu d'un carnet.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct BookMark {

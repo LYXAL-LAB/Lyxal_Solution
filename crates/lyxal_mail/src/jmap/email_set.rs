@@ -18,7 +18,7 @@ use serde_json::Value;
 
 use super::email::{is_unchanged, BATCH};
 use super::query::mailbox_record;
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{json_of, key, unreadable, MailScope};
 use crate::models::{EmailDestroyParams, EmailRow, EmailUpdateParams};
 use lyxal_jmap::service::Call;
@@ -61,7 +61,7 @@ impl MailScope {
         };
         for (creation, fields) in set.create {
             let made = if writer.is_late() {
-                Err(try_later().into())
+                Err(SetError::try_later().into())
             } else {
                 self.email_create(fields, &mailboxes, &mut writer, call)
                     .await
@@ -193,7 +193,7 @@ impl MailScope {
             let mut pending = batches(targets);
             while let Some(batch) = pending.pop() {
                 if writer.is_late() {
-                    refuse(&mut response.not_updated, batch, &try_later());
+                    refuse(&mut response.not_updated, batch, &SetError::try_later());
                     continue;
                 }
                 params.if_state = writer.if_state();
@@ -245,7 +245,7 @@ impl MailScope {
         let mut pending = batches(targets);
         while let Some(batch) = pending.pop() {
             if writer.is_late() {
-                refuse(&mut response.not_destroyed, batch, &try_later());
+                refuse(&mut response.not_destroyed, batch, &SetError::try_later());
                 continue;
             }
             let params = EmailDestroyParams {

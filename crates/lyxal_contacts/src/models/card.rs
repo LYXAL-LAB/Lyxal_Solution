@@ -2,8 +2,13 @@
 
 //! Contacts d'un carnet.
 
-use super::{AccessLevel, ContactsBytes, ContactsDatetime, ContactsRecordId, ExpectedEntry};
-use lyxal_surreal::SurrealValue;
+use super::{
+    AccessLevel, AccountSeen, BookPlace, BookSeq, ContactsBytes, ContactsDatetime,
+    ContactsRecordId, ExpectedEntry,
+};
+use crate::text::CardText;
+use lyxal_secrets::SealedText;
+use lyxal_surreal::{SurrealValue, ToSql};
 use std::fmt;
 
 /// Personne au nom de laquelle la session de l'hôte lit, une fois son droit contrôlé.
@@ -109,6 +114,7 @@ pub(crate) struct CardTexts {
 #[derive(Clone, SurrealValue)]
 pub(crate) struct PlacedCard {
     pub(crate) book: Option<ContactsRecordId>,
+    pub(crate) card: Option<Card>,
     pub(crate) content: Option<ContactsBytes>,
     pub(crate) sealed_key: Option<String>,
     /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
@@ -236,7 +242,7 @@ pub struct BookChanges {
 /// Paramètres de `fn::contacts_card_put`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct CardPutParams {
-    pub(crate) book: String,
+    pub(crate) book: BookPlace,
     pub(crate) name: String,
     pub(crate) card: String,
     pub(crate) uid: String,
@@ -252,10 +258,49 @@ pub(crate) struct CardPutParams {
     pub(crate) size: i64,
     pub(crate) content: ContactsBytes,
     pub(crate) sealed_key: String,
+    /// La déplace aussi dans ce carnet.
+    pub(crate) to_book: Option<BookPlace>,
+    /// Un seul `UID` dans les carnets de ce propriétaire que la personne lit.
+    pub(crate) unique_uid: Option<bool>,
     pub(crate) expected: Vec<ExpectedEntry>,
+    pub(crate) account: Option<AccountSeen>,
 }
 
-/// Contact écrit ou déplacé : son nouvel état.
+impl CardPutParams {
+    /// Range `text` sous `name` dans `book`.
+    pub(crate) fn new(
+        book: impl Into<BookPlace>,
+        name: String,
+        card: &ContactsRecordId,
+        text: CardText,
+        sealed: SealedText,
+    ) -> Self {
+        Self {
+            book: book.into(),
+            name,
+            card: card.to_sql(),
+            uid: text.uid,
+            kind: text.kind.to_string(),
+            display_name: text.display_name,
+            given: text.given,
+            surname: text.surname,
+            card_created: text.created,
+            card_updated: text.updated,
+            organization: text.organization,
+            emails: text.emails,
+            members: text.members,
+            size: i64::try_from(text.text.len()).unwrap_or(i64::MAX),
+            content: sealed.content.into(),
+            sealed_key: sealed.sealed_key,
+            to_book: None,
+            unique_uid: None,
+            expected: Vec::new(),
+            account: None,
+        }
+    }
+}
+
+/// Contact déplacé : son nouvel état.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct CardWritten {
     /// Rien n'était à cette adresse.
@@ -266,15 +311,27 @@ pub struct CardWritten {
     pub seq: i64,
 }
 
+/// Résultat de `fn::contacts_card_put`.
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct CardStored {
+    pub(crate) created: bool,
+    pub(crate) epoch: String,
+    pub(crate) seq: i64,
+    /// Carnets touchés, chacun avancé d'un numéro.
+    pub(crate) books: Vec<BookSeq>,
+}
+
 /// Paramètres de `fn::contacts_card_delete`.
 #[derive(Clone, SurrealValue)]
 pub struct CardDeleteParams {
     /// Carnet.
-    pub book: String,
+    pub book: BookPlace,
     /// Contact.
     pub name: String,
     /// États attendus.
     pub expected: Vec<ExpectedEntry>,
+    /// Compte, et son état exigé.
+    pub account: Option<AccountSeen>,
 }
 
 /// Contact supprimé.
@@ -282,6 +339,8 @@ pub struct CardDeleteParams {
 pub struct CardDeleted {
     /// Identifiant.
     pub card: ContactsRecordId,
+    /// Son carnet, avancé d'un numéro.
+    pub books: Vec<BookSeq>,
 }
 
 /// Paramètres de `fn::contacts_card_move`.

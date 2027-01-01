@@ -53,7 +53,7 @@ impl CardText {
         Some(read.await.ok()?.map_err(DavCondition::Card))
     }
 
-    fn parse(text: Vec<u8>) -> Result<Self, CardCondition> {
+    pub(crate) fn parse(text: Vec<u8>) -> Result<Self, CardCondition> {
         let cards = parse_vcards(&text, &Limits::default()).map_err(refuse)?;
         Self::of(only(cards.value)?, text, Uuid::now_v7)
     }

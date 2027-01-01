@@ -8,7 +8,6 @@
 //! les changements au lieu de sauter à `newState`.
 
 use std::future::Future;
-use std::time::Duration;
 
 use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
 use lyxal_jmap::method::SetResponse;
@@ -25,11 +24,7 @@ use super::{method_error, state, MailScope};
 use crate::error::MailError;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{JmapStates, SyncPoint};
-use lyxal_jmap::service::Call;
-
-/// Durée après laquelle aucun objet n'est commencé : la réponse part avant la fin du délai de la
-/// méthode.
-pub(super) const TIME_TO_START: Duration = Duration::from_secs(20);
+use lyxal_jmap::service::{Call, WriteError, TIME_TO_START};
 
 /// Échec d'un objet, ou de toute la méthode.
 pub(super) enum Failure {
@@ -64,11 +59,6 @@ impl Failure {
             Self::Method(error) => Err(error),
         }
     }
-}
-
-/// Peut réussir plus tard sans rien changer.
-pub(super) fn try_later() -> SetError {
-    SetError::new(SetError::RATE_LIMIT).describe("Try again later.")
 }
 
 /// Type d'objet écrit.
@@ -208,22 +198,12 @@ pub(super) async fn write<T, F>(
 where
     F: Future<Output = Result<T, LyxalSurrealError>>,
 {
-    let wrote = std::mem::replace(&mut call.wrote, true);
-    let error = match CONFLICT_REPLAY.run(attempt).await {
-        Ok(done) => return Ok(done),
-        Err(error) => error,
-    };
-    let conflict = error.is_transient_conflict();
-    let error = MailError::from(error);
-    if conflict {
-        call.wrote = wrote;
-        return Err(try_later().into());
+    match call.write(CONFLICT_REPLAY.run(attempt)).await {
+        Ok(done) => Ok(done),
+        Err(WriteError::Conflict) => Err(SetError::try_later().into()),
+        Err(WriteError::Refused(error)) => Err(refusal((*error).into())),
+        Err(WriteError::Unknown(error)) => Err(method_error(*error).into()),
     }
-    if !error.is_business() {
-        return Err(method_error(error).into());
-    }
-    call.wrote = wrote;
-    Err(refusal(error))
 }
 
 /// Refus d'une écriture qui n'a pas eu lieu : la seule table.
@@ -286,7 +266,7 @@ pub(super) fn refusal(error: MailError) -> Failure {
         }
         _ if error.is_retryable() => {
             tracing::warn!(code = %code, "JMAP : écriture remise à plus tard");
-            try_later()
+            SetError::try_later()
         }
         _ => return Failure::Method(method_error(error)),
     })

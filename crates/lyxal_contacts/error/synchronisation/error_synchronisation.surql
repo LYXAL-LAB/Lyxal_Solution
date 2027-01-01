@@ -30,3 +30,30 @@ IF !record::exists(error_definition:CONTACTS_SYNC_TOKEN_EXPIRED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONTACTS_STATE_CHANGED) THEN (
+    CREATE error_definition:CONTACTS_STATE_CHANGED CONTENT {
+        code: "CONTACTS_STATE_CHANGED",
+        module: "contacts",
+        domain: "synchronisation",
+        category: "conflict",
+        severity: "error",
+        message: "The account has changed",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Compte modifié entre-temps",
+                description: "Les carnets ou les contacts ne sont plus dans l'état exigé par l'écriture.",
+                resolution: "Synchronisez, puis recommencez."
+            },
+            en: {
+                label: "Account changed meanwhile",
+                description: "The address books or contacts are no longer in the state the write required.",
+                resolution: "Synchronise, then try again."
+            }
+        }
+    }
+) END;

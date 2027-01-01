@@ -6,6 +6,7 @@ mod completion;
 mod dav;
 mod import;
 mod jmap;
+mod jmap_set;
 mod jmap_sync;
 mod limits;
 mod maintenance;
