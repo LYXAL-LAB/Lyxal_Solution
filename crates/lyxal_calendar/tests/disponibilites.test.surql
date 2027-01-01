@@ -34,7 +34,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($name: string, $component: string, $from: datetime, $size: int) -> bool {
         RETURN fn::calendar_object_put({
             calendar: "agenda", name: $name, object: string::concat("calendar_object:", rand::string(20)), uid: $name, component: $component, size: $size,
-            starts_at: $from, ends_at: $from + 1h, recurring: false, content: <bytes> $name, sealed_key: "enc:v2:cle-a:QUJD"
+            starts_at: $from, ends_at: $from + 1h, recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> $name, sealed_key: "enc:v2:cle-a:QUJD"
         }).ok;
     };
     DEFINE FUNCTION OVERWRITE fn::essai_texts($params: object) -> object {
@@ -46,7 +46,7 @@
 -- en tant que: marie
 fn::calendar_home_open({}).ok
     AND fn::calendar_collection_create({ calendar: "chantier", timezone: "Europe/Paris" }).ok
-    AND fn::calendar_collection_create({ calendar: "perso" }).ok AND fn::calendar_collection_update({ calendar: "perso", transparent: true }).ok
+    AND fn::calendar_collection_create({ calendar: "perso" }).ok AND fn::calendar_collection_update({ calendar: "perso", availability: "none" }).ok
     AND fn::calendar_collection_create({ calendar: "taches", components: ["VTODO"] }).ok;
 
 -- test: sans réglage, un collègue répond pour ses agendas qui comptent ; inconnu et organisation voisine omis

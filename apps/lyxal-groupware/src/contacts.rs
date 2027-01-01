@@ -28,6 +28,13 @@ pub const CONTACTS_MAINTENANCE_SCHEDULE: &str = "contacts-maintenance";
 /// Intervalle entre deux passages.
 pub(crate) const CONTACTS_MAINTENANCE_EVERY: Duration = Duration::from_secs(600);
 
+/// Contacts lus par JMAP : session système de l'hôte, et textes des fiches.
+#[derive(Clone)]
+pub struct ContactsHost {
+    pub(crate) store: ContactsStore,
+    pub(crate) bodies: SealedTexts,
+}
+
 /// Service DAV des contacts. `database` : session système de l'hôte.
 pub(crate) fn service(database: &SurrealPool, bodies: &SealedTexts) -> DavService {
     let host = ContactsStore::new(database.clone());

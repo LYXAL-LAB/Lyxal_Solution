@@ -16,14 +16,13 @@ use crate::{
     models::*,
     object::{datetime, timestamp, CalendarText},
     privacy,
-    schedule::{addresses, new_object, Invitations, Planned, ScheduleSignal},
+    schedule::{addresses, ScheduleSignal},
+    writer::{ObjectWriter, PutOptions, There, WriteError, ROUNDS},
     CalendarError, CalendarStore,
 };
 use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
-    ical::Calendar as Parsed,
-    itip::Method,
     tz::Zone,
     webdav::{
         BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead, DavCondition,
@@ -43,8 +42,6 @@ use properties::Draft;
 const PAGE: usize = 1_000;
 /// Poids d'un objet au plus : une fiche et trois adresses courtes.
 const OBJECT_WEIGHT: usize = 2_048;
-/// Écritures refaites au plus quand une autre passe entre la comparaison et l'écriture.
-const ROUNDS: usize = 3;
 /// Octets d'un nom au plus, comme dans la base : rien n'existe sous un nom plus long.
 const MAX_NAME: usize = 255;
 const CONTENT_TYPE: &str = "text/calendar";
@@ -398,7 +395,7 @@ impl CalendarDav {
                 }
             };
             let mut entry = ExpectedEntry {
-                calendar: calendar.to_string(),
+                calendar: calendar.into(),
                 name,
                 ..ExpectedEntry::default()
             };
@@ -488,47 +485,46 @@ impl CalendarDav {
         &self,
         calendar: &str,
         name: &str,
-    ) -> Result<Option<Option<(CalendarObject, Vec<u8>)>>, DavFailure> {
+    ) -> Result<Option<Option<There>>, DavFailure> {
         let found = self.objects(calendar, vec![name.to_string()], true, None);
         let Some(mut found) = found.await?.filter(|found| found.level.writes()) else {
             return Ok(None);
         };
         Ok(Some(match found.items.pop() {
-            Some(one) if one.object.is_some() => {
-                Some(self.open(one, found.level, &found.addresses).await?)
+            Some(mut one) if one.object.is_some() => {
+                let announced = one.announced.take();
+                let (object, text) = self.open(one, found.level, &found.addresses).await?;
+                let writer = self.writer();
+                let there = writer.there(object, text, announced.as_ref()).await;
+                Some(there.map_err(failure)?)
             }
             _ => None,
         }))
     }
 
-    fn invitations(&self) -> Invitations {
-        Invitations {
+    fn writer(&self) -> ObjectWriter {
+        ObjectWriter {
+            user: Some(self.user.clone()),
             host: self.host.clone(),
             texts: self.bodies.clone(),
             organization: self.person.organization.clone(),
             person: self.reader(),
+            signal: self.signal.clone(),
         }
     }
 
-    /// Invitations que demande le passage de `old` à `new`, pour le propriétaire de l'agenda.
-    async fn plan(
+    /// Refus d'une écriture ou d'une suppression à `path`.
+    fn write_refusal(
         &self,
-        calendar: &str,
-        object: &CalendarRecordId,
-        old: Option<Vec<u8>>,
-        new: Option<Parsed>,
-        keep: bool,
-    ) -> Result<Result<Planned, DavCondition>, DavFailure> {
-        let planned = self
-            .invitations()
-            .plan(calendar, object, old, new, keep)
-            .await;
-        // Agenda disparu entre-temps : l'écriture le dira
-        match planned {
-            Err(error) if error.refusal() == Some("CALENDAR_NOT_FOUND") => {
-                Ok(Ok(Planned::default()))
-            }
-            other => other.map_err(failure),
+        error: WriteError,
+        path: &ResourcePath,
+        privilege: Privilege,
+        missing: WriteRefusal,
+    ) -> Result<WriteRefusal, DavFailure> {
+        match error {
+            WriteError::Condition(condition) => Ok(WriteRefusal::Condition(condition)),
+            WriteError::Unreachable => Err(DavFailure::Unwritable),
+            WriteError::Failed { error, .. } => self.refusal(error, path, privilege, missing),
         }
     }
 
@@ -545,92 +541,39 @@ impl CalendarDav {
                 DavCondition::ValidCalendarObject,
             )));
         }
-        let own = pinned(&expected, calendar, name);
+        let place = CalendarPlace::from(calendar);
+        let own = pinned(&expected, &place, name);
         let keep = expected
             .iter()
-            .any(|one| names(one, calendar, name) && one.schedule_seq.is_some());
+            .any(|one| names(one, &place, name) && one.schedule_seq.is_some());
         let mut round = 0;
         loop {
             round += 1;
-            // La clé du texte est liée à l'objet : celui qui est là, ou un nouveau. Un autre arrivé
-            // entre-temps est refusé par la base (`CALENDAR_CHANGED`).
             let there = self.replaced(calendar, name).await?;
-            let writes = there.is_some();
-            let (previous, old) = there.flatten().unzip();
-            let object = previous
-                .as_ref()
-                .map_or_else(new_object, |previous| previous.object.clone());
-            let planned = match writes {
-                true => {
-                    let new = Some(text.calendar.clone());
-                    self.plan(calendar, &object, old, new, keep).await?
+            let options = PutOptions {
+                expected: expected.clone(),
+                refused: there.is_none(),
+                keep,
+                notify: true,
+                ..PutOptions::default()
+            };
+            let there = there.flatten();
+            let writer = self.writer();
+            let written = writer.put((&place, name), &text, there.as_ref(), options);
+            let error = match written.await {
+                Ok(put) => {
+                    let unchanged = text.unchanged && put.edited.is_none();
+                    return Ok(Ok(stored(put.written, unchanged)));
                 }
-                false => Ok(Planned::default()),
-            };
-            let planned = match planned {
-                Ok(planned) => planned,
-                Err(condition) => return Ok(Err(WriteRefusal::Condition(condition))),
-            };
-            let edited = match planned.text {
-                None => None,
-                Some(edited) => {
-                    let read = CalendarText::read(edited.into_bytes()).await;
-                    match read.ok_or(DavFailure::Store)? {
-                        Ok(edited) => Some(edited),
-                        Err(condition) => return Ok(Err(WriteRefusal::Condition(condition))),
-                    }
-                }
-            };
-            let kept = edited.as_ref().unwrap_or(&text);
-            let organization = &self.person.organization;
-            let sealed = self.bodies.seal(organization, &object, &kept.text).await;
-            let sealed = sealed.map_err(failure)?;
-            let mut expected = expected.clone();
-            let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
-            if judged {
-                expected.push(compared(calendar, name, previous.as_ref()));
-            }
-            let params = ObjectPutParams {
-                calendar: calendar.to_string(),
-                name: name.to_string(),
-                object: object.to_sql(),
-                uid: kept.uid.clone(),
-                component: kept.component.to_string(),
-                size: i64::try_from(kept.text.len()).unwrap_or(i64::MAX),
-                starts_at: kept.starts_at,
-                ends_at: kept.ends_at,
-                recurring: kept.recurring,
-                alarm: kept.alarm,
-                content: sealed.content.into(),
-                sealed_key: sealed.sealed_key,
-                expected,
-                scheduling: planned.scheduling,
-                messages: planned.messages,
-                settles: planned.settles,
-                person: sends.then(|| self.reader()),
-            };
-            let session = if sends { &self.host } else { &self.user };
-            let error = match session.object_put(params).await {
-                Ok(written) => {
-                    if sends {
-                        self.signal.ring();
-                    }
-                    let unchanged = text.unchanged && edited.is_none();
-                    return Ok(Ok(stored(written, unchanged)));
-                }
-                Err(error) => CalendarError::from(error),
+                Err(error) => error,
             };
             // Comparé à un texte changé depuis, sans que le client l'interdise : à refaire
-            if judged && !own && round < ROUNDS && error.refusal() == Some("CALENDAR_CHANGED") {
+            if error.is_stale() && !own && round < ROUNDS {
                 continue;
             }
             let content = Privilege::WriteContent;
-            return Ok(Err(self.refusal(
-                error,
-                path,
-                content,
-                WriteRefusal::NoParent,
-            )?));
+            let refusal = self.write_refusal(error, path, content, WriteRefusal::NoParent)?;
+            return Ok(Err(refusal));
         }
     }
 
@@ -641,59 +584,25 @@ impl CalendarDav {
         expected: Vec<ExpectedEntry>,
         reply: bool,
     ) -> Written<()> {
-        let own = pinned(&expected, calendar, name);
+        let place = CalendarPlace::from(calendar);
+        let own = pinned(&expected, &place, name);
         let mut round = 0;
         loop {
             round += 1;
-            let there = self.replaced(calendar, name).await?;
-            let (previous, old) = there.flatten().unzip();
-            let planned = match &previous {
-                Some(there) => self.plan(calendar, &there.object, old, None, false).await?,
-                None => Ok(Planned::default()),
+            let there = self.replaced(calendar, name).await?.flatten();
+            let expected = expected.clone();
+            let writer = self.writer();
+            let deleted = writer.delete((&place, name), there.as_ref(), expected, (true, reply));
+            let error = match deleted.await {
+                Ok(()) => return Ok(Ok(())),
+                Err(error) => error,
             };
-            let mut planned = match planned {
-                Ok(planned) => planned,
-                // Une suppression n'est jamais refusée pour ce qu'elle devait annoncer
-                Err(_) => {
-                    tracing::warn!("réunion illisible supprimée sans message");
-                    Planned::default()
-                }
-            };
-            if !reply {
-                let answer = Method::Reply.as_str();
-                planned.messages.retain(|one| one.method != answer);
-            }
-            let mut expected = expected.clone();
-            let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
-            if judged {
-                expected.push(compared(calendar, name, previous.as_ref()));
-            }
-            let params = ObjectDeleteParams {
-                calendar: calendar.to_string(),
-                name: name.to_string(),
-                expected,
-                messages: planned.messages,
-                person: sends.then(|| self.reader()),
-            };
-            let session = if sends { &self.host } else { &self.user };
-            let error = match session.object_delete(params).await {
-                Ok(_) => {
-                    if sends {
-                        self.signal.ring();
-                    }
-                    return Ok(Ok(()));
-                }
-                Err(error) => CalendarError::from(error),
-            };
-            if judged && !own && round < ROUNDS && error.refusal() == Some("CALENDAR_CHANGED") {
+            if error.is_stale() && !own && round < ROUNDS {
                 continue;
             }
-            return Ok(Err(self.refusal(
-                error,
-                path,
-                Privilege::Unbind,
-                WriteRefusal::NotFound,
-            )?));
+            let unbind = Privilege::Unbind;
+            let refusal = self.write_refusal(error, path, unbind, WriteRefusal::NotFound)?;
+            return Ok(Err(refusal));
         }
     }
 
@@ -782,26 +691,15 @@ fn stored(written: ObjectWritten, unchanged: bool) -> Stored {
     }
 }
 
-fn names(entry: &ExpectedEntry, calendar: &str, name: &str) -> bool {
-    entry.calendar == calendar && entry.name.as_deref() == Some(name)
+fn names(entry: &ExpectedEntry, calendar: &CalendarPlace, name: &str) -> bool {
+    entry.calendar == *calendar && entry.name.as_deref() == Some(name)
 }
 
 /// Le logiciel n'écrit que sur la version qu'il a lue. Un `Schedule-Tag` seul n'y suffit pas : une
 /// réponse arrivée depuis fait recommencer la comparaison.
-fn pinned(expected: &[ExpectedEntry], calendar: &str, name: &str) -> bool {
+fn pinned(expected: &[ExpectedEntry], calendar: &CalendarPlace, name: &str) -> bool {
     let mut named = expected.iter().filter(|one| names(one, calendar, name));
     named.any(|one| one.seq.is_some() || one.absent == Some(true) || one.modified_at.is_some())
-}
-
-/// L'objet tel qu'il a été comparé : les messages ne valent que pour lui.
-fn compared(calendar: &str, name: &str, previous: Option<&CalendarObject>) -> ExpectedEntry {
-    ExpectedEntry {
-        calendar: calendar.to_string(),
-        name: Some(name.to_string()),
-        absent: previous.is_none().then_some(true),
-        seq: previous.map(|previous| previous.seq),
-        ..ExpectedEntry::default()
-    }
 }
 
 fn details(error: &CalendarError) -> Option<&serde_json::Value> {
@@ -970,7 +868,7 @@ impl DavStore for CalendarDav {
         };
         let params = ScheduleContextParams {
             person: self.reader(),
-            calendar: Some(calendar.to_string()),
+            calendar: Some(calendar.into()),
         };
         let found = self.host.schedule_context(params).await.map_err(failure)?;
         Ok(addresses(&found.addresses))
@@ -1209,7 +1107,11 @@ impl DavStore for CalendarDav {
             Ok(expected) => expected,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let params = CalendarDeleteParams { calendar, expected };
+        let params = CalendarDeleteParams {
+            calendar,
+            if_empty: false,
+            expected,
+        };
         Ok(match self.user.collection_delete(params).await {
             Ok(_) => Ok(()),
             Err(error) => {
@@ -1276,7 +1178,7 @@ impl DavStore for CalendarDav {
             }
             // Relu par la base dans l'écriture : un objet créé entre-temps n'est pas remplacé
             expected.push(ExpectedEntry {
-                calendar: target.0.to_string(),
+                calendar: target.0.into(),
                 name: Some(target.1.to_string()),
                 absent: Some(true),
                 ..ExpectedEntry::default()
@@ -1284,7 +1186,7 @@ impl DavStore for CalendarDav {
         }
         // La copie est celle du texte lu ici
         let read = ExpectedEntry {
-            calendar: source.0.to_string(),
+            calendar: source.0.into(),
             name: Some(source.1.to_string()),
             seq: Some(object.seq),
             epoch: Some(epoch),
@@ -1388,7 +1290,7 @@ impl DavStore for CalendarDav {
         };
         // Les propriétés inconnues sont remplacées ensemble : la liste lue ici doit encore valoir
         expected.push(ExpectedEntry {
-            calendar: calendar.calendar.clone(),
+            calendar: calendar.calendar.as_str().into(),
             modified_at: Some(calendar.modified_at),
             ..ExpectedEntry::default()
         });

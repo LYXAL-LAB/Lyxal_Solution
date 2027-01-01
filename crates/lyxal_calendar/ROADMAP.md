@@ -10,12 +10,15 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 20 — JMAP agendas et contacts | méthodes JMAP (JSCalendar et synchronisation par identifiant sont faits) ; route HTTP pour allumer les rappels d'un agenda ; plan : [`implementation_plan.md`](implementation_plan.md) | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
+| 20 — JMAP agendas et contacts | méthodes JMAP (JSCalendar, synchronisation par identifiant, recherche et écriture d'un événement sont faits) ; route HTTP pour allumer les rappels d'un agenda ; plan : [`implementation_plan.md`](implementation_plan.md) | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité (CalDAVTester, `caldav-server-tester`, litmus), essais de charge, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
 **Objectif non prouvé** : 1 000 rappels à la même minute publiés en 5 s (p95). Mesuré : 24 s en version d'essai ; la
 mesure en version optimisée est reportée au lot 20j.
+
+**Limite connue, à reprendre au lot 21** : chercher un mot dans 5 000 événements prend 3,4 s (p95) par JMAP, pour 3 s
+visées. Le temps est dans la remise des textes par la base, pas dans leur déchiffrement ni leur lecture.
 
 ## Chiffrement (décision C7)
 

@@ -21,6 +21,7 @@ mod imip_received;
 mod imip_software;
 mod imports;
 mod jmap;
+mod jmap_contacts;
 mod jmap_push;
 mod jmap_push_load;
 mod jmap_push_subscription;

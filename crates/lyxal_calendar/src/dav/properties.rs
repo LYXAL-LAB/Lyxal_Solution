@@ -4,7 +4,8 @@
 
 use super::CONTENT_TYPE;
 use crate::models::{
-    Calendar, CalendarCreateParams, CalendarUpdateParams, ExpectedEntry, StoredProperty,
+    Availability, Calendar, CalendarCreateParams, CalendarUpdateParams, ExpectedEntry,
+    StoredProperty,
 };
 use crate::object::{zone_name, MAX_ATTENDEES};
 use jiff::Timestamp;
@@ -54,7 +55,7 @@ const KNOWN: [(Known, XmlNamespace, &str, &str); 7] = [
         Known::Transparency,
         XmlNamespace::CalDav,
         "schedule-calendar-transp",
-        "transparent",
+        "availability",
     ),
 ];
 
@@ -106,7 +107,7 @@ impl Known {
             Self::Zone => calendar.timezone.as_deref().and_then(zone_text),
             Self::ZoneName => calendar.timezone.clone(),
             Self::Transparency => {
-                let kind = if calendar.transparent {
+                let kind = if calendar.availability == Availability::None {
                     "transparent"
                 } else {
                     "opaque"
@@ -206,6 +207,8 @@ fn computed(local: &'static str, calendar: &Calendar) -> PropertyValue {
 #[derive(Default)]
 pub(super) struct Draft {
     fields: CalendarUpdateParams,
+    /// Réglé plus finement que ne le dit CalDAV, qui n'a que « opaque » et « transparent ».
+    attending: bool,
     components: Option<Vec<String>>,
     stored: Vec<StoredProperty>,
     changed_stored: bool,
@@ -219,6 +222,7 @@ impl Draft {
     pub(super) fn update(calendar: &Calendar, changes: &[PropertyChange]) -> Self {
         let mut draft = Self {
             stored: calendar.properties.clone(),
+            attending: calendar.availability == Availability::Attending,
             ..Self::default()
         };
         for change in changes {
@@ -254,7 +258,7 @@ impl Draft {
             return Err(self.refused);
         }
         let params = CalendarUpdateParams {
-            calendar: calendar.to_string(),
+            calendar: Some(calendar.to_string()),
             properties: self.changed_stored.then_some(self.stored),
             expected,
             ..self.fields
@@ -278,7 +282,8 @@ impl Draft {
             description: self.fields.description,
             color: self.fields.color,
             sort_order: self.fields.sort_order,
-            transparent: self.fields.transparent,
+            availability: self.fields.availability,
+            visible: None,
             timezone: self.fields.timezone,
             properties: Some(self.stored),
             expected,
@@ -308,6 +313,8 @@ impl Draft {
         let text = value.text();
         let text = text.trim();
         self.fields.clear.retain(|cleared| cleared != field);
+        // Un choix plus fin est gardé
+        let opaque = (!self.attending).then_some(Availability::All);
         let fields = &mut self.fields;
         let taken = match known {
             // Sans nom, l'adresse en tient lieu
@@ -348,8 +355,12 @@ impl Draft {
                     let mut children = value.children.iter();
                     children.any(|child| matches!(child, XmlNode::Element(one) if one.start.name == caldav(kind)))
                 };
-                fields.transparent = Some(is("transparent"));
-                is("transparent") || is("opaque")
+                let clear = is("transparent");
+                fields.availability = match clear {
+                    true => Some(Availability::None),
+                    false => opaque,
+                };
+                clear || is("opaque")
             }
         };
         if !taken {
@@ -400,6 +411,8 @@ impl Draft {
             }
             return self.forget(name);
         };
+        // Un choix plus fin est gardé
+        let opaque = (!self.attending).then_some(Availability::All);
         let fields = &mut self.fields;
         match known {
             Known::Name => fields.name = None,
@@ -408,7 +421,7 @@ impl Draft {
             Known::Order => fields.sort_order = None,
             Known::Zone | Known::ZoneName => fields.timezone = None,
             Known::Transparency => {
-                fields.transparent = Some(false);
+                fields.availability = opaque;
                 return;
             }
         }

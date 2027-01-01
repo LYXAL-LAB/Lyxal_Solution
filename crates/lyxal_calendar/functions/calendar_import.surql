@@ -105,6 +105,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_import_item_check($v: any) -> object {
         ends_at: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE), |$x: any| object::extend(fn::validation_compare($x, $v.starts_at, "gte"), { value: $x })], required: true },
         recurring: { checks: [|$x: any| fn::validation_boolean($x)], required: true },
         alarm: { checks: [|$x: any| fn::validation_boolean($x)], default: false },
+        facts: { checks: [|$x: any| fn::calendar_facts_check($x)], required: true },
         meeting: { checks: [|$x: any| fn::validation_boolean($x)], required: true },
         content: { checks: [|$x: any| fn::validation_bytes($x, 1, 1114112)], required: true },
         sealed_key: { checks: [|$x: any| fn::validation_required_string($x, 8, 1024), |$x: any| fn::validation_starts_with($x, ["enc:v2:"], true, false)], required: true }

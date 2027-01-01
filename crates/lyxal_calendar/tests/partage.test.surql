@@ -26,7 +26,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($calendar: string, $name: string, $extra: object) -> object {
         RETURN fn::calendar_object_put(object::extend({
             calendar: $calendar, name: $name, object: string::concat("calendar_object:", rand::string(20)), uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
         }, $extra));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_partage() -> option<object> {
@@ -196,6 +196,16 @@ array::len(SELECT VALUE id FROM calendar_access WHERE in = auth_identity:autre) 
 {
     fn::calendar_home_open({});
     RETURN fn::calendar_access_grant({ calendar: "agenda", grantee: "auth_identity:autre", level: "read" }).error.code == "CALENDAR_GRANTEE_INVALID";
+};
+
+-- test: enregistrer en changeant d'agenda ne vaut que chez le même propriétaire
+-- en tant que: paul
+{
+    fn::calendar_home_open({});
+    fn::essai_put("agenda", "prete.ics", {});
+    LET $sent = fn::essai_put("agenda", "prete.ics", { to_calendar: fn::essai_partage().calendar }).error;
+    fn::calendar_object_delete({ calendar: "agenda", name: "prete.ics" });
+    RETURN $sent.code == "CALENDAR_ACCESS_DENIED" AND $sent.details.field == "to_calendar";
 };
 
 -- test: volume compté au propriétaire en entier, même quand un autre écrit

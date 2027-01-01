@@ -3,11 +3,17 @@
 //! Durées de bout en bout, base et chiffrement compris :
 //! `cargo test -p lyxal_contacts --release --test it measures -- --ignored --nocapture`.
 
-use crate::support::{bench, card};
+use crate::{
+    import::{import, jean, SKIP},
+    jmap::Jmap,
+    support::{bench, bench_on, card},
+    sync::BOOK,
+};
 use lyxal_contacts::{
     models::{AccessGrantParams, AccessLevel, CompleteParams, PersonRef, SharedListParams},
     ContactsStore,
 };
+use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
 const COUNT: usize = 2_000;
@@ -112,5 +118,104 @@ async fn a_book_of_two_thousand_cards() {
             spent.push(start.elapsed());
         }
         show(&format!("complétion « {text} » ({person})"), spent);
+    }
+}
+
+/// Une requête JMAP, connexion à la base comprise : ouverture des comptes, méthode, réponse écrite.
+/// `LYXAL_BASE=ws://127.0.0.1:8000` mesure un serveur, sur son propre moteur.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "mesure, en version optimisée"]
+async fn jmap_reads_of_ten_thousand_cards() {
+    let base = std::env::var("LYXAL_BASE").unwrap_or_else(|_| "mem://".to_string());
+    let bench = bench_on(&base).await;
+    let jean = jean(&bench).await;
+    let file: String = (0..10_000)
+        .map(|number| {
+            let note = format!("NOTE:{}\r\nEND:VCARD", "x".repeat(700));
+            let name = format!("Nom{} Prénom{number}", number % 97);
+            card(&format!("n{number}"), &name).replace("END:VCARD", &note)
+        })
+        .collect();
+    assert_eq!(
+        import(&bench, &jean, SKIP, file.as_bytes()).await.total,
+        10_000
+    );
+    for number in 1..50 {
+        let headers = [("content-type", "application/xml")];
+        let made = jean
+            .send("MKCOL", &format!("b{number}/"), &headers, BOOK)
+            .await;
+        assert_eq!(made.status, 201, "{}", made.body);
+    }
+    let jmap = Jmap::new(&bench);
+    let account = |mut arguments: Value| {
+        arguments["accountId"] = json!("jean");
+        arguments
+    };
+    let all = account(json!({ "limit": 500 }));
+    let first = jmap.call(&jean, "ContactCard/query", all).await;
+    let (ids, state) = (&first["ids"], &first["queryState"]);
+    let sort = json!([{ "property": "name/surname" }, { "property": "updated" }]);
+    let text = "zzz";
+    for (name, method, arguments, times) in [
+        ("500 fiches", "ContactCard/get", json!({ "ids": ids }), 30),
+        (
+            "500 fiches, sans texte",
+            "ContactCard/get",
+            json!({ "ids": ids, "properties": ["id"] }),
+            30,
+        ),
+        (
+            "rien de neuf",
+            "ContactCard/changes",
+            json!({ "sinceState": state }),
+            100,
+        ),
+        (
+            "page neuve de 500",
+            "ContactCard/changes",
+            json!({ "sinceState": "1" }),
+            20,
+        ),
+        ("50 carnets", "AddressBook/get", json!({ "ids": null }), 50),
+        (
+            "toutes, triées",
+            "ContactCard/query",
+            json!({ "sort": sort }),
+            30,
+        ),
+        (
+            "par nom",
+            "ContactCard/query",
+            json!({ "filter": { "name": "nom12" } }),
+            30,
+        ),
+        (
+            "note, refusée",
+            "ContactCard/query",
+            json!({ "filter": { "note": text } }),
+            5,
+        ),
+        (
+            "note, 1 030 textes",
+            "ContactCard/query",
+            json!({ "filter": { "note": text, "name": "nom1" } }),
+            5,
+        ),
+    ] {
+        let mut spent = Vec::new();
+        for _ in 0..times {
+            let start = Instant::now();
+            let answer = jmap.call(&jean, method, account(arguments.clone())).await;
+            spent.push(start.elapsed());
+            let refused = name.ends_with("refusée");
+            assert_eq!(
+                answer["type"].is_string(),
+                refused,
+                "{name} {}",
+                answer["type"]
+            );
+        }
+        show(&format!("{method}, {name}"), spent);
     }
 }

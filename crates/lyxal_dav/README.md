@@ -23,7 +23,7 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `itip` | Invitations (RFC 5546, RFC 6638), sans base ni réseau. `Scheduling::changes` compare deux versions d'un événement et rend les messages à envoyer, les dates touchées pour chaque invité (`Changes::rescheduled`) et le texte à ranger ; `Scheduling::receive` applique un message reçu, sans effet s'il est rejoué ou dépassé ; `Scheduling::proposal` compose une contre-proposition ou son refus (`COUNTER`, `DECLINECOUNTER`) ; `Scheduling::keep_answers` reprend dans un texte reçu les réponses rangées. L'appelant vérifie l'expéditeur |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `CardFile` (fichier à importer, une carte à la fois) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
 | `jscontact` | JSContact 1.0 ↔ vCard (RFC 9553, 9554, 9555). `CardView::read` : l'objet complet d'une carte, 2.1, 3.0 ou 4.0 ; `public_object` : sans `vCardProps`, `vCardParams` ni `vCardName` ; `edits` : les seules lignes à changer pour que le texte dise l'objet modifié ; `public_edits` : de même, depuis l'objet qu'un client a tiré de `public_object` ; `apply_patch` : `PatchObject`, tout ou rien ; `write_card` : carte 4.0 neuve ; `CardPhotos` : images sorties de l'objet et remises, par `blobId` |
-| `jscalendar` | JSCalendar 2.0 ↔ iCalendar (`draft-ietf-calext-jscalendarbis-25`, `draft-ietf-calext-jscalendar-icalendar-33`). `EventView::read` : un `Event` par `UID`, série et exceptions comprises (`recurrenceOverrides`), ou une exception reçue sans sa série ; `public_object` : sans `iCalendar`, à aucun niveau ; `fixed_dates` : pourquoi l'objet ne dit pas toutes les dates de la série ; `edits` : les seules lignes à changer, exceptions comprises ; `write_event` : agenda neuf d'un seul événement |
+| `jscalendar` | JSCalendar 2.0 ↔ iCalendar (`draft-ietf-calext-jscalendarbis-25`, `draft-ietf-calext-jscalendar-icalendar-33`). `EventView::read` : un `Event` par `UID`, série et exceptions comprises (`recurrenceOverrides`), ou une exception reçue sans sa série ; `public_object` : sans `iCalendar`, à aucun niveau ; `fixed_dates` : pourquoi l'objet ne dit pas toutes les dates de la série ; `edits` : les seules lignes à changer, exceptions comprises ; `write_event` : agenda neuf d'un seul événement. Date par date : `occurrences` (celles d'une fenêtre, désignées par `RecurrenceKey`), `occurrences_at` (l'événement entier d'une date), `with_occurrences` (la série dont des dates changent, à remettre à `edits`), `exceptions`, `add_instance` et `remove_instance` (dates sans leur série), `restrict` (ce qu'autrui voit d'un événement privé), `set_instants` (`utcStart`, `utcEnd`), `is_valid` (valeur d'une propriété), `has_icalendar` |
 | `json` | Commun aux conversions JSON : `JsonLimits`, `ConvertError` (nom de propriété pour `invalidProperties`, jamais dans un `Debug`), `Blobs` (photos et clés rangées ailleurs ; `NoBlobs` les garde en `data:`) |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
 | `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `If-Schedule-Tag-Match`, `Overwrite`, `Prefer`, `Schedule-Reply`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_mkcalendar`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus, conditions de CalDAV comprises. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
@@ -237,7 +237,7 @@ le code :
 | Requêtes WebDAV de CalDAVTester (hors dépôt) | `LYXAL_DAV_CORPUS=$PWD/.sources/caldavtester/Resource cargo test -p lyxal_dav --test webdav_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
 | Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test jscontact_measures --test jscalendar_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `jscontact_read`, `jscontact_write`, `jscalendar_read`, `jscalendar_write`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `jscontact_read`, `jscontact_write`, `jscalendar_read`, `jscalendar_write`, `jscalendar_occurrence`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
 ### Relevés de décembre 2026
 
@@ -314,6 +314,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
 | `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
 | `ical_merge` (six minutes) | 1,2 million | `jscontact_read`, `jscontact_write` (machine chargée) | 45 000 et 132 000 |
+| `jscalendar_occurrence` (dix minutes, machine chargée) | 0,25 million | | |
 | `jscalendar_read` (dix minutes) | 0,6 million | `jscalendar_write` (dix minutes, machine chargée) | 0,15 million |
 
 Dix minutes de plus le 31 décembre 2026 sur les quatre cibles JSON, machine chargée, dictionnaire compris : 0,40 et 0,23
@@ -353,6 +354,8 @@ de trois passages)
 | Série de 500 exceptions (281 Kio) lue en JSCalendar | 12 ms | 20 ms |
 | Titre changé d'un événement courant (médiane 55 à 106 µs) ; créé depuis son objet | 0,16 ms ; 0,44 ms | 100 µs, **non tenu** au 95ᵉ centile |
 | Titre changé d'une série de 500 exceptions qui le partagent, 501 lignes (médiane 17 à 26 ms) | 27 ms | 20 ms, **non tenu** au 95ᵉ centile |
+| Un mois lu date par date dans une série de 500 exceptions | 0,4 ms | — |
+| Une date de cette série lue ; renommée | 0,6 ms ; 12 ms | — |
 | Pire écriture JSCalendar trouvée (série de 281 Kio créée depuis son objet) | 50 ms | — |
 | `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
 | Réponse de 5 000 ressources écrite | 3 ms | — |

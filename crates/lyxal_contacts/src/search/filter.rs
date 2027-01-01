@@ -2,31 +2,23 @@
 
 //! Filtre d'une recherche, jugé sur ce qui est en clair, puis sur le texte ouvert.
 
-use super::words::{fold, Words};
 use crate::{
     models::{ContactsRecordId, LightCard},
     text::{bare, timestamp, MAX_CHARS, MAX_EMAILS, MAX_MEMBERS},
 };
 use jiff::Timestamp;
-use lyxal_dav::vcard::CardKind;
+use lyxal_dav::{
+    query::{fold, Filter, Words},
+    vcard::CardKind,
+};
 use serde_json::{Map, Value};
 use std::fmt;
 
 /// Objet JSContact.
 pub(super) type Object = Map<String, Value>;
 
-/// Conditions liées entre elles.
-#[derive(Debug, Clone)]
-pub enum CardFilter {
-    /// Toutes ; vraie si elle est vide.
-    All(Vec<CardFilter>),
-    /// Au moins une.
-    Any(Vec<CardFilter>),
-    /// Aucune.
-    None(Vec<CardFilter>),
-    /// Une condition.
-    Is(CardCondition),
-}
+/// Filtre d'une recherche.
+pub type CardFilter = Filter<CardCondition>;
 
 /// Condition d'une recherche (RFC 9610 §3.3.1).
 #[derive(Clone)]
@@ -97,44 +89,10 @@ pub enum CardField {
     Note,
 }
 
-impl CardFilter {
-    /// Réponse du filtre ; sans objet, `None` si seul le texte peut trancher. L'objet ne change
-    /// jamais une réponse donnée sans lui.
-    pub(super) fn judge(&self, card: &LightCard, object: Option<&Object>) -> Option<bool> {
-        let any = |all: &[Self], wanted: bool| {
-            let mut unsure = false;
-            for one in all {
-                match one.judge(card, object) {
-                    Some(answer) if answer == wanted => return Some(true),
-                    Some(_) => {}
-                    None => unsure = true,
-                }
-            }
-            (!unsure).then_some(false)
-        };
-        match self {
-            Self::All(all) => any(all, false).map(|refused| !refused),
-            Self::Any(all) => any(all, true),
-            Self::None(all) => any(all, true).map(|found| !found),
-            Self::Is(condition) => condition.judge(card, object),
-        }
-    }
-
-    /// Première condition que toute fiche trouvée remplit, parmi celles que `pick` reconnaît.
-    pub(super) fn required<'f, T>(
-        &'f self,
-        pick: &impl Fn(&'f CardCondition) -> Option<T>,
-    ) -> Option<T> {
-        match self {
-            Self::All(all) => all.iter().find_map(|one| one.required(pick)),
-            Self::Is(condition) => pick(condition),
-            Self::Any(_) | Self::None(_) => None,
-        }
-    }
-}
-
 impl CardCondition {
-    fn judge(&self, card: &LightCard, object: Option<&Object>) -> Option<bool> {
+    /// Réponse ; sans objet, `None` si seul le texte peut trancher. L'objet ne change jamais une
+    /// réponse donnée sans lui.
+    pub(super) fn judge(&self, card: &LightCard, object: Option<&Object>) -> Option<bool> {
         let created = card.created.as_ref().and_then(timestamp);
         let updated = card.updated.as_ref().and_then(timestamp);
         Some(match self {

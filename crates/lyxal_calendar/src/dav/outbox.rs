@@ -40,6 +40,7 @@ impl CalendarDav {
             let calendars = one.calendars.into_iter().map(|one| BusyCalendar {
                 key: one.calendar.to_sql(),
                 zone: one.timezone.as_deref().and_then(Zone::iana),
+                attending: one.attending,
             });
             let person = BusyPerson {
                 addresses: addresses(&one.addresses),
@@ -61,7 +62,7 @@ impl CalendarDav {
         let mut round = 0;
         loop {
             round += 1;
-            let error = match self.invitations().propose(asked).await {
+            let error = match self.writer().invitations().propose(asked).await {
                 Ok(done) => {
                     if matches!(done, Proposed::Sent { .. }) {
                         self.signal.ring();

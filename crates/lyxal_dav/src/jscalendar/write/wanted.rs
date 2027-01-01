@@ -13,7 +13,7 @@ use crate::{
 use serde_json::Value as Json;
 use std::{borrow::Cow, collections::BTreeSet};
 
-pub(super) const OVERRIDES: &str = "recurrenceOverrides";
+pub(in crate::jscalendar) const OVERRIDES: &str = "recurrenceOverrides";
 const START: &str = "start";
 
 /// Propriétés écrites ensemble.
@@ -38,7 +38,7 @@ const CONSTANT: [&str; 6] = [
     "recurrenceIdTimeZone",
 ];
 
-pub(super) struct Wanted<'w> {
+pub(in crate::jscalendar) struct Wanted<'w> {
     pub old: &'w Object,
     pub new: Object,
     pub limits: &'w JsonLimits,
@@ -189,7 +189,7 @@ impl<'w> Wanted<'w> {
 }
 
 /// Fait d'une série l'une de ses dates.
-fn occurrence(
+pub(in crate::jscalendar) fn occurrence(
     object: &mut Object,
     key: &str,
     patch: Option<Cow<'_, Object>>,
@@ -301,6 +301,11 @@ fn restore(old: &Object, new: &mut Object) {
             }
         }
     }
+}
+
+/// Recopie les `iCalendar` qu'une occurrence voulue ne dit pas.
+pub(in crate::jscalendar) fn restore_occurrence(old: &Object, new: &mut Object) {
+    copy(old, new, false);
 }
 
 /// Recopie tous les `iCalendar`.

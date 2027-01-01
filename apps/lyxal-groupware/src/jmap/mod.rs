@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! JMAP de l'hôte (README, §4 terdecies) : le courrier sur l'écoute HTTPS `super::net::https`,
-//! pour le seul nom `jmap.host`. HTTP et WebSocket seulement ; les méthodes sont dans `lyxal_mail::jmap`.
+//! JMAP de l'hôte (README, §4 terdecies) : le courrier, et les contacts en lecture, sur l'écoute
+//! HTTPS `super::net::https`, pour le seul nom `jmap.host`. HTTP et WebSocket seulement ; les
+//! méthodes sont dans `lyxal_mail::jmap` et `lyxal_contacts::jmap`.
 //!
 //! | Adresse | Rôle |
 //! | :--- | :--- |
@@ -21,6 +22,7 @@ mod push;
 mod web_socket;
 
 use crate::config::JmapSection;
+use crate::contacts::ContactsHost;
 use crate::error::JMAP_UNAVAILABLE;
 use crate::login::{AppLogins, UserSession};
 use crate::web::body::{self, whole, Cut, Reception, BODY_TIMEOUT, CHUNK};
@@ -33,9 +35,12 @@ use axum::response::{IntoResponse, Response};
 use error::JmapError;
 use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
+use lyxal_contacts::jmap::ContactsJmap;
 use lyxal_jmap::error::RequestError;
 use lyxal_jmap::request::{CoreLimits, Request as JmapRequest};
-use lyxal_jmap::service::{request_weight, Download, JmapServer, JmapUrls, Login, Meter};
+use lyxal_jmap::service::{
+    request_weight, Download, JmapServer, JmapService, JmapUrls, Login, Meter,
+};
 use lyxal_mail::changes::ChangeHub;
 use lyxal_mail::jmap::{MailJmap, MailParts};
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass, MemoryReservation};
@@ -76,6 +81,7 @@ pub(crate) struct JmapSite {
     max_response_bytes: u64,
     server: Arc<JmapServer>,
     mail: MailJmap,
+    contacts: Option<ContactsJmap>,
     /// Places de téléversement de chaque compte.
     uploads: Arc<AccountLimits>,
     push: Push,
@@ -165,6 +171,7 @@ impl JmapSite {
         logins: AppLogins,
         budget: MemoryBudget,
         parts: MailParts,
+        contacts: Option<ContactsHost>,
         hub: ChangeHub,
     ) -> Self {
         let host = host.to_ascii_lowercase();
@@ -183,7 +190,13 @@ impl JmapSite {
             ),
             web_socket: format!("wss://{host}{WEB_SOCKET}"),
         };
-        let server = JmapServer::new(vec![Arc::new(mail.clone())], limits, urls);
+        let contacts = contacts.map(|host| ContactsJmap::new(host.store, host.bodies, limits));
+        // Le courrier d'abord : il donne son identifiant au compte personnel
+        let mut services: Vec<Arc<dyn JmapService>> = vec![Arc::new(mail.clone())];
+        if let Some(contacts) = &contacts {
+            services.push(Arc::new(contacts.clone()));
+        }
+        let server = JmapServer::new(services, limits, urls);
         let metrics = Arc::new(WebMetrics::new("JMAP", JMAP_UNAVAILABLE.code));
         Self {
             push: Push::new(section, hub, budget.clone(), metrics.clone()),
@@ -202,6 +215,7 @@ impl JmapSite {
             max_response_bytes: section.max_response_bytes,
             server: Arc::new(server),
             mail,
+            contacts,
             // La cadence est celle des requêtes, comptée à l'entrée
             uploads: Arc::new(AccountLimits::new(
                 u32::try_from(limits.max_concurrent_upload).unwrap_or(u32::MAX),
@@ -220,6 +234,7 @@ impl JmapSite {
     pub(crate) fn snapshot(&self) -> BTreeMap<String, u64> {
         let mut values = self.metrics.snapshot();
         values.extend(self.mail.snapshot());
+        values.extend(self.contacts.iter().flat_map(ContactsJmap::snapshot));
         values.extend(self.push.hub.snapshot());
         values.insert("push.open".into(), self.push.open().into());
         values

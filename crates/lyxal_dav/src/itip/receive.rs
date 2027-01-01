@@ -9,7 +9,9 @@ use super::{
     Applied, ItipError, Method, Received, Scheduling,
 };
 use crate::{
-    ical::{parse_calendar, Calendar, ComponentKind, DateTime, Entry, Property, Value},
+    ical::{
+        classification, parse_calendar, Calendar, ComponentKind, DateTime, Entry, Property, Value,
+    },
     recur::{expand, Occurrence, Window},
     text::{ContentLine, Edit, LineId, Param},
     tz::ZoneResolver,
@@ -177,7 +179,8 @@ impl Scheduling<'_> {
     }
 
     /// Écrit un composant reçu, avec ce que le titulaire avait ajouté au sien : rappels, temps
-    /// occupé, couleur. Sa réponse est gardée si les dates n'ont pas changé.
+    /// occupé, couleur. La classe reste la sienne, publique ou non : l'organisateur ne choisit pas
+    /// ce que montre l'agenda d'un autre (draft-ietf-jmap-calendars-36 §5.9). Sa réponse est gardée si les dates n'ont pas changé.
     fn receive_part(
         &self,
         draft: &mut Draft<'_>,
@@ -207,6 +210,13 @@ impl Scheduling<'_> {
             .filter(|entry| personal(entry))
             .map(Entry::name)
             .collect();
+        let parts = stored.map(|(view, _)| view.parts.values());
+        let strictest = parts.into_iter().flatten().map(|part| part.component);
+        let strictest = strictest.max_by_key(|component| classification(component));
+        let class = strictest.into_iter();
+        let mut class: Vec<&Entry> = class
+            .flat_map(|component| component.entries_named(&Property::Class))
+            .collect();
         let calendar = message.calendar;
         let kind = part.component.kind();
         draft.boundary("BEGIN", kind)?;
@@ -218,6 +228,12 @@ impl Scheduling<'_> {
             }
         }
         for entry in part.component.entries() {
+            if let Some((view, _)) = stored.filter(|_| *entry.name() == Property::Class) {
+                for entry in class.drain(..) {
+                    draft.entry(view.calendar, entry)?;
+                }
+                continue;
+            }
             if own.contains(entry.name()) {
                 continue;
             }
@@ -230,6 +246,11 @@ impl Scheduling<'_> {
                     draft.entry(calendar, &entry.detached())?;
                 }
                 None => draft.entry(calendar, entry)?,
+            }
+        }
+        if let Some((view, _)) = stored {
+            for entry in class {
+                draft.entry(view.calendar, entry)?;
             }
         }
         if let (Some(mine), Some((view, _))) = (mine, stored) {

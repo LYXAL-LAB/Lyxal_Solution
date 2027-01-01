@@ -127,6 +127,22 @@ impl CalendarStore {
         self.call_fn("calendar_account_changes", params).await
     }
 
+    /// `fn::calendar_object_scan`.
+    pub async fn object_scan(&self, params: ObjectScanParams) -> Call<EventPage> {
+        self.call_fn("calendar_object_scan", params).await
+    }
+
+    /// `fn::calendar_object_find`.
+    pub(crate) async fn object_find(&self, params: EventFindParams) -> Call<FoundEvents> {
+        self.call_fn("calendar_object_find", params).await
+    }
+
+    /// `fn::calendar_personal_set`.
+    pub(crate) async fn personal_set(&self, params: PersonalSetParams) -> Call<PersonalWritten> {
+        self.call_fn_replayed(REPLAY, "calendar_personal_set", params)
+            .await
+    }
+
     /// `fn::calendar_object_put`.
     pub(crate) async fn object_put(&self, params: ObjectPutParams) -> Call<ObjectWritten> {
         self.call_fn_replayed(REPLAY, "calendar_object_put", params)

@@ -330,6 +330,7 @@ fn https_worker(
                 filters: config.sieve.enabled,
                 push: host.push.clone(),
             },
+            config.jmap.contacts.then(|| host.contacts.clone()),
             host.changes.clone(),
         );
         Some(Arc::new(site))

@@ -177,6 +177,8 @@ pub struct JmapSection {
     /// Réseaux des répartiteurs, depuis lesquels l'en-tête PROXY est exigé (décision G9).
     pub proxy_networks: Vec<IpNetwork>,
     pub requests_per_minute_per_account: u32,
+    /// Contacts servis en JMAP, en lecture (faux par défaut).
+    pub contacts: bool,
     /// Annoncées aux clients (`maxConcurrentRequests`).
     pub concurrent_requests_per_account: u32,
     /// Mémoire d'une requête et de sa réponse, en octets (16 Mio à 256 Mio).
@@ -202,6 +204,7 @@ impl Default for JmapSection {
             bind: Vec::new(),
             host: None,
             proxy_networks: Vec::new(),
+            contacts: false,
             requests_per_minute_per_account: 600,
             concurrent_requests_per_account: 4,
             max_response_bytes: 32 * 1024 * 1024,

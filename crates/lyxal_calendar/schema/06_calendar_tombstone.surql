@@ -48,6 +48,17 @@ DEFINE FIELD OVERWRITE create_seq ON TABLE calendar_tombstone
     READONLY
     COMMENT "Son numéro d'arrivée dans l'agenda : dit si un client l'avait reçu";
 
+DEFINE FIELD OVERWRITE instance ON TABLE calendar_tombstone
+    TYPE option<string>
+    READONLY
+    COMMENT "Date partie d'un objet reçu sans sa série ; absent : l'événement entier";
+
+DEFINE FIELD OVERWRITE secret ON TABLE calendar_tombstone
+    TYPE bool
+    DEFAULT false
+    READONLY
+    COMMENT "Événement secret : seul le propriétaire apprend son départ";
+
 DEFINE FIELD OVERWRITE seq ON TABLE calendar_tombstone
     TYPE int
     ASSERT $value >= 1

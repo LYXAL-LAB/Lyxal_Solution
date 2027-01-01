@@ -621,6 +621,42 @@ fn message_to(to: &str, old: Option<&Calendar>, new: Option<&Calendar>) -> Strin
     all.next_back().unwrap().text
 }
 
+/// draft-ietf-jmap-calendars-36 §5.9 : la classe de la copie est celle de son titulaire.
+#[test]
+fn an_update_never_changes_the_class_its_guest_chose() {
+    let said = |title: &str, class: &str| {
+        let class = match class {
+            "" => String::new(),
+            class => format!("\nCLASS:{class}"),
+        };
+        let title = format!("SUMMARY:{title}{class}");
+        meeting(&SINGLE.replace("SUMMARY:Réunion", &title))
+    };
+    for (mine, theirs) in [
+        ("CONFIDENTIAL", ""),
+        ("CONFIDENTIAL", "PUBLIC"),
+        ("X-DIRECTION", "PUBLIC"),
+        ("", "CONFIDENTIAL"),
+    ] {
+        let first = said("Réunion", mine);
+        let invitation = message_to(CLAIRE, None, Some(&first));
+        let copy = receive(CLAIRE, None, &invitation, ANNE);
+        let copy = stored(copy, Received::Invitation);
+        let again = receive(CLAIRE, Some(&copy), &invitation, ANNE);
+        assert_eq!(again, Ok(Applied::Unchanged));
+
+        let update = message_to(CLAIRE, Some(&first), Some(&said("Point", theirs)));
+        let copy = stored(
+            receive(CLAIRE, Some(&copy), &update, ANNE),
+            Received::Update,
+        );
+        let copy = text(&copy);
+        has(&copy, &["SUMMARY:Point"]);
+        let class = copy.lines().find_map(|line| line.strip_prefix("CLASS:"));
+        assert_eq!(class.unwrap_or_default(), mine, "{copy}");
+    }
+}
+
 #[test]
 fn an_invitation_is_stored_then_updated_with_what_its_guest_added() {
     let first = meeting(SINGLE);

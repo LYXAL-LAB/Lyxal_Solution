@@ -46,6 +46,22 @@ impl ContactsError {
             Self::Interrupted => "INTERRUPTED".to_string(),
         }
     }
+
+    /// Vrai si le même appel, refait plus tard, peut aboutir.
+    pub fn is_retryable(&self) -> bool {
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Call(LyxalCallError::Business(refusal)) => refusal.retryable,
+                LyxalSurrealError::Call(_) => false,
+                other => {
+                    other.is_transient_conflict()
+                        || other.transport_info().is_some_and(|info| info.retryable)
+                }
+            },
+            Self::Secrets(error) => error.is_retryable(),
+            Self::Interrupted => false,
+        }
+    }
 }
 
 impl From<LyxalSurrealError> for ContactsError {

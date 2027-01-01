@@ -32,6 +32,8 @@ pub(in crate::webdav) struct BusyTimes {
     undated: usize,
     /// Adresses de la personne : sa réponse à une invitation compte.
     person: Vec<Address>,
+    /// Seules comptent les réunions auxquelles elle participe.
+    attending: bool,
     /// Hors des heures de travail.
     away: Line,
 }
@@ -67,6 +69,7 @@ impl BusyTimes {
             tentative: Vec::new(),
             undated: 0,
             person: Vec::new(),
+            attending: false,
             away: Line::new((start, end)),
         }
     }
@@ -82,9 +85,11 @@ impl BusyTimes {
         Self { person, ..self }
     }
 
-    /// Fuseau des heures flottantes des objets suivants.
-    pub(in crate::webdav) fn place(&mut self, zone: Zone) {
+    /// Pour les objets suivants : fuseau des heures flottantes, et s'il faut n'y compter que les
+    /// réunions auxquelles la personne participe.
+    pub(in crate::webdav) fn place(&mut self, zone: Zone, attending: bool) {
         self.zone = zone;
+        self.attending = attending;
     }
 
     pub(in crate::webdav) fn budget(&self) -> &Budget {
@@ -108,6 +113,7 @@ impl BusyTimes {
             let start = one.start.timestamp.max(self.start);
             let end = one.end.timestamp.min(self.window.end);
             let component = calendar.component(one.component);
+            let component = component.filter(|one| !self.attending || attends(one, &self.person));
             let times = match component.and_then(|one| occupies(one, &self.person)) {
                 Some(Occupied::Surely) => &mut self.sure,
                 Some(Occupied::Maybe) => &mut self.tentative,
@@ -240,6 +246,16 @@ pub fn occupies(component: &Component, person: &[Address]) -> Option<Occupied> {
         _ if unsure => Some(Occupied::Maybe),
         _ => Some(Occupied::Surely),
     }
+}
+
+/// Une ligne `ATTENDEE` de `person` dit oui, ou peut-être.
+fn attends(component: &Component, person: &[Address]) -> bool {
+    component.entries_named(&Property::Attendee).any(|entry| {
+        let mine = entry.address().is_some_and(|one| person.contains(&one));
+        let answer = entry.param("PARTSTAT").unwrap_or_default();
+        let yes = ["ACCEPTED", "TENTATIVE"];
+        mine && yes.iter().any(|one| answer.eq_ignore_ascii_case(one))
+    })
 }
 
 fn merged(mut times: Vec<(Timestamp, Timestamp)>) -> impl Iterator<Item = (Timestamp, Timestamp)> {
