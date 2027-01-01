@@ -81,11 +81,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_change_states($params: object) {
     -- Par identifiant : le coût suit les comptes demandés, jamais la table
     LET $ids = $p.accounts;
     LET $objects = $ids.map(|$id| fn::mail_object_state_key($id));
+    LET $accounts = (SELECT id, tenant, modseq, states, used_bytes, quota_bytes FROM $ids);
     RETURN fn::result_ok({
-        accounts: (SELECT id, modseq, states, used_bytes, quota_bytes FROM $ids),
-        objects: (SELECT id, identity, submission, vacation, sieve FROM $objects)
+        accounts: $accounts,
+        objects: (SELECT id, identity, submission, vacation, sieve FROM $objects),
+        limits: array::distinct($accounts.tenant).map(|$one| { tenant: $one, quota_bytes: fn::mail_settings_effective({ tenant: $one }).default_quota_bytes })
     });
-} COMMENT "États de comptes relus par le worker des notifications quand une requête LIVE a manqué ({ accounts : 1 à 500 }) : { accounts : [{ id, modseq, states, used_bytes, quota_bytes (limite propre) }], objects : [{ id (clé du compte), identity, submission, vacation, sieve }] }, les mêmes colonnes que ses requêtes LIVE ; un compte absent n'est pas rendu, un compte sans fiche d'états n'a pas d'objects. Droit : session système, compte de service";
+} COMMENT "États de comptes relus par le worker des notifications ({ accounts : 1 à 500 }) : { accounts : [{ id, tenant, modseq, states, used_bytes, quota_bytes (limite propre) }], objects : [{ id (clé du compte), identity, submission, vacation, sieve }], limits : [{ tenant, quota_bytes (limite de l'organisation pour un compte sans limite propre ; NONE : aucune) }] }, les numéros de ses requêtes LIVE et les limites que rien n'annonce ; un compte absent n'est pas rendu, un compte sans fiche d'états n'a pas d'objects. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_mailboxes

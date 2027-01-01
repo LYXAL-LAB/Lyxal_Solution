@@ -80,6 +80,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
 | `mail_identity` | Identités d'envoi d'un compte (adresse fixe, nom, `reply_to`, `bcc`, deux signatures), automatiques ou créées par la personne (sous-lot 12f) : voir « État actuel : identités et envoi JMAP » |
 | `mail_object_state` | Une fiche par compte : numéros d'état `identity`, `submission`, `vacation` et `sieve` (sous-lots 12f et 12g), à part de celui du compte pour que l'issue d'un envoi ne gêne ni les remises ni IMAP |
+| `mail_push_subscription`, `mail_push_account` | Abonnements d'appareils aux notifications application fermée (sous-lot 12i), adresse et clés scellées ; créations récentes d'un compte |
 | `mail_vacation` | Réponse d'absence d'un compte (sous-lot 12g), une fiche au plus : voir « État actuel : absence et scripts par JMAP » |
 | `mail_upload_account` | Une fiche par compte, écrite à chaque réservation d'un téléversement : deux réservations simultanées ne comptent jamais la même place |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
@@ -165,6 +166,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
+| Notifications application fermée (session système) | `mail_push_subscription_list`, `_create`, `_update`, `_delete` ; worker : `mail_push_sweep`, `_claim`, `_record`, `_revoke`, `_purge` |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
 
 Toutes : `$params: object`, entrées par le moteur de `lyxal_core` (`fn::validation_fields_execute`
@@ -211,9 +213,9 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-96 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+111 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY`,
-`MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SIEVE_VERSION_CONFLICT` et `MAIL_SPAM_LEASE_LOST` à réessayer), dont 10 pour l'anti-spam (thème `antispam`, § « État actuel : anti-spam, socle SurrealQL »), 10 pour les filtres
+`MAIL_PUSH_RATE_LIMITED`, `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SIEVE_VERSION_CONFLICT` et `MAIL_SPAM_LEASE_LOST` à réessayer), dont 10 pour l'anti-spam (thème `antispam`, § « État actuel : anti-spam, socle SurrealQL »), 10 pour les filtres
 Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`), 4 pour les rapports reçus et 2 pour MTA-STS (thème
 `rapports`, § « État actuel : rapports reçus » et « État actuel : MTA-STS et collecte TLS ») et 8
 pour la réception :
@@ -2292,17 +2294,18 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
 * **Aucune perte.** La connexion s'abonne, puis lit ses états. Un client qui rend un identifiant
   différent des états présents, ou illisible, est prévenu aussitôt ; identique, il ne reçoit rien.
 * **Regroupement** : 100 ms, puis un message par seconde au plus et par connexion.
-* **Droits** : relus au nom de la personne toutes les 30 s, décalées au hasard. Refusés, ils le sont une
-  seconde fois avec un jeton neuf, puis la connexion se ferme. Un compte supprimé la ferme aussitôt.
-  Une base injoignable ne ferme rien avant 5 minutes. Les connexions d'une même session partagent
-  un seul contrôle réussi (jamais deux sessions d'un même mot de passe : l'une peut être révoquée sans
-  l'autre) ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
-* **Aucune session de base gardée** : la connexion en demande une à chaque contrôle et à chaque requête.
+* **Droits** : le worker contrôle ensemble les sessions de toutes les connexions du nœud, toutes les 30 s,
+  par lots de 500 (`fn::auth_app_password_permitted`, session système). Session, mot de passe, identité,
+  adhésion, politique ou permission perdus : les connexions de cette session se ferment, et elles seules
+  (jamais celles d'une autre session du même mot de passe). Un compte supprimé ferme aussitôt. Une base
+  injoignable ne ferme rien avant 5 minutes. Une requête du WebSocket refusée demande un contrôle immédiat.
+* **Aucune session de base gardée** : seule une requête du WebSocket en demande une, le temps de sa réponse.
   Leur nombre est borné par nœud (`lyxal_host::persons`) ; une connexion IMAP garde la sienne.
-* **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Tant qu'il en
-  manque une, et une fois après sa réouverture, le worker relit les seuls comptes suivis, par lots de
-  500, toutes les 30 s. Sonde « dégradé » après une minute ; connexions fermées après 5 minutes sans
-  requête ni relecture. La veille d'IMAP garde son propre repli.
+* **Relecture** : le worker relit les seuls comptes suivis, par lots de 500, toutes les 30 s. Elle couvre une
+  requête `LIVE` perdue, et la limite de volume de l'organisation, que rien n'annonce.
+* **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Sonde « dégradé »
+  après une minute ; connexions fermées après 5 minutes sans requête ni relecture. La veille d'IMAP garde
+  son propre repli.
 * **Écriture déjà en cours à l'ouverture** : validée après la première relecture, elle échapperait à la
   requête comme à la relecture. Une seconde relecture suit donc chaque ouverture, 30 s plus tard, et
   réveille aussi les sessions IMAP.
@@ -2325,16 +2328,88 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 | :--- | :-: | :-: |
 | Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 125 / 138 / 178 ms |
 | Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
-| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 % sans connexion) | 3,8 % | 3,6 % |
+| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 1,0 % sans connexion) | pas remesuré | 1,3 % |
 | Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |
 | Les 1 000 reviennent d'un coup : ouverture p50 / p95 / max | 31 / 63 / 133 s | 20 / 60 / 66 s |
 | Pendant cette vague, connexion IMAP neuve, p50 / p95 | 154 / 503 ms | 234 / 727 ms |
 | Pendant cette vague, requête JMAP neuve, p50 / p95 | 45 / 173 ms | 53 / 299 ms |
 
 Places et mémoire rendues en moins de 50 ms après la mort de tous les clients. **Côté base**, les
-contrôles des droits coûtent bien plus que sur le nœud : 62 % d'un cœur pour 1 000 mots de passe
-différents, contre 17 % sans connexion ; 19 % pour 100 mots de passe de 10 connexions, dont les
-contrôles sont partagés. Seize contrôles au plus à la fois par nœud.
+contrôles des droits de 1 000 mots de passe différents se voient à peine : 19 % d'un cœur, contre 17 %
+sans connexion. Ils coûtaient 62 % quand chaque connexion faisait le sien ; un lot de 500 prend environ
+0,2 s de processeur toutes les 30 s.
+
+## État actuel : notifications application fermée (sous-lot 12i du lot 12)
+
+Un logiciel fermé est réveillé par le service push de son appareil (`PushSubscription`, RFC 8620 §7.2).
+Il reçoit un `StateChange`, mêmes types et mêmes numéros que le temps réel : jamais un sujet, une adresse
+ni un nom. Le corps est chiffré pour l'appareil (RFC 8291) ; le service push ne voit que l'heure et la
+taille. Actif avec `[jmap] push = true` ; sinon ni capacité `webpush-vapid` ni méthodes.
+
+| Code | Rôle |
+| :--- | :--- |
+| `lyxal_jmap::subscription` | syntaxe de `PushSubscription/get` et `/set`, sans rien du courrier |
+| `jmap::push_subscription` | les deux méthodes |
+| `push::PushWorker` | worker supervisé `lyxal_mail:mail.jmap_push`, sur chaque nœud |
+| `push::{services, sender, vapid, revoked}` | état des services push, une requête, clé VAPID, révocation |
+
+**Un abonnement.** Créé, il reçoit une seule requête : un code. Elle n'est jamais refaite, car la RFC
+interdit toute autre requête avant la preuve ; si elle se perd, le logiciel recrée l'abonnement. Le
+logiciel rend le code, et les changements partent. Sans preuve, l'abonnement est détruit après 24 h.
+
+* **Il n'est qu'au mot de passe d'application qui l'a créé.** Pour tout autre, même de la même personne,
+  il est absent. Il expire après 7 jours, 30 au plus, jamais après ce mot de passe.
+* **Adresse permise** : services connus de Google, Mozilla, Apple et Microsoft au port 443, et noms
+  exacts de `push_hosts`. Le nom est résolu et contrôlé à chaque envoi ; réseaux internes refusés, aucune
+  redirection suivie.
+* **Adresse secrète** : elle suffit pour écrire à l'appareil. Scellée en base avec les clés, elle n'est dans
+  aucune réponse, erreur, mesure ni journal. Au niveau `debug` seulement, la bibliothèque HTTP écrit le nom
+  du service joint.
+* **20 abonnements** par compte, et 20 créations par heure, même détruites depuis.
+
+**Un envoi.** Ce qui est comparé est l'état, pas un événement : un arrêt ou une requête `LIVE` coupée ne
+perd rien, et un doublon est sans effet.
+
+1. Le hub des changements réveille le worker pour les seuls comptes qui ont un abonnement. Un balayage par
+   minute compare tous les abonnements à leur compte, et suffirait seul.
+2. `fn::mail_push_claim` réserve (bail de 2 minutes, génération) : deux nœuds n'envoient jamais le même. Le
+   mot de passe est recontrôlé à ce moment ; perdu, l'abonnement est détruit.
+3. La requête part hors de toute transaction : 10 s au plus, un essai, 16 à la fois par nœud et 4 par
+   service. `Urgency` vaut `normal` pour un message reçu, `low` sinon.
+4. `fn::mail_push_record` note l'issue, et les numéros annoncés seulement si le service a accepté. 10 s au
+   moins séparent deux envois au même appareil.
+
+| Réponse | Suite |
+| :--- | :--- |
+| `429` | reprise après `Retry-After` |
+| `5xx`, délai, réseau | reprise de 1 minute à 6 heures |
+| `404`, `410` | abonnement détruit |
+| autre refus, adresse interdite | repris ; le dixième de suite détruit l'abonnement |
+
+**Panne d'un service.** Un refus n'est compté contre un abonnement que si le service a accepté un autre
+envoi sous la même clé dans l'heure. Trois abonnements en échec sans un succès entre eux suspendent le
+service : un essai par minute, rien d'effacé, sonde « dégradé ».
+
+**Clé VAPID** : une par installation, créée par le premier nœud, rangée dans `lyxal_secrets`
+(`mail/jmap/vapid`). Remplacée, elle détruit les abonnements faits avec l'ancienne, que les services push
+n'accepteraient plus ; `sessionState` change, et les logiciels recréent.
+
+**Révocation** : `auth.app_password.revoked` détruit aussitôt les abonnements du mot de passe. Ce
+consommateur est inscrit dès que le nœud sert JMAP, même sans `push`, car un autre nœud peut l'avoir.
+
+Essais : `tests/notifications.test.surql`, et `apps/lyxal-groupware/tests/it/jmap_push_subscription.rs`
+(faux service push qui déchiffre ce qu'il reçoit). Mesures : `jmap_push_load_closed`, même dossier.
+
+| Mesure (1 000 comptes, un abonnement chacun, base RocksDB, binaire optimisé, machine partagée à 4 cœurs, faux service push dans le même processus) | Résultat |
+| :--- | :-: |
+| Début de l'écriture → requête reçue, 50 comptes par seconde, p50 / p95 / max (objectif p95 2 s) | 217 / 626 / 1 065 ms |
+| Écriture d'un compte pendant ces envois, p50 / p95 (24 / 49 ms sans abonnement) | 33 / 145 ms |
+| 1 000 envois d'un coup, du premier au dernier | 7,8 s |
+| Rien à dire, nœud / base (1,0 % / 16,2 % sans abonnement) | 1,0 % / 16,0 % d'un cœur |
+| Balayage de 10 000 abonnements (chaque minute, par nœud), durée / processeur de la base | 1,7 s / 1,7 s |
+
+Le balayage est le coût qui grandit avec l'installation : environ 3 % d'un cœur de la base par nœud pour
+10 000 abonnements.
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 

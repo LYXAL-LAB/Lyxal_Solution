@@ -19,6 +19,7 @@ use crate::method::{account_id, CoreMethod};
 use crate::pointer::resolve_references;
 use crate::request::{CoreLimits, CreatedIds, Invocation, Request, Response};
 use crate::session::{Account, CoreCapability, Session, WebSocketCapability, CORE, WEBSOCKET};
+use crate::subscription::{self, PushSubscriptions};
 use crate::types::Id;
 use crate::websocket::{ClientMessage, MessageError, ResponseMessage};
 use async_trait::async_trait;
@@ -26,7 +27,7 @@ use bytes::Bytes;
 use futures::future::try_join_all;
 use futures::stream::BoxStream;
 use futures::StreamExt;
-use lyxal_surreal::SurrealPool;
+use lyxal_surreal::{RecordId, SurrealPool};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -40,6 +41,16 @@ const VALUE_BYTES: u64 = 80;
 const OBJECT_BYTES: u64 = 640;
 /// Pas d'écriture d'une réponse.
 const WRITE_STEP: usize = 64 * 1024;
+
+/// Personne connectée.
+#[derive(Clone)]
+pub struct Login {
+    /// Session de base à son nom.
+    pub client: SurrealPool,
+    /// Mot de passe d'application de la connexion : un abonnement aux notifications n'est vu que de
+    /// celui qui l'a créé (RFC 8620 §7.2).
+    pub credential: RecordId,
+}
 
 /// Service qui sert une ou plusieurs capacités.
 #[async_trait]
@@ -57,12 +68,11 @@ pub trait JmapService: Send + Sync {
 
     /// Comptes que la personne voit dans ce service, droits contrôlés une fois pour toute la
     /// requête : le sien, un au plus, et ceux qui lui sont partagés. Vide si elle n'en a pas.
-    /// `user` : sa session de base de données.
     ///
     /// # Errors
     ///
     /// `serverUnavailable` ou `serverFail` : le service n'a pas pu répondre.
-    async fn open(&self, user: SurrealPool) -> Result<Vec<Box<dyn JmapScope>>, MethodError>;
+    async fn open(&self, login: Login) -> Result<Vec<Box<dyn JmapScope>>, MethodError>;
 }
 
 /// Compte ouvert pour la durée d'une requête.
@@ -98,6 +108,11 @@ pub trait JmapScope: Send + Sync {
         _meter: &mut Meter,
     ) -> Result<Option<Download>, MethodError> {
         Ok(None)
+    }
+
+    /// Abonnements aux notifications de la connexion ; `None` si ce service n'en range pas.
+    fn subscriptions(&self) -> Option<&dyn PushSubscriptions> {
+        None
     }
 }
 
@@ -416,8 +431,8 @@ impl JmapServer {
     /// # Errors
     ///
     /// `serverUnavailable` ou `serverFail` si un service n'a pas pu répondre.
-    pub async fn open(&self, user: SurrealPool) -> Result<JmapSession, MethodError> {
-        let opened = try_join_all(self.services.iter().map(|s| s.open(user.clone()))).await?;
+    pub async fn open(&self, login: Login) -> Result<JmapSession, MethodError> {
+        let opened = try_join_all(self.services.iter().map(|s| s.open(login.clone()))).await?;
         let session = Session {
             capabilities: self.capabilities(),
             accounts: BTreeMap::new(),
@@ -589,8 +604,21 @@ impl JmapServer {
         arguments: Map<String, Value>,
         call: &mut Call<'_>,
     ) -> Result<Value, MethodError> {
-        if CoreMethod::parse(name) == Some(CoreMethod::Echo) && using.contains(CORE) {
-            return Ok(Value::Object(arguments));
+        match CoreMethod::parse(name).filter(|_| using.contains(CORE)) {
+            Some(CoreMethod::Echo) => return Ok(Value::Object(arguments)),
+            Some(method @ (CoreMethod::PushSubscriptionGet | CoreMethod::PushSubscriptionSet)) => {
+                // Sans compte : au premier service qui les range
+                let mut scopes = session.accounts.iter().map(|opened| &opened.scope);
+                let kept = scopes.find_map(|scope| scope.subscriptions());
+                let kept = kept.ok_or(MethodErrorKind::UnknownMethod)?;
+                let fields = Fields::new(arguments);
+                return if method == CoreMethod::PushSubscriptionGet {
+                    subscription::get(kept, fields, &self.limits).await
+                } else {
+                    subscription::set(kept, fields, &self.limits, call).await
+                };
+            }
+            Some(CoreMethod::BlobCopy) | None => {}
         }
         // Une méthode dont la capacité n'est pas citée n'existe pas pour cette requête (§3.3)
         let service = self
@@ -705,7 +733,7 @@ mod tests {
         fn method_capability(&self, method: &str) -> Option<&'static str> {
             method.starts_with("Note/").then_some(NOTES)
         }
-        async fn open(&self, _: SurrealPool) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
+        async fn open(&self, _: Login) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
             Ok(vec![Box::new(NotesScope(Id::new("a1").unwrap()))])
         }
     }
@@ -770,8 +798,7 @@ mod tests {
 
     async fn run_request(request: Value, limit: u64) -> Result<Value, MethodError> {
         let server = server(vec![Arc::new(Notes)]);
-        let user = SurrealPool::from(surrealdb::Surreal::<surrealdb::engine::any::Any>::init());
-        let session = server.open(user).await?;
+        let session = server.open(login()).await?;
         assert_eq!(session.session().username, "compte");
         assert_eq!(session.session().state.len(), 32);
         let request = server.parse(request.to_string().as_bytes()).unwrap();
@@ -850,13 +877,14 @@ mod tests {
                 ["Note/list", { "accountId": "a2" }, "4"],
                 ["Autre/get", account, "5"],
                 ["Note/slow", account, "6"],
-                ["Note/list", {}, "7"]
+                ["Note/list", {}, "7"],
+                ["PushSubscription/get", {}, "8"]
             ]),
             1 << 20,
         )
         .await
         .unwrap();
-        let kinds: Vec<&str> = (3..8)
+        let kinds: Vec<&str> = (3..9)
             .map(|index| responses[index][1]["type"].as_str().unwrap())
             .collect();
         assert_eq!(responses[0], json!(["Core/echo", { "b": [1, null] }, "0"]));
@@ -871,7 +899,9 @@ mod tests {
                 "accountNotFound",
                 "unknownMethod",
                 "serverUnavailable",
-                "invalidArguments"
+                "invalidArguments",
+                // Aucun service n'en range
+                "unknownMethod"
             ]
         );
     }
@@ -927,7 +957,7 @@ mod tests {
                 _ => method.starts_with("Book/").then_some(BOOKS),
             }
         }
-        async fn open(&self, _: SurrealPool) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
+        async fn open(&self, _: Login) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
             let scope = |id: &str, personal| -> Box<dyn JmapScope> {
                 let id = Id::new(id).unwrap();
                 Box::new(BooksScope { id, personal })
@@ -993,9 +1023,15 @@ mod tests {
         JmapServer::new(services, CoreLimits::default(), urls)
     }
 
+    fn login() -> Login {
+        Login {
+            client: surrealdb::Surreal::<surrealdb::engine::any::Any>::init().into(),
+            credential: RecordId::new("auth_app_password", "p"),
+        }
+    }
+
     async fn opened(server: &JmapServer) -> JmapSession {
-        let user = SurrealPool::from(surrealdb::Surreal::<surrealdb::engine::any::Any>::init());
-        server.open(user).await.unwrap()
+        server.open(login()).await.unwrap()
     }
 
     #[tokio::test]

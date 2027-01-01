@@ -149,6 +149,17 @@ impl HostRule<'_> {
             }
         }
     }
+
+    /// Contrôle une adresse sans l'appeler, comme le ferait un envoi en [`Destination::UserChosen`]
+    /// (HTTPS, ni identifiants ni adresse IP, hôte accepté), sauf la résolution du nom ; rend
+    /// l'adresse lue.
+    ///
+    /// # Errors
+    ///
+    /// `Failure::Forbidden`, sans l'adresse.
+    pub fn check(&self, url: &str, allowed_hosts: &[String]) -> Result<Url, OutboundError> {
+        vet(url, *self, allowed_hosts).map(|vetted| vetted.url)
+    }
 }
 
 /// Destination d'un appel.
@@ -256,6 +267,17 @@ mod tests {
         let allowed = vec!["hooks.exemple.fr".to_string()];
         assert!(HostRule::AnyPublic.accepts("hooks.exemple.fr", &allowed));
         assert!(!HostRule::AnyPublic.accepts("crm.exemple.fr", &allowed));
+        // La même règle, adresse entière, sans appel
+        assert!(slack.check("https://hooks.slack.com/a", &[]).is_ok());
+        for url in [
+            "http://hooks.slack.com/a",
+            "https://moi@hooks.slack.com/a",
+            "https://x.test/a",
+        ] {
+            let refused = slack.check(url, &[]).unwrap_err();
+            assert_eq!(refused.failure, crate::Failure::Forbidden, "{url}");
+            assert!(!format!("{refused:?} {refused}").contains(url));
+        }
     }
 
     #[test]

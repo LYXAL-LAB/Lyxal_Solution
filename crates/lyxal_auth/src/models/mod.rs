@@ -47,9 +47,10 @@ pub use access::{
 };
 pub use app_password::{
     AppPasswordCreateParams, AppPasswordCreated, AppPasswordEligible, AppPasswordEligibleParams,
-    AppPasswordFailureParams, AppPasswordListParams, AppPasswordRevokeParams, AppPasswordRevoked,
+    AppPasswordFailureParams, AppPasswordListParams, AppPasswordPermitted,
+    AppPasswordPermittedParams, AppPasswordRevokeParams, AppPasswordRevoked,
     AppPasswordSessionIssued, AppPasswordSessionRenewParams, AppPasswordSummary, AppPasswordUse,
-    AppPasswordUsesParams, AppPasswordVerifyParams, EligiblePermission,
+    AppPasswordUsesParams, AppPasswordVerifyParams, EligiblePermission, PermittedAppPassword,
 };
 pub use context::{AuthContext, ContextParams};
 pub use domain::{

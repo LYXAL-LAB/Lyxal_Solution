@@ -116,7 +116,9 @@ module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 | En-têtes secrets d'une demande de jeton | `OAuthClient::headers` : en-têtes sensibles posés sur l'échange, le renouvellement, la révocation et `client_credentials` (jeton de bac à sable de Qonto), jamais `Accept`, `Authorization` ni `Content-Type` (`Failure::Invalid`) |
 | Renouvellement, révocation (RFC 7009) | `refresh_token`, `revoke` ; `TokenError::is_invalid_grant` : `INVALID_GRANTS` (`invalid_grant` et ses équivalents documentés de GitHub, Slack et Zoho) ; un refus rendu dans un `200` (`error` sans jeton d'accès) est lu comme un refus |
 | Jetons gardés en mémoire | `TokenCache` (clé et horloge de l'appelant, en-tête sensible) |
-| Jeton compact JWS | `jws_compact` (signature remise par l'appelant : RS256 ici, ES256 de VAPID et APNs dans `lyxal_notification`) |
+| Jeton compact JWS | `jws_compact` (signature remise par l'appelant : RS256 et ES256 de VAPID ici, ES256 d'APNs dans `lyxal_notification`) |
+| VAPID, services Web Push (RFC 8030, 8292) | `auth::vapid` : `authorization` (en-tête `vapid t=…, k=…`, sensible ; `aud` : origine de l'adresse, `exp` : 12 h, `sub` : contact), `public_key`, `PUSH_SERVICES` (services connus de Google, Mozilla, Apple et Microsoft) ; employé par `lyxal_notification` et par le JMAP du courrier. Le corps chiffré vient de `lyxal_crypto::webpush_encrypt` |
+| Adresse permise, avant de la ranger | `HostRule::check` : mêmes contrôles qu'à l'envoi, sans résolution ni requête ; l'erreur ne dit pas l'adresse |
 
 **Destination des demandes de jeton.** `client_credentials`, `jwt_bearer`, `exchange_code`,
 `refresh_token` et `revoke` prennent une `Destination`, comme toute requête, et passent par le

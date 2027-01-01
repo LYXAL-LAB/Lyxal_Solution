@@ -16,10 +16,11 @@
 //! * une requête coupée (erreur, fin du flux, requête supprimée par la base : contrôle
 //!   `INFO FOR TABLE` toutes les minutes) est rouverte, chacune à part.
 //!
-//! **Sans requête active**, les sessions IMAP relisent leur dossier toutes les 30 s ; pour JMAP,
+//! **Sans requête active**, les sessions IMAP relisent leur dossier toutes les 30 s. Pour JMAP,
 //! c'est le worker qui relit les états des comptes suivis (`fn::mail_change_states`, par lots de
-//! 500), toutes les 30 s et une fois après chaque réouverture. La sonde du module passe à
-//! « dégradé » au-delà d'une minute.
+//! 500), toutes les 30 s et après chaque réouverture, et qui contrôle au même rythme les droits de
+//! leurs sessions (`fn::auth_app_password_permitted`, mêmes lots). La sonde du module passe à
+//! « dégradé » après une minute sans requête.
 
 mod hub;
 mod worker;
@@ -27,4 +28,5 @@ mod worker;
 pub use hub::{
     AccountState, ChangeHub, ChangeHubSettings, ChangeSubscription, Feed, StateSubscription,
 };
+pub(crate) use hub::{Rights, RightsSubscription};
 pub use worker::ChangesWorker;

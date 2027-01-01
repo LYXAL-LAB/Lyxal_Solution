@@ -679,7 +679,7 @@ impl MailScope {
             .map_err(|error| self.not_ready(error))?;
 
         // Droits, limites et compteurs de la personne : sa session, pas celle de l'hôte
-        let person = MailStore::new(self.user.clone());
+        let person = MailStore::new(self.login.client.clone());
         let wrote = std::mem::replace(&mut call.wrote, true);
         let queue = self
             .mail

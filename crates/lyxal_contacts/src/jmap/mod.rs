@@ -25,12 +25,12 @@ use lyxal_jmap::{
     error::{MethodError, MethodErrorKind},
     fields::Fields,
     request::CoreLimits,
-    service::{Call, Download, JmapScope, JmapService, Meter},
+    service::{Call, Download, JmapScope, JmapService, Login, Meter},
     session::Account,
     types::Id,
 };
 use lyxal_secrets::SealedTexts;
-use lyxal_surreal::{SurrealPool, ToSql};
+use lyxal_surreal::ToSql;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
@@ -153,8 +153,8 @@ impl JmapService for ContactsJmap {
         Method::parse(method).map(|_| CONTACTS)
     }
 
-    async fn open(&self, user: SurrealPool) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
-        let Some(person) = self.person(ContactsStore::new(user)).await? else {
+    async fn open(&self, login: Login) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
+        let Some(person) = self.person(ContactsStore::new(login.client)).await? else {
             return Ok(Vec::new());
         };
         let params = AccountListParams {
