@@ -50,7 +50,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_teamtailor_v0_job_application_changes_r
     LET $url = IF type::is_string($next) { string::replace(string::replace($next, "%5B", "["), "%5D", "]") } ELSE { NONE };
     LET $param = IF $url IS NONE { NONE } ELSE IF string::contains($url, "page[after]=") { "after" } ELSE { "number" };
     LET $mark = IF $url IS NONE { NONE } ELSE { string::split(array::last(string::split($url, "page[" + $param + "]=")), "&")[0] };
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.id, 1, 64).valid AND fn::validation_regex($r.attributes["updated-at"], "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$").valid)
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.id, 1, 64).valid AND fn::validation_iso8601($r.attributes["updated-at"], true).valid AND string::trim($r.attributes["updated-at"]) = $r.attributes["updated-at"])
         OR ($mark IS NOT NONE AND !fn::validation_regex($mark, "^[0-9A-Za-z_=%-]{1,256}$").valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
@@ -60,7 +60,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_teamtailor_v0_job_application_changes_r
     LET $since = <datetime> ($p.input.cursor ?? $known);
     LET $items = IF $first { [] } ELSE { array::map($rows, |$r| {
         key: $r.id + "|" + $r.attributes["updated-at"],
-        type: IF $r.attributes["created-at"] = $r.attributes["updated-at"] OR (fn::validation_iso8601($r.attributes["created-at"], true).valid AND <datetime> $r.attributes["created-at"] > $since) { "job_application.created" } ELSE { "job_application.updated" },
+        type: IF $r.attributes["created-at"] = $r.attributes["updated-at"] OR (fn::validation_iso8601($r.attributes["created-at"], true).valid AND string::trim($r.attributes["created-at"]) = $r.attributes["created-at"] AND <datetime> $r.attributes["created-at"] > $since) { "job_application.created" } ELSE { "job_application.updated" },
         data: { id: $r.id, sourced: $r.attributes.sourced, created_at: $r.attributes["created-at"], updated_at: $r.attributes["updated-at"], changed_stage_at: $r.attributes["changed-stage-at"], rejected_at: $r.attributes["rejected-at"] }
     }) };
     IF $mark IS NOT NONE { RETURN fn::result_ok({ output: { items: $items }, next: { param: $param, value: string::replace($mark, "%3D", "="), top: $top } }); };

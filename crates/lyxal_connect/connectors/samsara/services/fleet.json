@@ -5152,17 +5152,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "limit": {
             "pipeline": [
               {
@@ -5183,10 +5172,16 @@
         ],
         "query": {
           "startingAfter": "input.starting_after",
-          "endingBefore": "input.ending_before",
           "limit": "input.limit"
         }
       },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
       "output": {
         "pointer": "/assets",
         "key": "locations"
@@ -5231,17 +5226,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "limit": {
             "pipeline": [
               {
@@ -5264,10 +5248,16 @@
           "startMs": "input.start_ms",
           "endMs": "input.end_ms",
           "startingAfter": "input.starting_after",
-          "endingBefore": "input.ending_before",
           "limit": "input.limit"
         }
       },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
       "output": {
         "pointer": "/data",
         "key": "reefers"
@@ -5513,17 +5503,6 @@
                 }
               }
             ]
-          },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -5540,10 +5519,16 @@
           "startMs": "input.start_ms",
           "endMs": "input.end_ms",
           "limit": "input.limit",
-          "startingAfter": "input.starting_after",
-          "endingBefore": "input.ending_before"
+          "startingAfter": "input.starting_after"
         }
       },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
       "output": {
         "pointer": "/trailers",
         "key": "assignments"

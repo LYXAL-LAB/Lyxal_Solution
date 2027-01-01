@@ -30,7 +30,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_jira_v0_date($text: any) -> option<stri
     IF !fn::validation_required_string($text, 1, 40).valid { RETURN NONE; };
     LET $size = string::len($text);
     LET $iso = IF fn::validation_regex($text, "[+-][0-9]{4}$").valid { string::slice($text, 0, $size - 2) + ":" + string::slice($text, $size - 2) } ELSE { $text };
-    RETURN IF fn::validation_iso8601($iso, true).valid { time::format(<datetime> $iso, "%Y-%m-%dT%H:%M:%S%.3fZ") } ELSE { NONE };
+    RETURN IF fn::validation_iso8601($iso, true).valid AND string::trim($iso) = $iso { time::format(<datetime> $iso, "%Y-%m-%dT%H:%M:%S%.3fZ") } ELSE { NONE };
 } COMMENT "Jira : date de réponse (2026-01-15T11:00:00.000+0100, décalage sans deux-points) en ISO 8601 UTC à la milliseconde ; NONE si elle n'est pas lisible" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------

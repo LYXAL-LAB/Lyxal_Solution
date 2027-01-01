@@ -63,7 +63,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_innovorder_v0_order_changes_request($p:
 DEFINE FUNCTION OVERWRITE fn::connect_op_innovorder_v0_order_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_innovorder_v0_error($p); };
     LET $rows = $p.response.body.data.omnichannelOrders;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| (type::is_string($r.omnichannelOrderId) OR type::is_number($r.omnichannelOrderId)) AND fn::validation_regex($r.lastUpdateDate, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| (type::is_string($r.omnichannelOrderId) OR type::is_number($r.omnichannelOrderId)) AND fn::validation_iso8601($r.lastUpdateDate, true).valid AND string::trim($r.lastUpdateDate) = $r.lastUpdateDate AND string::ends_with($r.lastUpdateDate, "Z")) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $count = $p.response.body.data.count;

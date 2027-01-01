@@ -4,11 +4,11 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Innovorder, version `2026-12-23` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:f616f2853442211153e46a57a2c89a06aeea44405114df80df69d19f7898cbc2`
+* Empreinte de la spécification : `sha256:0337b090421b577fec1393fb1c86e8875614f1f29d61188579c17462a40a18f6`
 * Source : https://developers.innovorder.io/llms-full.txt (référence du 2026-12-23 lue le 2026-12-31, ramenée à OpenAPI depuis ses exemples)
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 * Version du connecteur : `0.1.0`
-* Opérations : 118 générées, 267 exclues
+* Opérations : 136 générées, 304 exclues
 
 ## Opérations couvertes
 
@@ -39,6 +39,13 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `customers` | `loyalty_card_list` | `GET /loyalty_cards` | read | offset_limit | json_pointer |
 | `customers` | `pricing_rule_list` | `GET /pricing_rules` | read | — | json_pointer |
 | `customers` | `transaction_reason_list` | `GET /transaction_reasons` | read | — | json_pointer |
+| `guests` | `communication_create` | `POST /guest-app/admin/deployments/{deploymentId}/communications` | write | — | json_pointer |
+| `guests` | `communication_get` | `GET /guest-app/admin/deployments/{deploymentId}/communications/{communicationId}` | read | — | json_pointer |
+| `guests` | `communication_list` | `GET /guest-app/admin/deployments/{deploymentId}/communications` | read | cursor_param | json_pointer |
+| `guests` | `communication_publish` | `POST /guest-app/admin/deployments/{deploymentId}/communications/{communicationId}/publication` | write | — | json_pointer |
+| `guests` | `communication_update` | `PUT /guest-app/admin/deployments/{deploymentId}/communications/{communicationId}` | write | — | json_pointer |
+| `guests` | `dish_rating_list` | `GET /guest-app/admin/restaurants/{restaurantId}/rating-details` | read | offset_limit | json_pointer |
+| `guests` | `dish_rating_summary_list` | `GET /guest-app/admin/restaurants/{restaurantId}/rating-aggregates` | read | — | json_pointer |
 | `menus` | `category_availability_set` | `PUT /availability/{menuId}/{channelId}/category/{categoryId}` | write | — | json_pointer |
 | `menus` | `category_create` | `POST /menus/{menuId}/categories` | write | — | json_pointer |
 | `menus` | `category_delete` | `DELETE /menus/{menuId}/categories/{categoryId}` | write | — | json_pointer |
@@ -96,6 +103,17 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `pricing` | `grant_get` | `GET /grants/{grantId}` | read | — | json_pointer |
 | `pricing` | `grant_list` | `GET /brands/{brandId}/grants` | read | — | json_pointer |
 | `pricing` | `pricing_rule_get` | `GET /pricing_rules/{pricingRuleId}` | read | — | json_pointer |
+| `reports` | `ereporting_closure_list` | `GET /v1/ereporting/closures` | read | — | json_pointer |
+| `reports` | `ereporting_closure_order_list` | `GET /v1/ereporting/closures/{closureId}/orders` | read | cursor_param | json_pointer |
+| `reports` | `ereporting_report_get` | `GET /v1/ereporting/reports` | read | — | json_pointer |
+| `reservations` | `reservation_list` | `GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}` | read | offset_limit | json_pointer |
+| `reservations` | `reservation_rule_get` | `GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/settings` | read | — | json_pointer |
+| `reservations` | `reservation_rule_update` | `PUT /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/settings` | write | — | json_pointer |
+| `reservations` | `reservation_slot_create` | `POST /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots` | write | — | json_pointer |
+| `reservations` | `reservation_slot_delete` | `DELETE /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots/{slotId}` | write | — | json_pointer |
+| `reservations` | `reservation_slot_list` | `GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots` | read | — | json_pointer |
+| `reservations` | `reservation_slot_update` | `PUT /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots/{slotId}` | write | — | json_pointer |
+| `reservations` | `reservation_status_update` | `POST /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/{reservationId}/actions` | write | — | json_pointer |
 | `restaurants` | `brand_delivery_area_list` | `GET /areas/brand/{brandId}` | read | — | json_pointer |
 | `restaurants` | `brand_get` | `GET /brands/{brandId}` | read | — | json_pointer |
 | `restaurants` | `brand_legal_get` | `GET /brands/{brandId}/legal` | read | — | json_pointer |
@@ -151,6 +169,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `DELETE /cross-selling/{crossSellingId}` | présentation des commandes en ligne et des bornes : à régler dans Innovorder | réglages |
 | `DELETE /entrance_fees/{entranceFeeId}` | subventions et droits d'admission : à régler dans Innovorder | réglages |
 | `DELETE /grants/{grantId}` | subventions et droits d'admission : à régler dans Innovorder | réglages |
+| `DELETE /guest-app/admin/deployments/{deploymentId}/domain` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
 | `DELETE /guest_groups` | détail propre à la restauration collective, non repris | réglages |
 | `DELETE /library/brand/{imageId}` | images et parc de caisses : à gérer dans Innovorder | réglages |
 | `DELETE /library/restaurant/{imageId}` | images et parc de caisses : à gérer dans Innovorder | réglages |
@@ -209,6 +228,24 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /customers/{customerId}/payment_daily_limit` | détail propre à la restauration collective, non repris | réglages |
 | `GET /deliveries/restaurant/{restaurantId}` | aide à la saisie d'une commande en ligne | réglages |
 | `GET /ewallet/reload/{provider}/app` | écrans de recharge d'un convive | réglages |
+| `GET /guest-app/admin/deployments/{deploymentId}/domain` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `GET /guest-app/admin/deployments/{deploymentId}/setup` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `GET /guest-app/brands/{brandId}/status` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `GET /guest-app/configuration` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `GET /guest-app/deployments/{deploymentId}/communications` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/deployments/{deploymentId}/history` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/deployments/{deploymentId}/history/{entryId}` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/deployments/{deploymentId}/history/{entryId}/receipts/{receiptId}` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/deployments/{deploymentId}/restaurants` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/ordering-handoff/{code}` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `GET /guest-app/reservations/deployments/{deploymentId}` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/reservations/deployments/{deploymentId}/attempts/{attemptId}` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/reservations/deployments/{deploymentId}/restaurants/{restaurantId}/slots` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/reservations/deployments/{deploymentId}/{reservationId}` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/restaurants/{restaurantId}/menus` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/restaurants/{restaurantId}/ratings` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `GET /guest-app/topups/{operationId}` | écran du convive : paiement par carte ou recharge, avec son jeton | réglages |
+| `GET /guest-app/wallet/{deploymentId}/{provider}` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
 | `GET /history` | réglage ou journal interne de la plateforme | réglages |
 | `GET /history/{historyId}` | réglage ou journal interne de la plateforme | réglages |
 | `GET /library/brand/{brandId}` | images et parc de caisses : à gérer dans Innovorder | réglages |
@@ -248,6 +285,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /promotional_banners/restaurant/{restaurantId}/active` | présentation des commandes en ligne et des bornes : à régler dans Innovorder | réglages |
 | `GET /report_generation` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
 | `GET /report_generation/{reportGenerationId}/signed-url` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
+| `GET /reports/treasury` | servi par un hôte de production à part, sans adresse de préproduction documentée : le jeton d'une préproduction partirait en production | réglages |
 | `GET /restaurants` | ancienne forme : version 2 reprise | réglages |
 | `GET /restaurants/v2/list` | subventions et droits d'admission : à régler dans Innovorder | réglages |
 | `GET /restaurants/{restaurantId}/attendance` | autre forme de lecture d'une commande | réglages |
@@ -262,6 +300,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /restaurants/{restaurantId}/pos_access/users/{userId}` | comptes et mots de passe du back-office | réglages |
 | `GET /users` | comptes et mots de passe du back-office | réglages |
 | `GET /users/{userId}/restaurants` | comptes et mots de passe du back-office | réglages |
+| `GET /v1/ereporting/export` | mêmes chiffres que ereporting_report_get, en un fichier qui peut demander 150 secondes : au-delà du délai d'un appel (30 secondes) | réglages |
 | `GET /v1/loyalty/brands/{brandId}/config` | fidélité tenue par un tiers : clé du fournisseur, autorisation ou session de caisse | réglages |
 | `GET /v1/loyalty/brands/{brandId}/restaurants/{restaurantId}/oauth` | fidélité tenue par un tiers : clé du fournisseur, autorisation ou session de caisse | réglages |
 | `GET /v1/loyalty/providers/{provider}/oauth/redirect` | fidélité tenue par un tiers : clé du fournisseur, autorisation ou session de caisse | réglages |
@@ -306,8 +345,22 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `POST /cross-selling/{crossSellingId}/duplicate` | présentation des commandes en ligne et des bornes : à régler dans Innovorder | réglages |
 | `POST /customers/import` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
 | `POST /customers/import_phoenix` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
+| `POST /customers/transactions` | crédit d'un solde repris par balance_transaction_create (POST /transactions/ewallet) | réglages |
 | `POST /entrance_fees` | subventions et droits d'admission : à régler dans Innovorder | réglages |
 | `POST /grants` | subventions et droits d'admission : à régler dans Innovorder | réglages |
+| `POST /guest-app/admin/deployments/{deploymentId}/atlas-sync` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `POST /guest-app/admin/deployments/{deploymentId}/domain/check` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `POST /guest-app/atlas-session` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `POST /guest-app/cards` | écran du convive : paiement par carte ou recharge, avec son jeton | réglages |
+| `POST /guest-app/custom-module-session` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `POST /guest-app/ordering-handoff` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `POST /guest-app/reservations` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `POST /guest-app/reservations/deployments/{deploymentId}/{reservationId}/cancel` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
+| `POST /guest-app/reservations/public/{deploymentId}/{reservationId}/cancel` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `POST /guest-app/reservations/public/{deploymentId}/{reservationId}/view` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `POST /guest-app/sso` | reçoit ou rend un jeton de session à usage unique | réglages |
+| `POST /guest-app/topups` | écran du convive : paiement par carte ou recharge, avec son jeton | réglages |
+| `POST /guest-app/topups/{operationId}/resume` | écran du convive : paiement par carte ou recharge, avec son jeton | réglages |
 | `POST /guest_groups` | détail propre à la restauration collective, non repris | réglages |
 | `POST /guest_groups/import` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
 | `POST /library/brand/{brandId}` | images et parc de caisses : à gérer dans Innovorder | réglages |
@@ -388,6 +441,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `PUT /entrance_fees/{entranceFeeId}` | subventions et droits d'admission : à régler dans Innovorder | réglages |
 | `PUT /ewallet/balance` | remise à zéro ou transfert de soldes, sans retour possible | réglages |
 | `PUT /grants/{grantId}` | subventions et droits d'admission : à régler dans Innovorder | réglages |
+| `PUT /guest-app/admin/deployments/{deploymentId}/domain` | mise en service de l'application des convives : à faire dans Innovorder | réglages |
+| `PUT /guest-app/occurrences/{occurrenceId}/rating` | écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas | réglages |
 | `PUT /guest_groups` | détail propre à la restauration collective, non repris | réglages |
 | `PUT /library/brand/{imageId}` | images et parc de caisses : à gérer dans Innovorder | réglages |
 | `PUT /library/restaurant/{imageId}` | images et parc de caisses : à gérer dans Innovorder | réglages |
@@ -419,6 +474,7 @@ Première génération (version `0.1.0`, spécification `2026-12-23`).
 - [x] `i18n` : clés lyxal_i18n connect.innovorder.name, connect.innovorder.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : POST /brands/{brandId}/customers : propriétés du corps non reprises (réglages [inputs.body_omitted]) : confirmPassword, password ; order_create.cart[].steps[].products[] : objet de plus de 4 niveaux, taille sérialisée bornée ; order_list.limit : valeur par défaut 100 (réglages [inputs.defaults]) ; order_list.offset : texte de la spécification lu comme un entier (réglages [inputs] integers) ; order_list.phone_number : règle phone déduite du nom
 - [x] `license` : licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
+- [x] `output` : 10 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : communication_publish, communication_update, dish_rating_summary_list, reservation_rule_get, reservation_rule_update, reservation_slot_create, reservation_slot_delete, reservation_slot_list, reservation_slot_update, reservation_status_update ; ereporting_closure_list : réponse entière (date à côté de closures)
 - [x] `pagination` : 6 listes sans maximum connu de taille de page, terminées sur une page vide : balance_history_list, balance_transaction_list, category_list, loyalty_card_list, product_list, step_list ; address_list : liste sans pagination reconnue (none) ; brand_pickup_point_list : liste sans pagination reconnue (none) ; consumption_mode_list : liste sans pagination reconnue (none) ; coupon_list : liste sans pagination reconnue (none) ; customer_metadata_get : liste sans pagination reconnue (none) ; entrance_fee_list : liste sans pagination reconnue (none) ; grant_list : liste sans pagination reconnue (none) ; kitchen_ticket_list : liste sans pagination reconnue (none) ; menu_list : liste sans pagination reconnue (none) ; payment_method_list : liste sans pagination reconnue (none) ; pos_device_list : liste sans pagination reconnue (none) ; pricing_rule_list : liste sans pagination reconnue (none) ; restaurant_group_list : liste sans pagination reconnue (none) ; restaurant_list : liste sans pagination reconnue (none) ; restaurant_pickup_point_list : liste sans pagination reconnue (none) ; shift_list : liste sans pagination reconnue (none) ; sku_list : liste sans pagination reconnue (none) ; table_layout_list : liste sans pagination reconnue (none) ; tag_list : liste sans pagination reconnue (none) ; transaction_reason_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)
-- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : badge_create, badge_delete, badge_update, balance_transaction_cancel, balance_transaction_create, category_delete, coupon_create, coupon_delete, coupon_update, customer_restore, customer_update, loyalty_card_delete, menu_create, menu_delete, menu_publish, menu_update, order_cancel, order_create, product_create, product_delete, product_update, shift_delete, step_delete, tag_delete
+- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : badge_create, badge_delete, badge_update, balance_transaction_cancel, balance_transaction_create, category_delete, communication_publish, coupon_create, coupon_delete, coupon_update, customer_restore, customer_update, loyalty_card_delete, menu_create, menu_delete, menu_publish, menu_update, order_cancel, order_create, product_create, product_delete, product_update, reservation_slot_delete, reservation_status_update, shift_delete, step_delete, tag_delete

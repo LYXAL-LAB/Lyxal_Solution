@@ -294,7 +294,17 @@ Options de la pagination (lot F1) :
 * **Liste contrôlée** (lot P12) : `items`, sinon `output.pointer`, doit désigner une liste dans la réponse enregistrée de
   l'opération. Une opération `*_list` qui a une entrée de page (`after`, `before`, `cursor`, `offset`, `page`…) déclare
   sa suite. La CI refuse les deux cas sinon, sauf raison écrite dans `[pagination.exceptions]` des réglages :
-  `{ <opération> = "<raison>" }`. Elle compte et affiche les raisons « à examiner au lot F7 ».
+  `{ <opération> = "<raison>" }`.
+* **Déclencheur lu par date de modification** (lot F7) : un élément modifié pendant la lecture passe en fin de liste et décale
+  les numéros de page. La page suivante se relit depuis la dernière date rendue (borne comprise, doublons écartés par la clé) ; le
+  numéro n'avance que si la page entière porte cette date (`gitlab`, `sage_accounting`).
+* **Cas enregistré d'une interrogation bornée par l'âge du curseur** (`lightspeed_restaurant`, 364 jours ; `hibob`, 180 jours) : le curseur est
+  daté de 2099, sinon le cas échoue quand sa date dépasse la limite. Aucun résultat attendu ne dépend de la date du jour.
+* **Date reçue d'un service** (lot F7) : `fn::validation_iso8601(valeur, true).valid AND string::trim(valeur) = valeur`, jamais une
+  expression régulière seule. « 2026-13-01T00:00:00Z » a la bonne forme, mais `<datetime>` lève une erreur et arrête la passe sans
+  code ; gardée comme curseur, elle bloquerait les suivantes. Une date sans fuseau est contrôlée une fois complétée par « Z ». Le
+  Core accepte des espaces autour, `<datetime>` non : d'où la seconde condition. L'essai du connecteur envoie un mois 13 ;
+  `check_connectors.py` refuse une fonction qui contrôle une date par une expression régulière seule.
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.

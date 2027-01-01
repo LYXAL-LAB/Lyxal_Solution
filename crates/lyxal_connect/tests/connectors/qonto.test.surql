@@ -108,3 +108,16 @@
         AND ($check(["login"])).error.error.code = "CONNECT_INVALID_PARAMETERS"
         AND ($check(["login", "autre"])).error.error.code = "CONNECT_INVALID_PARAMETERS";
 };
+
+-- test: transaction_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_qonto_v0_transaction_changes_response({
+        response: { status: 200, headers: {}, body: { transactions: [{ id: "df346899-3595-421a-8b26-f9d9616ce496", bank_account_id: "018f71db-c635-78b5-b90a-ea05de98c2bf", amount_cents: 4300, currency: "EUR", side: "debit", status: "completed", operation_type: "card", label: "Fournitures", note: "Note interne", updated_at: $date, settled_at: "2026-12-01T10:15:29.000Z" }, { id: "7b7a5ed6-3903-4782-889d-b4f64bd7bef9", bank_account_id: "018f71db-c635-78b5-b90a-ea05de98c2bf", amount_cents: 125000, currency: "EUR", side: "credit", status: "pending", operation_type: "transfer", label: "Client", updated_at: $date, settled_at: NULL }], meta: { current_page: 1, next_page: NULL, prev_page: NULL, total_pages: 1, total_count: 2, per_page: 100 } } },
+        input: { bank_account_id: "018f71db-c635-78b5-b90a-ea05de98c2bf", cursor: "2026-12-01T10:15:30Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:15:30.123Z")).ok
+        AND ($read("2026-13-01T10:15:30.123Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:15:30.123Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:15:30.123Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

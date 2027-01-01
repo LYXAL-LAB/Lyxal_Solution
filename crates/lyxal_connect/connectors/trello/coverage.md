@@ -58,7 +58,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `boards` | `board_star_list` | `GET /boards/{boardId}/boardStars` | read | — | http_status |
 | `boards` | `board_tag_add` | `POST /boards/{id}/idTags` | write | — | http_status |
 | `boards` | `board_update` | `PUT /boards/{id}` | write | — | http_status |
-| `cards` | `card_action_list` | `GET /cards/{id}/actions` | read | — | http_status |
+| `cards` | `card_action_list` | `GET /cards/{id}/actions` | read | page_number | http_status |
 | `cards` | `card_attachment_create` | `POST /cards/{id}/attachments` | write | — | http_status |
 | `cards` | `card_attachment_delete` | `DELETE /cards/{id}/attachments/{idAttachment}` | write | — | http_status |
 | `cards` | `card_attachment_get` | `GET /cards/{id}/attachments/{idAttachment}` | read | — | http_status |

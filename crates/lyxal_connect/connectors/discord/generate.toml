@@ -238,8 +238,17 @@ en = "Users"
 # gardés (after lit les nouveautés, around l'entourage d'un message) et l'opération rend une seule
 # page, dont l'appelant demande la suite par le filtre de son choix
 [pagination.operations]
+# Suite documentée par Discord (guides Channel, Message, Poll et Guild Scheduled Event) : épingles et fils
+# archivés du plus récent au plus ancien, before étant la date ou l'identifiant du dernier lu ; personnes
+# rangées par identifiant croissant, after étant le dernier lu
+channel_pin_list = { style = "cursor_param", param = "before", next = "/items/-1/pinned_at", has_more = "/has_more" }
+scheduled_event_user_list = { style = "cursor_param", param = "after", next = "/-1/user/id", stop_on_empty = true }
+message_reaction_user_list = { style = "cursor_param", param = "after", next = "/-1/id", stop_on_empty = true }
+poll_answer_voter_list = { style = "cursor_param", param = "after", next = "/users/-1/id", items = "/users", stop_on_empty = true }
+private_archived_thread_list = { style = "cursor_param", param = "before", next = "/threads/-1/thread_metadata/archive_timestamp", has_more = "/has_more" }
+public_archived_thread_list = { style = "cursor_param", param = "before", next = "/threads/-1/thread_metadata/archive_timestamp", has_more = "/has_more" }
+my_private_archived_thread_list = { style = "cursor_param", param = "before", next = "/threads/-1/id", has_more = "/has_more" }
 channel_message_list = { style = "none" }
-channel_pin_list = { style = "none" }
 channel_thread_search = { style = "none" }
 guild_ban_list = { style = "none" }
 guild_member_list = { style = "cursor_param", param = "after", next = "/-1/user/id", stop_on_empty = true }
@@ -671,21 +680,14 @@ webhook_update = "Update webhook"
 
 # Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
 [pagination.exceptions]
-entitlement_list = "à examiner au lot F7"
-sku_subscription_list = "à examiner au lot F7"
-scheduled_event_user_list = "à examiner au lot F7"
-scheduled_event_exception_user_list = "à examiner au lot F7"
+entitlement_list = "before et after sont les filtres de l'appelant : Discord ne dit pas dans quel ordre il rend les droits, lui seul fait avancer la liste"
+sku_subscription_list = "before et after sont les filtres de l'appelant : Discord ne dit pas dans quel ordre il rend les abonnements, lui seul fait avancer la liste"
+scheduled_event_exception_user_list = "point d'accès absent de la documentation de Discord : ordre et taille des pages non dits, l'appelant donne before ou after ; à confirmer aux essais réels"
 my_guild_list = "before et after sont les filtres de l'appelant : lui seul fait avancer la liste"
 guild_ban_list = "before et after sont les filtres de l'appelant : lui seul fait avancer la liste"
-guild_join_request_list = "à examiner au lot F7"
+guild_join_request_list = "point d'accès absent de la documentation de Discord : ordre et taille des pages non dits, l'appelant donne before ou after ; à confirmer aux essais réels"
 channel_message_list = "before, after et around s'excluent et sont les filtres de l'appelant : lui seul fait avancer la liste"
-channel_pin_list = "à examiner au lot F7"
-message_reaction_user_list = "à examiner au lot F7"
-poll_answer_voter_list = "à examiner au lot F7"
-thread_member_list = "à examiner au lot F7"
-private_archived_thread_list = "à examiner au lot F7"
-public_archived_thread_list = "à examiner au lot F7"
-my_private_archived_thread_list = "à examiner au lot F7"
+thread_member_list = "Discord ne découpe la liste que si l'appelant demande with_member ; sinon tous les membres sont rendus et after n'est pas lu : l'appelant le donne"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

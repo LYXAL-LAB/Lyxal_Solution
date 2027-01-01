@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "deployment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "content": {
+      "title": "Cooking workshop",
+      "body": "<p>Meet our <strong>chef</strong>.</p>",
+      "sourceLocale": "en",
+      "translations": {
+        "fr": {
+          "title": "Atelier cuisine",
+          "body": "<p>Rencontrez notre chef.</p>"
+        }
+      },
+      "audience": "restaurants",
+      "restaurantIds": [
+        200
+      ],
+      "startsLocal": "2026-10-01T12:00",
+      "endsLocal": "2026-10-01T14:00",
+      "timeZone": "Europe/Paris"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/guest-app/admin/deployments/0190a2b4-7c1e-7d3a-9f00-1234567890ab/communications",
+    "query": {},
+    "body_json": {
+      "content": {
+        "title": "Cooking workshop",
+        "body": "<p>Meet our <strong>chef</strong>.</p>",
+        "sourceLocale": "en",
+        "translations": {
+          "fr": {
+            "title": "Atelier cuisine",
+            "body": "<p>Rencontrez notre chef.</p>"
+          }
+        },
+        "audience": "restaurants",
+        "restaurantIds": [
+          200
+        ],
+        "startsLocal": "2026-10-01T12:00",
+        "endsLocal": "2026-10-01T14:00",
+        "timeZone": "Europe/Paris"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "guest_app_succeed",
+      "message": "Guest App request succeeded",
+      "data": {
+        "communicationId": "33333333-3333-4333-8333-333333333333",
+        "deploymentId": "11111111-1111-4111-8111-111111111111",
+        "revision": 1,
+        "status": "draft",
+        "published": null
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "guest_app_succeed",
+    "message": "Guest App request succeeded",
+    "data": {
+      "communicationId": "33333333-3333-4333-8333-333333333333",
+      "deploymentId": "11111111-1111-4111-8111-111111111111",
+      "revision": 1,
+      "status": "draft",
+      "published": null
+    }
+  }
+}

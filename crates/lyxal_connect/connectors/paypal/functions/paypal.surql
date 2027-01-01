@@ -66,7 +66,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_paypal_v0_transaction_changes_response(
     -- Aucune transaction : liste vide ou absente
     LET $details = $body.transaction_details ?? [];
     LET $end = $p.page.end ?? $body.end_date;
-    IF !fn::validation_iso8601($end, true).valid OR !type::is_array($details)
+    IF !fn::validation_iso8601($end, true).valid OR string::trim($end) != $end OR !type::is_array($details)
         OR !array::all($details, |$d| fn::validation_required_string($d.transaction_info.transaction_id, 1, 64).valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };

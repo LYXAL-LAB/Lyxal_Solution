@@ -70,7 +70,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_beds24_v0_booking_changes_response($p: 
     LET $body = $p.response.body;
     IF $p.response.status != 200 OR $body.success = false { RETURN fn::connect_op_beds24_v0_error($p); };
     LET $rows = $body.data;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_int($r.id) AND fn::validation_regex($r.modifiedTime, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z?$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_int($r.id) AND type::is_string($r.modifiedTime) AND string::trim($r.modifiedTime) = $r.modifiedTime AND fn::validation_iso8601(IF string::ends_with($r.modifiedTime, "Z") { $r.modifiedTime } ELSE { $r.modifiedTime + "Z" }, true).valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $start = fn::connect_op_beds24_v0_booking_changes_start($p);

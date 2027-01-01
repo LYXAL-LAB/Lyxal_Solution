@@ -181,6 +181,8 @@ idMember = '^[0-9A-Za-z_-]{1,100}$'
 # Pages demandées par l'appelant : la taille d'une page est son entrée (limit), la suite se demande
 # par page, ou par before avec l'identifiant du dernier élément lu
 [pagination.operations]
+# Cinquante actions par page, pages 0 à 19 : au-delà, Trello refuse et la liste est dite incomplète
+card_action_list = { style = "page_number", param = "page", size = 50, start = 0, max_rank = 1000 }
 board_action_list = { style = "none" }
 
 # Secrets que la description ne dit pas : adresse de courriel d'une carte (email : qui la connaît
@@ -552,10 +554,9 @@ webhook_get = "Lire un webhook"
 # Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
 [pagination.exceptions]
 board_action_list = "suite par page, ou par before avec le dernier identifiant lu, au choix de l'appelant : lui seul fait avancer la liste"
-card_action_list = "à examiner au lot F7"
-enterprise_claimable_organization_list = "à examiner au lot F7"
-enterprise_member_list = "à examiner au lot F7"
-enterprise_organization_list = "à examiner au lot F7"
+enterprise_claimable_organization_list = "la réponse décrite ne porte aucun curseur suivant (organizations et claimableCount seulement) : curseur donné par l'appelant, forme à confirmer aux essais réels"
+enterprise_member_list = "la liste n'est découpée que si l'appelant donne count, dont la documentation ne dit ni les valeurs ni l'effet, et la réponse n'annonce aucune suite : à confirmer aux essais réels"
+enterprise_organization_list = "la documentation ne dit pas combien d'éléments rend une demande sans count, ni si startIndex agit seul : page demandée par l'appelant, à confirmer aux essais réels"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

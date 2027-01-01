@@ -70,7 +70,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_mews_v0_reservation_changes_request($p:
 DEFINE FUNCTION OVERWRITE fn::connect_op_mews_v0_reservation_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_mews_v0_error($p); };
     LET $rows = $p.response.body.Reservations;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.Id, 1, 64).valid AND fn::validation_regex($r.UpdatedUtc, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.Id, 1, 64).valid AND fn::validation_iso8601($r.UpdatedUtc, true).valid AND string::trim($r.UpdatedUtc) = $r.UpdatedUtc AND string::ends_with($r.UpdatedUtc, "Z")) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;

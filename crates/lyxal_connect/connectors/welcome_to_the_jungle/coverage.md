@@ -40,7 +40,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `jobs` | `job_list` | `GET /jobs` | read | page_number | json_pointer |
 | `jobs` | `job_status_update` | `PUT /jobs/{reference}/update_status` | write | — | json_pointer |
 | `jobs` | `job_update` | `PUT /jobs/{reference}` | write | — | json_pointer |
-| `jobs` | `language_list` | `GET /languages` | read | — | json_pointer |
+| `jobs` | `language_list` | `GET /languages` | read | page_number | json_pointer |
 | `jobs` | `office_create` | `POST /offices` | write | — | json_pointer |
 | `jobs` | `office_get` | `GET /offices/{id}` | read | — | json_pointer |
 | `jobs` | `office_list` | `GET /offices` | read | page_number | json_pointer |
