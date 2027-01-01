@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alert_id": "112233",
+    "kind": "twitter",
+    "from": "2026-01-14T00:00:00.0",
+    "to": "2026-01-20T23:59:59.0",
+    "sort": "score",
+    "order": "desc",
+    "limit": 3
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/alerts/112233/authors",
+    "query": {
+      "kind": "twitter",
+      "from": "2026-01-14T00:00:00.0",
+      "to": "2026-01-20T23:59:59.0",
+      "sort": "score",
+      "order": "desc",
+      "limit": "3"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "authors": [
+        {
+          "id": "1",
+          "type": "people",
+          "name": "Exemple",
+          "influencer_score": 43.9
+        }
+      ]
+    }
+  },
+  "output": {
+    "authors": [
+      {
+        "id": "1",
+        "type": "people",
+        "name": "Exemple",
+        "influencer_score": 43.9
+      }
+    ]
+  }
+}
