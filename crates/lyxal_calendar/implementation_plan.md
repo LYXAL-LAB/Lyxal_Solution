@@ -1596,6 +1596,41 @@ Mesures en version optimisée, `surreal` 3.3.4 sur RocksDB, 10 000 fiches, 50 ca
 * Recherche : deux pages de 5 000 fiches, environ 165 ms chacune. `fn::contacts_card_scan` lit désormais hors d'une fermeture le plus
   gros carnet qui tient dans la page, et projette en lisant : 15 à 35 % de moins par page, mesuré sur la même base.
 
+### 16.12 Réalisation du 20g-3 (écriture)
+
+Un objet par transaction ; `ifInState` comparé dans celle de la première écriture ; fiche relue et patch refait si elle a changé,
+trois fois au plus ; issue inconnue jamais rejouée ni annoncée comme un succès. Choix faits en l'écrivant :
+
+* une écriture étrangère passée entre deux objets rend `oldState` `null` : le client relit les changements ;
+* la première écriture d'une personne ouvre ses contacts, carnet par défaut compris ; lire ne crée toujours rien ;
+* `lyxal_jmap` traduit `fromAccountId` comme `accountId`, et classe l'issue de chaque écriture (`Call::write`) ;
+* `clear_bytes`, poids en clair d'une fiche, est calculé par le schéma à chaque écriture, d'où qu'elle vienne : personne ne peut le
+  fournir. Une fiche sans poids arrête la page en erreur.
+
+Mesures en version optimisée, `surreal` 3.3.4 sur RocksDB, 10 000 fiches, 50 carnets. Recherche triée, médiane / p95 :
+
+| Forme | Toutes, triées | Par nom | Machine |
+| :--- | :--- | :--- | :--- |
+| avant la réservation à la taille réelle | 392 / 432 ms | 364 / 414 ms | peu chargée |
+| page pesée à la lecture | 448 / 482 ms | 449 / 466 ms | peu chargée |
+| `clear_bytes` rangé, forme presque identique à la finale | 376 / 389 ms | 362 / 376 ms | peu chargée |
+| `clear_bytes` rangé, forme finale, meilleur des six passages | 452 / 480 ms | 432 / 441 ms | partagée, charge de 4 à 7 pour quatre cœurs |
+
+**L'objectif de 450 ms n'est pas prouvé pour la forme finale** : ses autres passages donnent de 530 à 730 ms au p95, la même base
+mesurée sans `clear_bytes` au même moment 590 et 990 ms. À refaire sur une machine au repos.
+
+Écritures, même passage, médiane / p95 :
+
+| Écriture | CardDAV | JMAP | Rapport des médianes |
+| :--- | :--- | :--- | :--- |
+| fiche changée | 52 / 72 ms | 84 / 105 ms | 1,6 |
+| fiche neuve | 57 / 79 ms | 102 / 131 ms | 1,8 |
+
+**L'objectif de 1,5 n'est pas tenu.** L'ouverture des comptes, refaite à chaque requête pour relire les droits, compte pour 29 ms ;
+sans elle, les rapports seraient de 1,1 et 1,3. Une requête qui écrit plusieurs fiches ne la paie qu'une fois.
+
+`ContactCard/changes` sans rien de neuf : 26 / 38 ms, tenu ; sur machine chargée, jusqu'à 65 ms au p95.
+
 ## 17. Sous-lot 20h : agendas en JMAP — **plan validé par le CTO le 2026-12-31 (délégation)**, décisions au §17.10
 
 `draft-ietf-jmap-calendars-36`, relu en entier pour ce plan (§1 à §7), et ses règles de vie privée. Comportements comparés à
