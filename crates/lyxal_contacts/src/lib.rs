@@ -11,6 +11,7 @@
 mod dav;
 mod error;
 mod import;
+pub mod jmap;
 mod maintenance;
 pub mod models;
 mod module;

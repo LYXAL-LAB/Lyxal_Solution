@@ -16,8 +16,8 @@ use crate::calendar::{
 };
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::contacts::{
-    self, ContactsMaintenanceHandler, CONTACTS_MAINTENANCE_EVERY, CONTACTS_MAINTENANCE_SCHEDULE,
-    CONTACTS_MAINTENANCE_TASK,
+    self, ContactsHost, ContactsMaintenanceHandler, CONTACTS_MAINTENANCE_EVERY,
+    CONTACTS_MAINTENANCE_SCHEDULE, CONTACTS_MAINTENANCE_TASK,
 };
 use crate::dav::DavService;
 use crate::error::GroupwareError;
@@ -152,6 +152,8 @@ pub struct MailHost {
     pub report_sender: Option<ReportSender>,
     /// Changements des comptes, pour IMAP et JMAP.
     pub changes: ChangeHub,
+    /// Contacts, pour JMAP.
+    pub contacts: ContactsHost,
     /// Mots de passe d'application (DAV), si un protocole du nœud en demande.
     pub logins: Option<AppLogins>,
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
@@ -599,6 +601,10 @@ pub fn register_services(
         ),
     };
     let contacts_store = ContactsStore::new(database.clone());
+    let contacts = ContactsHost {
+        store: contacts_store.clone(),
+        bodies: cards.clone(),
+    };
     let contacts_maintenance = ContactsMaintenance::new(contacts_store, cards, MAINTENANCE_BATCH);
     let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);
     let spam_trainer = spam.as_ref().and_then(|engine| engine.trainer().cloned());
@@ -621,6 +627,7 @@ pub fn register_services(
         report_ledger: report_ledger.clone(),
         report_sender: report_sender.clone(),
         changes,
+        contacts,
         logins,
         spam,
     };

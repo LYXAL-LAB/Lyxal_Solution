@@ -11,13 +11,18 @@ description = "Contacts de Lyxal OS : modèle de données SurrealQL, fiches chif
 [dependencies]
 lyxal_crypto.workspace = true
 lyxal_dav.workspace = true
+# Registre des services JMAP.
+lyxal_jmap = { workspace = true, features = ["server"] }
 lyxal_runtime.workspace = true
 lyxal_secrets.workspace = true
 lyxal_surreal.workspace = true
 async-trait.workspace = true
+bytes = "1"
+futures = { version = "0.3", default-features = false, features = ["std"] }
 # Dates du moteur DAV (déjà dans l'arbre par lyxal_dav).
 jiff = { version = "0.2", default-features = false, features = ["std"] }
 surrealdb.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt"] }
