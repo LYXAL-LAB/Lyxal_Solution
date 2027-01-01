@@ -1,0 +1,83 @@
+{
+  "id": "docuseal",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.docuseal.name",
+    "description": "connect.docuseal.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.docuseal.com/docs/api",
+  "hosts": {
+    "exact": [
+      "api.docuseal.com",
+      "api.docuseal.eu"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "us": {
+          "api": "api.docuseal.com"
+        },
+        "eu": {
+          "api": "api.docuseal.eu"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-auth-token"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "template_list"
+  },
+  "services": [
+    {
+      "id": "submissions",
+      "labels": {
+        "fr": "Demandes de signature",
+        "en": "Submissions"
+      }
+    },
+    {
+      "id": "submitters",
+      "labels": {
+        "fr": "Signataires",
+        "en": "Submitters"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles de documents",
+        "en": "Templates"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "submitters_completed",
+      "kind": "polling",
+      "operation": "submitter_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.docuseal.submitters_completed"
+      }
+    }
+  ]
+}

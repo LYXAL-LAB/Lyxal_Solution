@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "submission_id": 12
+  },
+  "request": {
+    "method": "GET",
+    "path": "/submitters",
+    "query": {
+      "submission_id": "12",
+      "limit": "100"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 31,
+          "submission_id": 12,
+          "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+          "email": "personne@exemple.test",
+          "slug": "lien-exemple",
+          "status": "completed",
+          "completed_at": "2026-12-30T10:12:47.579Z",
+          "external_id": "dossier-7",
+          "metadata": {},
+          "template": {
+            "id": 6,
+            "name": "Contrat"
+          },
+          "role": "Client",
+          "values": [
+            {
+              "field": "Nom",
+              "value": "Camille"
+            },
+            {
+              "field": "Signature",
+              "value": "https://docuseal.eu/file/exemple/signature.png"
+            },
+            {
+              "field": "Pièces",
+              "value": [
+                "https://docuseal.eu/file/exemple/piece.pdf"
+              ]
+            },
+            {
+              "field": "Accord",
+              "value": true
+            }
+          ],
+          "documents": [
+            {
+              "name": "contrat",
+              "url": "https://docuseal.eu/file/exemple/contrat.pdf"
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next": 31,
+        "prev": 31
+      }
+    }
+  },
+  "output": {
+    "submitters": [
+      {
+        "id": 31,
+        "submission_id": 12,
+        "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+        "email": "personne@exemple.test",
+        "status": "completed",
+        "completed_at": "2026-12-30T10:12:47.579Z",
+        "external_id": "dossier-7",
+        "metadata": {},
+        "template": {
+          "id": 6,
+          "name": "Contrat"
+        },
+        "role": "Client",
+        "document_names": [
+          "contrat"
+        ],
+        "values": [
+          {
+            "field": "Nom",
+            "value": "Camille"
+          },
+          {
+            "field": "Signature",
+            "value_withheld": true
+          },
+          {
+            "field": "Pièces",
+            "value_withheld": true
+          },
+          {
+            "field": "Accord",
+            "value": true
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after": "31"
+  }
+}

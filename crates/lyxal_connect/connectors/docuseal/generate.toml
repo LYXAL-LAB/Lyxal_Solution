@@ -1,0 +1,143 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur docuseal (lot P14 ; plan §17.64).
+# DocuSeal : modèles de documents, demandes de signature et signataires.
+#
+# Description OpenAPI de l'éditeur sans licence, non recopiée dans le dépôt (lue le 2027-01-01).
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/docuseal --spec <fichier>
+#
+# Aucune opération ne signe à la place d'une personne : « completed » (signature automatique) n'est jamais une entrée.
+# Aucun lien de signature n'est rendu (slug, embed_src), ni aucune adresse de fichier signée. Les réponses d'un signataire
+# se lisent par submitter_get et submitter_list, sans les images de signature ni les fichiers joints (fonctions propres).
+#
+# Webhooks non repris : leur corps porte le slug des signataires et les adresses des documents.
+
+keep = ["submitter_get", "submitter_list", "submitter_changes"]
+
+[connector]
+id = "docuseal"
+version = "0.1.0"
+stability = "beta"
+categories = ["signature"]
+documentation = "https://www.docuseal.com/docs/api"
+base_url = "https://{region.api}"
+
+[source]
+url = "https://console.docuseal.com/openapi.yml (lue le 2027-01-01)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-auth-token" },
+]
+
+[cases]
+auth = "api_key_header"
+
+[cases.config]
+region = "eu"
+
+# Limite non chiffrée par DocuSeal : débit prudent
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[test]
+operation = "template_list"
+
+[errors]
+style = "http_status"
+
+[cases.replace]
+"base64" = "RXhlbXBsZQ=="
+
+[inputs]
+base64_content = ["file"]
+free_objects = ["metadata", "values", "variables"]
+query_omitted = ["template_list:slug", "submission_list:slug"]
+
+[inputs.text_lengths]
+html = 1000000
+html_header = 100000
+html_footer = 100000
+
+# Signature automatique à la place d'une personne (completed), lien public de signature (shared_link)
+[inputs.body_omitted]
+"POST /submissions" = ["submitters/completed"]
+"POST /submissions/html" = ["submitters/completed"]
+"POST /submissions/docx" = ["submitters/completed"]
+"POST /submissions/pdf" = ["submitters/completed"]
+"PUT /submitters/{id}" = ["completed"]
+"POST /templates/html" = ["shared_link"]
+"POST /templates/docx" = ["shared_link"]
+"POST /templates/pdf" = ["shared_link"]
+"POST /templates/merge" = ["shared_link"]
+
+[exclude]
+"GET /submissions/{id}/documents" = "ne rend que des adresses de téléchargement signées : documents signés à prendre dans DocuSeal"
+"GET /submitters" = "écrite à la main (submitter_list) : réponses sans image de signature ni fichier joint, aucun lien de signature"
+"GET /submitters/{id}" = "écrite à la main (submitter_get) : réponses sans image de signature ni fichier joint, aucun lien de signature"
+
+# slug et embed_src : liens de signature ; adresses des documents signées ; values : peut porter l'adresse de l'image d'une
+# signature (réponses lues par submitter_get)
+[secrets]
+redact = ["slug", "embed_src", "url", "preview_image_url", "audit_log_url", "combined_document_url", "values"]
+
+# Envoi, relance, annulation : une demande part à des personnes ou n'est plus valable
+[writes]
+sensitive = ["submission_create", "submission_create_from_html", "submission_create_from_docx", "submission_create_from_pdf", "submission_create_from_emails", "submission_update", "submission_archive", "submitter_update", "template_archive"]
+
+[services.labels.submissions]
+fr = "Demandes de signature"
+en = "Submissions"
+
+[services.labels.submitters]
+fr = "Signataires"
+en = "Submitters"
+
+[services.labels.templates]
+fr = "Modèles de documents"
+en = "Templates"
+
+[labels_fr]
+submission_archive = "Annuler et archiver une demande de signature"
+submission_create = "Créer une demande de signature depuis un modèle"
+submission_create_from_docx = "Créer une demande de signature depuis un fichier Word"
+submission_create_from_emails = "Créer des demandes de signature depuis une liste d'adresses"
+submission_create_from_html = "Créer une demande de signature depuis du HTML"
+submission_create_from_pdf = "Créer une demande de signature depuis un PDF"
+submission_get = "Lire une demande de signature"
+submission_list = "Lister les demandes de signature"
+submission_update = "Modifier une demande de signature"
+submitter_update = "Modifier un signataire"
+template_archive = "Archiver un modèle"
+template_clone = "Dupliquer un modèle"
+template_create_from_docx = "Créer un modèle depuis un fichier Word"
+template_create_from_html = "Créer un modèle depuis du HTML"
+template_create_from_pdf = "Créer un modèle depuis un PDF"
+template_documents_update = "Modifier les documents d'un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_merge = "Réunir des modèles"
+template_update = "Modifier un modèle"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /submissions/{id}" = "submission_archive"
+"DELETE /templates/{id}" = "template_archive"
+"GET /submissions" = "submission_list"
+"GET /submissions/{id}" = "submission_get"
+"GET /templates" = "template_list"
+"GET /templates/{id}" = "template_get"
+"POST /submissions" = "submission_create"
+"POST /submissions/docx" = "submission_create_from_docx"
+"POST /submissions/emails" = "submission_create_from_emails"
+"POST /submissions/html" = "submission_create_from_html"
+"POST /submissions/pdf" = "submission_create_from_pdf"
+"POST /templates/docx" = "template_create_from_docx"
+"POST /templates/html" = "template_create_from_html"
+"POST /templates/merge" = "template_merge"
+"POST /templates/pdf" = "template_create_from_pdf"
+"POST /templates/{id}/clone" = "template_clone"
+"PUT /submissions/{id}" = "submission_update"
+"PUT /submitters/{id}" = "submitter_update"
+"PUT /templates/{id}" = "template_update"
+"PUT /templates/{id}/documents" = "template_documents_update"

@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "cursor": "2026-12-30T10:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/submitters",
+    "query": {
+      "completed_after": "2026-12-30T09:59:00Z",
+      "limit": "100"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 31,
+          "submission_id": 12,
+          "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+          "email": "personne@exemple.test",
+          "slug": "lien-exemple",
+          "status": "completed",
+          "completed_at": "2026-12-30T10:12:47.579Z",
+          "external_id": "dossier-7",
+          "metadata": {},
+          "template": {
+            "id": 6,
+            "name": "Contrat"
+          },
+          "role": "Client",
+          "values": [
+            {
+              "field": "Nom",
+              "value": "Camille"
+            },
+            {
+              "field": "Signature",
+              "value": "https://docuseal.eu/file/exemple/signature.png"
+            },
+            {
+              "field": "Pièces",
+              "value": [
+                "https://docuseal.eu/file/exemple/piece.pdf"
+              ]
+            },
+            {
+              "field": "Accord",
+              "value": true
+            }
+          ],
+          "documents": [
+            {
+              "name": "contrat",
+              "url": "https://docuseal.eu/file/exemple/contrat.pdf"
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next": 31,
+        "prev": 31
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "31",
+        "at": "2026-12-30T10:12:47.579Z",
+        "type": "submitter.completed",
+        "data": {
+          "submitter_id": 31,
+          "submission_id": 12,
+          "template_id": 6,
+          "external_id": "dossier-7",
+          "role": "Client",
+          "completed_at": "2026-12-30T10:12:47.579Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "31",
+    "top": "2026-12-30T10:12:47.579Z"
+  }
+}
