@@ -31,6 +31,11 @@ impl CalendarStore {
         Self { db: db.into() }
     }
 
+    /// `fn::auth_context` : personne et organisation de la session.
+    pub(crate) async fn caller_context(&self) -> Call<CallerContext> {
+        self.call_fn("auth_context", CallerContextParams {}).await
+    }
+
     /// `fn::calendar_home_open` : agendas de la personne, un premier créé si elle n'en a aucun.
     pub async fn home_open(&self, params: CalendarHomeParams) -> Call<Vec<Calendar>> {
         self.call_fn_replayed(REPLAY, "calendar_home_open", params)
@@ -120,6 +125,14 @@ impl CalendarStore {
     /// `fn::calendar_account_list`.
     pub async fn account_list(&self, params: AccountListParams) -> Call<Vec<Account>> {
         self.call_fn("calendar_account_list", params).await
+    }
+
+    /// `fn::calendar_account_details`.
+    pub async fn account_details(
+        &self,
+        params: AccountDetailsParams,
+    ) -> Call<Vec<CalendarDetails>> {
+        self.call_fn("calendar_account_details", params).await
     }
 
     /// `fn::calendar_account_changes`.

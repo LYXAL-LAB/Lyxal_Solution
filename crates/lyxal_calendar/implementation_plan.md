@@ -1280,7 +1280,7 @@ Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_c
 la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
 `ConvertError` en leurs codes au 20g et au 20i.
 
-## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; fait et validé, 20g-3 fait, à relire**
+## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; fait et validé**
 
 Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
 restent au 20h et au 20i (§17). Partage (`shareWith`, RFC 9670) et push : 20j.
@@ -1355,7 +1355,7 @@ système au nom de `person`, ou la personne elle-même :
 
 | Fonction | Contrat |
 | :--- | :--- |
-| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), name (son nom affiché, session système seule), books: [{ id, book, name, description, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, partages jamais ouverts et ôtés de chez soi compris ; le compte de la personne d'abord, même vide. `<MODULE>_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms. Seul appel de contrôle d'une requête |
+| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), name (son nom affiché, session système seule), books: [{ id, book, name, details, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, `details` : empreinte de la description, et pour un agenda de ses alarmes par défaut, que `fn::<module>_account_details` rend à la demande ; partages jamais ouverts et ôtés de chez soi compris ; le compte de la personne d'abord, même vide. `<MODULE>_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms. Seul appel de contrôle d'une requête |
 | `fn::contacts_account_changes`, `fn::calendar_account_changes` | `{ books: [{ id, since, base }] (1 000 au plus), initial: [id], limit (500, au plus 5 000), person? }` → `{ created, updated, destroyed, reached: [{ id, seq }], more }`. Le droit de lire chaque carnet est relu. `reached` : carnets qui ont avancé. `<MODULE>_NOT_FOUND` : un carnet n'est plus lisible ; `<MODULE>_SYNC_TOKEN_EXPIRED` : sous `floor` ou numéro inconnu |
 | `fn::contacts_card_find`, `fn::calendar_object_find` | `{ cards (1 à 500), content, max_bytes, person? }` → `{ books: [{ id, level, epoch }], items: [{ id, book, card, content, sealed_key, too_long }] }` ; introuvable et interdit : même réponse, `id` seul. Agendas : `addresses` du propriétaire dans `books`, pour le masquage de l'hôte. Tient lieu de `_contact_get_many` du §3.6 |
 
@@ -1617,7 +1617,8 @@ Mesures en version optimisée, `surreal` 3.3.4 sur RocksDB, 10 000 fiches, 50 ca
 | `clear_bytes` rangé, forme finale, meilleur des six passages | 452 / 480 ms | 432 / 441 ms | partagée, charge de 4 à 7 pour quatre cœurs |
 
 **L'objectif de 450 ms n'est pas prouvé pour la forme finale** : ses autres passages donnent de 530 à 730 ms au p95, la même base
-mesurée sans `clear_bytes` au même moment 590 et 990 ms. À refaire sur une machine au repos.
+mesurée sans `clear_bytes` au même moment 590 et 990 ms. Laissé « non prouvé » par le CTO le 2027-01-01 (délégation), à
+remesurer sur une machine au repos.
 
 Écritures, même passage, médiane / p95 :
 
@@ -1626,7 +1627,8 @@ mesurée sans `clear_bytes` au même moment 590 et 990 ms. À refaire sur une ma
 | fiche changée | 52 / 72 ms | 84 / 105 ms | 1,6 |
 | fiche neuve | 57 / 79 ms | 102 / 131 ms | 1,8 |
 
-**L'objectif de 1,5 n'est pas tenu.** L'ouverture des comptes, refaite à chaque requête pour relire les droits, compte pour 29 ms ;
+**L'objectif de 1,5 n'est pas tenu ; écart accepté par le CTO le 2027-01-01 (délégation)**, les droits étant relus à chaque
+requête. L'ouverture des comptes, refaite à chaque requête pour relire les droits, compte pour 29 ms ;
 sans elle, les rapports seraient de 1,1 et 1,3. Une requête qui écrit plusieurs fiches ne la paie qu'une fois.
 
 `ContactCard/changes` sans rien de neuf : 26 / 38 ms, tenu ; sur machine chargée, jusqu'à 65 ms au p95.
@@ -1737,7 +1739,7 @@ CalDAV. Chaque fonction filtre par organisation **et** par personne.
 | Fonction | Contrat |
 | :--- | :--- |
 | **N** `fn::calendar_object_scan` | `{ calendars (1 000), from?, until?, uid?, after?, limit (5 000), person? }` → `{ items: [{ id, collection, uid, starts_at, ends_at, recurring, exact, instances, privacy, event_created, event_updated, size }], next }`. Événements seulement ; un secret n'est rendu qu'au propriétaire |
-| **M** `fn::calendar_account_list` | `color`, `timezone`, `visible`, `availability`, alarmes par défaut ; agendas sans `VEVENT` ôtés ; `personal_seq` du compte |
+| **M** `fn::calendar_account_list` | `color`, `timezone`, `visible`, `availability`, `details` ; agendas sans `VEVENT` ôtés ; `personal_seq` du compte |
 | **M** `fn::calendar_account_changes` | `personal: { since }` ; `created`, `updated`, `destroyed` deviennent `[{ id, instance }]` ; les lignes `secret` au seul propriétaire. Une page se coupe entre deux objets ; un objet qui dépasse seul la page : `CALENDAR_SYNC_TOKEN_EXPIRED` |
 | **M** `fn::calendar_object_find` | `privacy`, `instances`, valeurs personnelles de la personne ; un secret d'autrui répond comme un inconnu |
 | **M** `fn::calendar_object_put` | `privacy`, `instances`, `exact` obligatoires ; dates de l'événement ; `to_calendar` ; `unique_uid` : `CALENDAR_UID_EXISTS` `{ object }` (D12) si la personne a le droit de voir cet objet, sinon `CALENDAR_ACCESS_DENIED` sans détail, le refus de n'importe quelle écriture ; `invitations` : `held` (écrit sans prévenir : la version envoyée est gardée), `sent` (invités prévenus : elle est effacée), absent (inchangée) ; `draft` |
@@ -2017,3 +2019,55 @@ Aucun besoin nouveau. `lyxal_crypto` : `SealedTexts` et BLAKE3 déjà en place ;
 * Une alerte `email` d'un lecteur doit être envoyée par le serveur (§6 du brouillon) : le moteur de rappels ne connaît que celles du
   texte. Rangée dès le 20h-4, elle ne sonnera qu'au 20j ; la capacité ne s'ouvre pas avant.
 * Aucun logiciel tiers d'agenda JMAP n'est choisi pour les essais réels.
+
+### 17.12 Détail du 20h-5 (lecture)
+
+Aucune table ni fonction publique nouvelle. `fn::calendar_object_scan` reçoit `max_bytes` et les objets rangent le poids de leurs
+champs en clair (`clear_bytes`, comme les contacts), calculé par le schéma.
+
+| Partie | Ce qui est fait |
+| :--- | :--- |
+| `lyxal_jmap::state` | états d'un compte à plusieurs collections, sortis de `lyxal_contacts` et communs : une seule écriture par état, `/changes` d'une liste de collections compris |
+| `search` | rend des réponses légères au lieu des fiches ; chaque chose gardée est d'abord demandée à la mémoire de la requête, à sa taille réelle ; pages de 2 Mio |
+| `event::look` | plusieurs dates d'un même texte, lu une seule fois |
+| `jmap` | `CalendarJmap` : `Calendar/get`, `/changes`, `CalendarEvent/get`, `/changes`, `/query`, `/queryChanges` |
+
+* **État d'un compte** : numéros des agendas, plus celui des valeurs de la personne dans un compte d'autrui. La marque d'un agenda
+  mêle son identifiant, son époque et le droit d'y écrire : gagner ou perdre ce droit change ce que `hideAttendees` cache, et fait
+  tout relire. L'état d'une recherche ajoute la version de la base des fuseaux.
+* **`/get`** : pages de 500 objets et 4 Mio de textes, converties par groupes de 4 Mio hors de la boucle asynchrone, sous un seul
+  budget de calcul par requête (20 millions de pas, 20 000 dates). Budget ou mémoire épuisés : `requestTooLarge`, jamais une liste
+  courte. Un texte rangé illisible est rendu dans `notFound` et compté.
+* **`/changes`** : une page coupée le dit (`hasMoreChanges`) ; agenda retiré, recréé ou autrement ouvert : `cannotCalculateChanges`.
+* **`/query`** : au-delà des bornes de la recherche, une erreur qui dit quoi resserrer, jamais une partie des réponses.
+* **`isReadOnly`** : vrai pour tous les comptes tant que le 20i n'écrit pas ; `mayCreateCalendar` faux.
+
+**Plus strict que le §17.7, validé par le CTO le 2027-01-01 (délégation)** : `iCalendar` n'est rendu qu'au propriétaire. Il contient les lignes que JSCalendar ne sait pas dire :
+chez autrui, il montrerait des alarmes et réglages du propriétaire que JSCalendar n'a pas su lire, et des adresses que
+`hideAttendees` cache. Le brouillon permet de l'omettre (§5.7).
+
+**Pour le 20i** : un collègue qui peut écrire ne voit pas ces lignes. Sa mise à jour ne doit ni les effacer, ni annoncer
+qu'elles n'existent pas : elles restent dans le texte à l'octet près, et la réponse du `set` dit dans `updated` ce que le serveur a
+changé, jamais `iCalendar: null`. S'il envoie lui-même `iCalendar`, `invalidProperties`. Un essai par règle.
+
+Autre règle du 20i, reprise des contacts : l'`onSuccessSetIsDefault` de `Calendar/set` n'ignore sans rien dire qu'un agenda inconnu,
+non permis ou déjà par défaut. Conflit épuisé, manque de temps ou objet changé : la méthode s'arrête par `serverUnavailable`, ou
+`serverPartialFail` si quelque chose est déjà écrit. Aucun échec n'est jeté ailleurs.
+
+Objectifs annoncés avant la mesure, sur RocksDB : un mois développé, `query` puis `get`, 400 ms p95 ; une année, 800 ms p95 ;
+`changes` sans changement sur 50 agendas, 25 ms p95. La recherche d'un mot n'est pas tenue (§17.9), limite acceptée.
+
+Mesures du 2027-01-01, `mesure_jmap`, version optimisée, serveur SurrealDB 3.3.4 sur RocksDB, 4 processeurs partagés avec d'autres
+compilations (charge 5) ; 3 400 événements d'une année dont 14 séries, 50 agendas ; 40 requêtes par ligne, ouverture des comptes
+comprise :
+
+| Requête | médiane | p95 | objectif |
+| :--- | :--- | :--- | :--- |
+| ouverture des comptes seule | 33 ms | 46 ms | — |
+| mois développé, `query` et `get` (335 réponses) | 233 ms | 299 ms | 400 ms, tenu |
+| le même, lu par un collègue | 335 ms | 388 ms | 400 ms, tenu de peu |
+| année développée, `query` seul (500 premières réponses) | 329 ms | 364 ms | 800 ms, tenu |
+| `changes` sans changement, 50 agendas | 30 ms | 39 ms | 25 ms, **non tenu** ; accepté par le CTO le 2027-01-01 (délégation), à remesurer sur le vrai serveur |
+
+L'objectif de `changes` oubliait l'ouverture des comptes, refaite à chaque requête pour relire les droits : elle fait tout son temps,
+la méthode elle-même ne se voit pas dans la mesure. Même coût que les contacts.

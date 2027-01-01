@@ -20,6 +20,7 @@ use lyxal_dav::{
     Address, Budget, Limits,
 };
 use serde_json::{json, Value};
+use std::sync::Arc;
 use uuid::Uuid;
 
 /// Version de JSCalendar que dit un événement neuf.
@@ -58,22 +59,22 @@ type Result<T> = std::result::Result<T, EventError>;
 
 /// Qui écrit, et où.
 #[derive(Debug, Clone)]
-pub(super) struct Setting {
-    pub(super) reader: Reader,
+pub(crate) struct Setting {
+    pub(crate) reader: Reader,
     /// Adresses du propriétaire, la principale d'abord.
-    pub(super) owner: Vec<Address>,
+    pub(crate) owner: Arc<[Address]>,
     /// Fuseau de l'agenda.
-    pub(super) zone: Zone,
+    pub(crate) zone: Zone,
     /// L'événement est un brouillon.
-    pub(super) draft: bool,
-    pub(super) now: Timestamp,
+    pub(crate) draft: bool,
+    pub(crate) now: Timestamp,
 }
 
 /// Événement rangé, et ce que la personne y a posé.
 #[derive(Clone)]
-pub(super) struct Kept {
-    pub(super) calendar: Calendar,
-    pub(super) personal: Personal,
+pub(crate) struct Kept {
+    pub(crate) calendar: Calendar,
+    pub(crate) personal: Personal,
 }
 
 /// Événement neuf.
@@ -162,21 +163,68 @@ impl<'a> Opened<'a> {
     }
 }
 
-/// Ce que la personne voit de cet événement, ou de cette occurrence.
-pub(super) fn look(
+/// Événement, ou occurrence, tel que la personne le voit.
+pub(crate) struct Look {
+    pub(crate) event: Object,
+    /// `isOrigin` : le même pour tous ceux qui lisent l'agenda.
+    pub(crate) is_origin: bool,
+    /// Une date d'une série, et non un événement rangé.
+    pub(crate) is_date: bool,
+}
+
+/// Ce que la personne voit de ces dates, dans leur ordre ; `None` : pas de telle date, ou rien à voir.
+/// Le texte n'est lu qu'une fois. `with_icalendar` : pour le propriétaire seul, ce que JSCalendar ne
+/// sait pas dire, sauf d'une date d'une série.
+pub(crate) fn look(
     kept: &Kept,
-    key: Option<RecurrenceKey>,
+    keys: &[Option<RecurrenceKey>],
     setting: &Setting,
+    with_icalendar: bool,
     budget: &mut Budget,
-) -> Result<Option<Object>> {
+) -> Result<Vec<Option<Look>>> {
     let opened = Opened::new(&kept.calendar, setting, budget)?;
-    let Some(target) = opened.find(key) else {
-        return Ok(None);
-    };
-    match opened.full(target, budget)? {
-        Some(full) => opened.seen(target, &full, &kept.personal, setting, budget),
-        None => Ok(None),
+    let targets: Vec<_> = keys.iter().map(|key| opened.find(*key)).collect();
+    let mut dates = Vec::new();
+    for target in targets.iter().flatten() {
+        if let Target::Date(rank, key) = target {
+            dates.push((*rank, *key));
+        }
     }
+    // Une date ne se cherche que dans la série : un seul rang
+    let rank = dates.first().map_or(0, |(rank, _)| *rank);
+    let dates: Vec<_> = dates.into_iter().map(|(_, key)| key).collect();
+    let found = match dates.as_slice() {
+        [] => Vec::new(),
+        dates => opened
+            .view
+            .occurrences_at(rank, dates, &opened.zones, budget)?,
+    };
+    let mut found = found.into_iter();
+    let with_icalendar = with_icalendar && setting.reader.is_owner();
+    let looks = targets.into_iter().map(|target| {
+        let Some(target) = target else {
+            return Ok(None);
+        };
+        let is_date = matches!(target, Target::Date(..));
+        let full = match target {
+            Target::Date(..) => found.next().flatten(),
+            Target::Whole(rank) if with_icalendar => {
+                let object = opened.view.objects().get(rank);
+                object.map(|one| one.object().clone())
+            }
+            Target::Whole(_) => opened.full(target, budget)?,
+        };
+        let Some(full) = full else {
+            return Ok(None);
+        };
+        let seen = opened.seen(target, &full, &kept.personal, setting, budget)?;
+        Ok(seen.map(|event| Look {
+            event,
+            is_origin: is_origin(&full, &setting.owner),
+            is_date,
+        }))
+    });
+    looks.collect()
 }
 
 /// Dates reçues sans leur série que cet objet porte, s'il ne porte rien d'autre.

@@ -179,6 +179,8 @@ pub struct JmapSection {
     pub requests_per_minute_per_account: u32,
     /// Contacts servis en JMAP (faux par défaut).
     pub contacts: bool,
+    /// Agendas lus en JMAP (faux par défaut).
+    pub calendars: bool,
     /// Annoncées aux clients (`maxConcurrentRequests`).
     pub concurrent_requests_per_account: u32,
     /// Mémoire d'une requête et de sa réponse, en octets (16 Mio à 256 Mio).
@@ -205,6 +207,7 @@ impl Default for JmapSection {
             host: None,
             proxy_networks: Vec::new(),
             contacts: false,
+            calendars: false,
             requests_per_minute_per_account: 600,
             concurrent_requests_per_account: 4,
             max_response_bytes: 32 * 1024 * 1024,

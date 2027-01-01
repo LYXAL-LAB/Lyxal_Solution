@@ -4,9 +4,9 @@
 //! un autre entre la lecture et l'écriture, elle est relue et la modification refaite dessus.
 
 use super::{
-    cards::{card_record, text_weight},
+    cards::card_record,
     compose::{self, Composed, Composing, Source},
-    json_of, key, method_error,
+    key, method_error,
     set::{forbidden, not_found, CardWriter, Failure},
     AccountView,
 };
@@ -19,7 +19,10 @@ use crate::{
     text::CardText,
 };
 use futures::StreamExt;
-use lyxal_dav::jscontact::{PhotoId, MAX_PHOTO_BYTES};
+use lyxal_dav::{
+    jscontact::{PhotoId, MAX_PHOTO_BYTES},
+    text::reading_weight,
+};
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind, SetError},
     fields::Fields,
@@ -176,7 +179,7 @@ impl AccountView {
         response.account_id = Some(self.id.clone());
         response.old_state = Some(old_state);
         response.new_state = Some(new_state);
-        json_of(&response)
+        response.into_value()
     }
 
     async fn destroy_cards(
@@ -291,7 +294,7 @@ impl AccountView {
         let held = source.text.len() as u64;
         let start = call.meter.used() - held;
         call.meter
-            .take(text_weight(&source.text))
+            .take(reading_weight(&source.text))
             .map_err(too_heavy)?;
         let work = move || {
             let changes = compose::patch(&source, &patch, &book)?;
@@ -478,14 +481,15 @@ impl AccountView {
             }
         }
         let (old_state, new_state) = writer.states();
-        let response = json_of(&CopyResponse {
+        let response = CopyResponse {
             from_account_id: Some(copy.from_account_id),
             account_id: self.id.clone(),
             old_state,
             new_state,
             created,
             not_created,
-        })?;
+        };
+        let response = response.into_value()?;
         if copy.on_success_destroy_original && !originals.is_empty() {
             let expected = copy.destroy_from_if_in_state.as_deref();
             let destroyed = from.destroy_originals(originals, expected, call).await;

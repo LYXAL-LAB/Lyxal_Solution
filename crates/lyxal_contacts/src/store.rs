@@ -172,6 +172,11 @@ impl ContactsStore {
         self.call_fn("contacts_account_list", params).await
     }
 
+    /// `fn::contacts_account_details`.
+    pub async fn account_details(&self, params: AccountDetailsParams) -> Call<Vec<BookDetails>> {
+        self.call_fn("contacts_account_details", params).await
+    }
+
     /// `fn::contacts_account_changes`.
     pub async fn account_changes(&self, params: AccountChangesParams) -> Call<AccountChanges> {
         self.call_fn("contacts_account_changes", params).await

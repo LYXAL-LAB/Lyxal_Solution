@@ -106,6 +106,10 @@ pub enum MethodErrorKind {
     UnsupportedFilter,
     /// Plus de changements que `maxChanges` dans un `/queryChanges`.
     TooManyChanges,
+    /// Agendas : période à développer trop longue.
+    ExpandDurationTooLarge,
+    /// Agendas : occurrences d'une série impossibles à calculer.
+    CannotCalculateOccurrences,
 }
 
 impl MethodErrorKind {
@@ -131,6 +135,8 @@ impl MethodErrorKind {
             Self::UnsupportedSort => "unsupportedSort",
             Self::UnsupportedFilter => "unsupportedFilter",
             Self::TooManyChanges => "tooManyChanges",
+            Self::ExpandDurationTooLarge => "expandDurationTooLarge",
+            Self::CannotCalculateOccurrences => "cannotCalculateOccurrences",
         }
     }
 }

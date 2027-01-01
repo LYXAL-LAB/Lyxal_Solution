@@ -4,8 +4,9 @@ Cœur de JMAP (RFC 8620, 8887 et 9749), commun au courrier, aux agendas et aux c
 leurs types, aucune table, aucun code d'erreur Lyxal. Licence `AGPL-3.0-only`
 ([`SOURCES.md`](SOURCES.md)), évolutions dans [`ROADMAP.md`](ROADMAP.md).
 
-Services inscrits : le courrier (`lyxal_mail::jmap::MailJmap`) et, en lecture, les contacts
-(`lyxal_contacts::jmap::ContactsJmap`). L'hôte
+Services inscrits : le courrier (`lyxal_mail::jmap::MailJmap`), les contacts
+(`lyxal_contacts::jmap::ContactsJmap`) et, en lecture, les agendas
+(`lyxal_calendar::jmap::CalendarJmap`). L'hôte
 [`lyxal-groupware`](../../apps/lyxal-groupware/README.md) porte HTTP, la connexion et les limites.
 
 ## Syntaxe
@@ -23,6 +24,7 @@ Sans base, réseau, moteur asynchrone ni horloge.
 | `push`, `websocket` | `StateChange`, trames de la RFC 8887 |
 | `subscription` | `PushSubscription/get` et `/set` : arguments, réponses, `PushVerification` |
 | `error` | erreurs de requête, de méthode et d'objet |
+| `state` (fonctionnalité `server`) | états d'un compte à plusieurs collections (carnets, agendas) |
 
 Un argument inconnu ou mal formé est refusé, jamais ignoré : `Fields` exige que tout ait été lu.
 
@@ -42,7 +44,9 @@ par pas de 64 Kio rendues à la libération. La somme réservée ne dépasse jam
 
 Un module écrit un `JmapService` (capacités, méthodes, permission, ouverture des comptes) et un
 `JmapScope` par compte (méthodes et contenus). `JmapServer` exécute les appels dans l'ordre, applique
-les références et compte tout dans un même `Meter`. Une méthode dispose de 30 s.
+les références et compte tout dans un même `Meter`. Une méthode dispose de 30 s. Un calcul fait hors de
+la boucle asynchrone emporte sa mémoire (`Meter::blocking`, ou `split_off` et `join`) : abandonné, il la garde comptée
+jusqu'à sa fin.
 
 * **Comptes.** Un service ouvre le compte de la personne, un au plus, et ceux qui lui sont partagés.
   Le compte personnel est **un seul** pour le client : chaque service y ajoute ses capacités, sous

@@ -42,6 +42,16 @@ impl<C> Filter<C> {
         }
     }
 
+    /// Conditions, dans l'ordre.
+    pub fn conditions(&self) -> Vec<&C> {
+        match self {
+            Self::All(all) | Self::Any(all) | Self::None(all) => {
+                all.iter().flat_map(Self::conditions).collect()
+            }
+            Self::Is(condition) => vec![condition],
+        }
+    }
+
     /// L'une des conditions est-elle ainsi ?
     pub fn contains(&self, is: &impl Fn(&C) -> bool) -> bool {
         match self {
@@ -188,6 +198,7 @@ mod tests {
         let one = Filter::Is;
         let nested = All(vec![Any(vec![one(3)]), All(vec![one(1), one(2)])]);
         assert_eq!(nested.required(&number), Some(2));
+        assert_eq!(nested.conditions(), [&3, &1, &2]);
         assert!(nested.contains(&|one| *one == 3) && !nested.contains(&|one| *one == 4));
     }
 

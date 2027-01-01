@@ -5,7 +5,7 @@
 //! durer : à exécuter hors de la boucle asynchrone.
 
 use super::{
-    cards::{parsed, read_options, text_weight},
+    cards::{parsed, read_options},
     set::{not_found, Failure},
 };
 use crate::text::CardText;
@@ -13,6 +13,7 @@ use jiff::Timestamp;
 use lyxal_dav::{
     jscontact::{write_card, CardPhotos, CardView, PhotoError},
     json::{ConvertError, WriteOptions},
+    text::reading_weight,
     webdav::CardCondition,
     DavFormatError, Limits,
 };
@@ -54,7 +55,7 @@ impl Composing {
     /// Place du travail, par excès : la fiche d'avant et celle d'après, lues et en JSON.
     pub(super) fn weight(&self) -> u64 {
         let source = self.source.as_ref();
-        let text = source.map_or(0, |source| text_weight(&source.text));
+        let text = source.map_or(0, |source| reading_weight(&source.text));
         let changes: u64 = self.changes.values().map(weight).sum();
         let photos: usize = self.photos.iter().map(|(_, content)| content.len()).sum();
         2 * text + 4 * changes + 6 * photos as u64 + 16 * 1024

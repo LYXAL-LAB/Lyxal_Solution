@@ -33,7 +33,7 @@ use crate::{
     tz::{Zone, ZoneResolver},
     Budget, Parsed,
 };
-pub use instants::set_instants;
+pub use instants::{instant_in, instants, keep_dates, set_instants};
 use kept::ICALENDAR;
 pub use occurrence::{exceptions, restrict, EventOccurrence, EventOccurrences, RecurrenceKey};
 
@@ -163,6 +163,12 @@ impl<'a> EventView<'a> {
 /// Vrai si une propriété connue d'un événement peut avoir cette valeur.
 pub fn is_valid(name: &str, value: &serde_json::Value) -> bool {
     validate::EVENT.field(name).is_some() && validate::EVENT.accepts(name, value)
+}
+
+/// Un client peut-il demander cette propriété d'un événement ? Celles de la norme, ou celle d'un
+/// éditeur, dont le nom commence par son domaine (`exemple.fr:chantier`).
+pub fn is_event_property(name: &str) -> bool {
+    name == "@type" || validate::EVENT.field(name).is_some() || name.contains(':')
 }
 
 /// Vrai si un objet porte `iCalendar`, à quelque niveau que ce soit.

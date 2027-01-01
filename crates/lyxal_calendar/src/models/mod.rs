@@ -5,6 +5,7 @@
 
 mod access;
 mod account;
+mod caller;
 mod collection;
 mod feed;
 mod import;
@@ -19,12 +20,14 @@ pub use access::{
     AccessRevoked, SharedCalendar, SharedListParams, SharedSet, SharedSetParams,
 };
 pub use account::{
-    Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
-    CalendarMark, CalendarReached, EventPage, EventRef, EventRow, ObjectScanParams, ScanMark,
+    Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountDetailsParams,
+    AccountListParams, CalendarDetails, CalendarMark, CalendarReached, EventPage, EventRef,
+    EventRow, ObjectScanParams, ScanMark,
 };
 pub(crate) use account::{
-    EventFindParams, FoundCalendar, FoundEvents, PersonalSetParams, PersonalWritten,
+    EventFindParams, FoundCalendar, FoundEvent, FoundEvents, PersonalSetParams, PersonalWritten,
 };
+pub(crate) use caller::{CallerContext, CallerContextParams};
 pub use collection::{
     Availability, Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted,
     CalendarGetParams, CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary,

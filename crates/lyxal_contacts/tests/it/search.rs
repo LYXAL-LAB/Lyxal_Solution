@@ -7,12 +7,21 @@ use lyxal_contacts::{
     models::{AccessGrantParams, AccessLevel, ContactsRecordId},
     search::{
         CardCondition::{self, *},
-        CardField, CardFilter, CardOrder, CardSearch, CardSort, ContactsSearch, SearchCounts,
+        CardField, CardFilter, CardOrder, CardSearch, CardSort, ContactsSearch, Room, SearchCounts,
         SearchError, SearchLimit, SearchLimits, Words, FIXED_BYTES,
     },
     ContactsStore,
 };
+use lyxal_jmap::{
+    memory::{MemoryBudget, MemoryClass},
+    service::Meter,
+};
 use serde_json::json;
+use std::time::Duration;
+use tokio::{
+    runtime::{Builder, Runtime},
+    sync::mpsc::{self, UnboundedSender},
+};
 
 /// Fiches du carnet de Jean : `uid` et lignes.
 const CARDS: [(&str, &str); 5] = [
@@ -59,6 +68,38 @@ fn search(bench: &Bench) -> ContactsSearch {
     )
 }
 
+/// Compte ce qui est pris, dans une borne.
+struct Counted {
+    taken: u64,
+    most: u64,
+}
+
+impl Counted {
+    fn free() -> Self {
+        Self {
+            taken: 0,
+            most: u64::MAX,
+        }
+    }
+}
+
+impl Room for Counted {
+    fn take(&mut self, bytes: u64) -> Result<(), SearchError> {
+        self.taken += bytes;
+        let is_held = self.taken <= self.most;
+        is_held.then_some(()).ok_or(SearchError::NoRoom)
+    }
+
+    fn hand_over(&mut self) -> Self {
+        let taken = std::mem::take(&mut self.taken);
+        Self { taken, ..*self }
+    }
+
+    fn take_back(&mut self, held: Self) {
+        self.taken += held.taken;
+    }
+}
+
 fn asked(name: &str, books: &[ContactsRecordId], filter: CardFilter) -> CardSearch {
     CardSearch {
         identity: id("auth_identity", name),
@@ -86,7 +127,7 @@ async fn filled() -> (Bench, Person, ContactsRecordId) {
 /// `uid` des fiches trouvées, dans l'ordre, et textes ouverts pour cela.
 async fn found(bench: &Bench, asked: CardSearch) -> (Vec<String>, u64) {
     let search = search(bench);
-    let room = &mut |_| true;
+    let room = &mut Counted::free();
     let ids = search.run(asked, room).await.unwrap();
     let mut uids = Vec::new();
     for id in ids {
@@ -255,14 +296,19 @@ async fn only_books_the_person_reads_are_searched() {
     let search = search(&bench);
     refused(
         search
-            .run(asked("marie", &books, everything()), &mut |_| true)
+            .run(asked("marie", &books, everything()), &mut Counted::free())
             .await
             .unwrap_err(),
     );
     // Le propriétaire lui-même, dans une autre organisation
     let mut elsewhere = asked("jean", &books, everything());
     elsewhere.tenant = id("auth_organization", "beta");
-    refused(search.run(elsewhere, &mut |_| true).await.unwrap_err());
+    refused(
+        search
+            .run(elsewhere, &mut Counted::free())
+            .await
+            .unwrap_err(),
+    );
     assert_eq!(search.counts(), SearchCounts::default());
 
     let params = AccessGrantParams {
@@ -296,7 +342,7 @@ async fn a_search_too_wide_is_refused_and_counted() {
     let run = |field, text: &str| {
         let filter = CardFilter::Is(words(field, text));
         let asked = asked("jean", &books, filter);
-        async { search.run(asked, &mut |_| true).await }
+        async { search.run(asked, &mut Counted::free()).await }
     };
     let limit = |found: Result<Vec<_>, SearchError>| match found {
         Err(SearchError::TooWide(limit)) => Some(limit),
@@ -349,7 +395,7 @@ async fn every_page_is_read() {
         let (asked, search) = (asked("jean", book, filter), search(&bench));
         async move {
             (
-                search.run(asked, &mut |_| true).await.unwrap().len(),
+                search.run(asked, &mut Counted::free()).await.unwrap().len(),
                 search.counts().opened,
             )
         }
@@ -414,12 +460,9 @@ async fn what_is_kept_is_asked_for_first() {
         };
         let search = search(&bench);
         async move {
-            let mut taken = 0;
-            let room = &mut |bytes| {
-                taken += bytes;
-                taken <= most
-            };
-            let found = search.run(asked, room).await;
+            let mut room = Counted { taken: 0, most };
+            let found = search.run(asked, &mut room).await;
+            let taken = room.taken;
             (found.map(|ids| ids.len()), taken, search.counts())
         }
     };
@@ -471,7 +514,6 @@ async fn the_widest_ordinary_search_fits_a_request() {
             ))
             .await;
     }
-    let mut taken = 0;
     let by = |by| CardSort {
         by,
         descending: false,
@@ -480,11 +522,9 @@ async fn the_widest_ordinary_search_fits_a_request() {
         sort: vec![by(CardOrder::Surname), by(CardOrder::Given)],
         ..asked("jean", &[book], CardFilter::All(Vec::new()))
     };
-    let room = &mut |bytes| {
-        taken += bytes;
-        true
-    };
-    let found = search(&bench).run(widest, room).await.unwrap();
+    let mut room = Counted::free();
+    let found = search(&bench).run(widest, &mut room).await.unwrap();
+    let taken = room.taken;
     println!("{} fiches triées : {taken} octets réservés", found.len());
     let jmap = crate::jmap::Jmap::new(&bench);
     let sort = json!([{ "property": "name/surname" }, { "property": "name/given" }]);
@@ -501,4 +541,90 @@ async fn a_card_without_weight_is_an_error() {
         let answer = bench.client.query(page).await.unwrap();
         assert!(answer.check().is_err(), "{most}");
     }
+}
+
+/// Place d'une requête JMAP, qui dit quand elle est confiée à un calcul.
+struct Watched {
+    meter: Meter,
+    handed: UnboundedSender<()>,
+}
+
+impl Room for Watched {
+    fn take(&mut self, bytes: u64) -> Result<(), SearchError> {
+        Room::take(&mut self.meter, bytes)
+    }
+
+    fn hand_over(&mut self) -> Self {
+        self.handed.send(()).unwrap();
+        Self {
+            meter: self.meter.hand_over(),
+            handed: self.handed.clone(),
+        }
+    }
+
+    fn take_back(&mut self, held: Self) {
+        self.meter.take_back(held.meter);
+    }
+}
+
+/// Ce qui est en clair, les textes puis le tri : abandonnée pendant chacun de ces calculs, une recherche
+/// garde sa mémoire comptée jusqu'à la fin du calcul. Un seul calcul à la fois pour la recherche, que
+/// l'essai retient.
+#[test]
+fn an_abandoned_search_keeps_its_memory_until_its_work_ends() {
+    let base = Runtime::new().unwrap();
+    let node = Builder::new_multi_thread()
+        .enable_all()
+        .worker_threads(1)
+        .max_blocking_threads(1)
+        .build()
+        .unwrap();
+    let tried = async {
+        let (bench, _owner, book) = filled().await;
+        // Du seul fil du nœud : après que la recherche a lancé son calcul
+        let occupied = || {
+            node.spawn(async {
+                let (free, wait) = std::sync::mpsc::channel::<()>();
+                tokio::task::spawn_blocking(move || wait.recv());
+                free
+            })
+        };
+        let filter = CardFilter::Is(words(CardField::Note, "a"));
+        let asked = asked("jean", std::slice::from_ref(&book), filter);
+        let search = search(&bench);
+        // La clé des textes est alors en mémoire : la base trie pour la lire, hors de sa boucle aussi
+        let mut room = Counted::free();
+        let found = search.run(asked.clone(), &mut room).await;
+        assert!(!found.unwrap().is_empty());
+        for step in 1..=3 {
+            let (search, asked) = (search.clone(), asked.clone());
+            let budget = MemoryBudget::new(64 << 20);
+            let (handed, mut given) = mpsc::unbounded_channel();
+            let meter = Meter::new(budget.reservation(MemoryClass::Read, 64 << 20));
+            let mut room = Watched { meter, handed };
+            let mut free = occupied().await.unwrap();
+            let task = node.spawn(async move {
+                let found = search.run(asked, &mut room).await;
+                found.map(|found| found.len())
+            });
+            for _ in 1..step {
+                given.recv().await.unwrap();
+                let next = occupied().await.unwrap();
+                free.send(()).unwrap();
+                free = next;
+            }
+            given.recv().await.unwrap();
+            task.abort();
+            assert!(task.await.unwrap_err().is_cancelled(), "{step}");
+            let used = budget.used();
+            assert!(used >= FIXED_BYTES, "{step} {used}");
+            free.send(()).unwrap();
+            // Le calcul fini, tout est rendu
+            while budget.used() > 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        }
+    };
+    base.block_on(async { tokio::time::timeout(Duration::from_secs(120), tried).await })
+        .unwrap();
 }

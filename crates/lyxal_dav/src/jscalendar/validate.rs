@@ -94,7 +94,7 @@ fn is_frequency(text: &str) -> bool {
 }
 
 /// `LocalDateTime` : `2026-01-31T10:00:00`, sans fraction.
-fn is_local(text: &str) -> bool {
+pub(super) fn is_local(text: &str) -> bool {
     let shape = text.len() == 19
         && text.bytes().enumerate().all(|(place, byte)| match place {
             4 | 7 => byte == b'-',

@@ -107,6 +107,11 @@ DEFINE FIELD OVERWRITE instances[*].create_seq ON TABLE calendar_object
     TYPE int
     COMMENT "Numéro de son arrivée, comme create_seq";
 
+DEFINE FIELD OVERWRITE clear_bytes ON TABLE calendar_object
+    TYPE int
+    VALUE bytes::len(<bytes> $this.uid) + 64 * array::len($this.instances ?? [])
+    COMMENT "Octets de ce qui se lit en clair, 64 par date reçue sans sa série : borne une page d'événements légers";
+
 DEFINE FIELD OVERWRITE exact ON TABLE calendar_object
     TYPE option<array<datetime>>
     ASSERT $value IS NONE OR (array::len($value) = 2 AND $value[0] <= $value[1])

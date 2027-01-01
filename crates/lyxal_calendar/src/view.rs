@@ -10,7 +10,7 @@ use lyxal_dav::{
     Address, Budget,
 };
 use serde_json::Value;
-use std::borrow::Cow;
+use std::{borrow::Cow, sync::Arc};
 
 /// Valeurs propres à chaque personne : celles du propriétaire ne regardent que lui.
 pub(crate) const PERSONAL: [&str; 5] = [
@@ -49,9 +49,9 @@ pub(crate) struct Reader {
     /// Son niveau dans l'agenda.
     pub(crate) level: AccessLevel,
     /// Ses adresses.
-    pub(crate) own: Vec<Address>,
+    pub(crate) own: Arc<[Address]>,
     /// Celles du propriétaire de l'agenda.
-    pub(crate) owner: Vec<Address>,
+    pub(crate) owner: Arc<[Address]>,
 }
 
 impl Reader {
@@ -88,11 +88,16 @@ impl Reader {
         object.retain(|name, _| !PERSONAL.contains(&name.as_str()));
         let hides = object.get("hideAttendees") == Some(&Value::Bool(true));
         if hides && !self.level.writes() {
-            if let Some(Value::Object(people)) = object.get_mut("participants") {
-                people.retain(|_, one| {
-                    one.get("isOwner") == Some(&Value::Bool(true)) || is_one_of(one, &self.own)
-                });
-            }
+            self.keep_concerned(object);
+        }
+    }
+
+    /// Ne garde des participants que les organisateurs et la personne.
+    pub(crate) fn keep_concerned(&self, object: &mut Object) {
+        if let Some(Value::Object(people)) = object.get_mut("participants") {
+            people.retain(|_, one| {
+                one.get("isOwner") == Some(&Value::Bool(true)) || is_one_of(one, &self.own)
+            });
         }
     }
 
@@ -138,7 +143,7 @@ mod tests {
     use serde_json::json;
 
     fn reader(level: AccessLevel) -> Reader {
-        let one = |text| vec![Address::new(text).unwrap()];
+        let one = |text| Arc::from([Address::new(text).unwrap()]);
         Reader {
             level,
             own: one("marie@essai.fr"),

@@ -4,7 +4,7 @@
 //! abonnement sont propres à la personne ; un carnet se crée et se supprime chez soi seulement.
 
 use super::{
-    books::AddressBook,
+    books::{AddressBook, BOOK_BYTES, DESCRIPTION, DESCRIPTION_BYTES},
     compose::differences,
     json_of, key,
     set::{forbidden, not_found, BookWriter, Failure},
@@ -15,13 +15,14 @@ use crate::models::{
     BookUpdateParams, ContactsRecordId,
 };
 use lyxal_jmap::{
-    error::{MethodError, SetError},
+    error::{MethodError, MethodErrorKind, SetError},
     fields::Fields,
     method::{SetArguments, SetResponse},
     patch::PatchObject,
     service::Call,
     types::{Id, IdRef},
 };
+use lyxal_surreal::ToSql;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use uuid::Uuid;
@@ -41,6 +42,10 @@ impl AccountView {
         let remove_contents = fields.value("onDestroyRemoveContents").unwrap_or(false);
         let default: Option<IdRef> = fields.nullable("onSuccessSetIsDefault");
         let set = fields.arguments(Some(set))?;
+        // Carnets du compte avant et après chaque écriture, exigés, et reçus de la base ; puis un carnet
+        // et sa description, lus, demandés et écrits
+        let place = 4 * BOOK_BYTES * (self.books.len() + set.create.len() + 1) as u64;
+        call.meter.take(place + 3 * DESCRIPTION_BYTES)?;
         let mut writer = BookWriter::open(self, set.if_in_state.as_deref())?;
         let mut response = SetResponse::default();
         // Identifiant de création de chaque carnet neuf
@@ -107,7 +112,7 @@ impl AccountView {
         response.account_id = Some(self.id.clone());
         response.old_state = Some(old_state);
         response.new_state = Some(new_state);
-        json_of(&response)
+        response.into_value()
     }
 
     async fn book_create(
@@ -139,12 +144,15 @@ impl AccountView {
             ..BookCreateParams::default()
         };
         let writing = self.opened.user.account_book_create(params);
-        writer.note(self.write(call, writing).await?.account)?;
+        let written = self.write(call, writing).await?;
+        writer.note(written.account)?;
         let mut books = writer.now().iter();
         let book = books.find(|book| book.book.as_deref() == Some(&address));
         let book = book.ok_or_else(|| super::unreadable("carnet neuf"))?;
-        let answer = differences(object(book)?, &asked);
-        Ok((key(&book.id)?, Value::Object(answer)))
+        let book_id = key(&book.id)?;
+        let shown = object(book, written.description)?;
+        let answer = differences(shown, &asked);
+        Ok((book_id, Value::Object(answer)))
     }
 
     async fn book_update(
@@ -157,12 +165,23 @@ impl AccountView {
         if writer.until.is_late() {
             return Err(SetError::try_later().into());
         }
-        let current = object(known(writer, id).ok_or_else(not_found)?)?;
+        let book = known(writer, id).ok_or_else(not_found)?;
         // Partager un carnet passe d'ordinaire par un chemin dans `shareWith`
         let shares = |path: &[String]| path.len() > 1 && path[0] == SHARE_WITH;
         if patch.iter().any(|(path, _)| shares(path)) {
             return Err(SetError::invalid_properties([SHARE_WITH]).into());
         }
+        // Lue si elle change ; sinon elle ne compte pas
+        let is_described = patch
+            .iter()
+            .any(|(path, _)| path.first().is_some_and(|one| one == DESCRIPTION));
+        let description = if is_described {
+            let mut found = self.descriptions(vec![book.id.clone()]).await?;
+            found.remove(&book.id.to_sql()).ok_or_else(not_found)?
+        } else {
+            None
+        };
+        let current = object(book, description)?;
         let changes = patch.changes(&current, &FIXED)?;
         if changes.is_empty() {
             return Ok(Value::Null);
@@ -193,9 +212,11 @@ impl AccountView {
             return Err(forbidden().into());
         }
         let writing = self.opened.user.account_book_update(params);
-        writer.note(self.write(call, writing).await?.account)?;
+        let written = self.write(call, writing).await?;
+        writer.note(written.account)?;
         let book = known(writer, id).ok_or_else(|| super::unreadable("carnet modifié"))?;
-        let answer = differences(object(book)?, &asked);
+        let description = written.description.filter(|_| is_described);
+        let answer = differences(object(book, description)?, &asked);
         Ok(if answer.is_empty() {
             Value::Null
         } else {
@@ -226,7 +247,7 @@ impl AccountView {
     }
 
     /// Choisit le carnet par défaut. Inconnu ou d'un autre, il est ignoré sans rien dire (RFC 9610
-    /// §2.3).
+    /// §2.3) ; tout autre échec arrête la méthode : aucune réponse ne dirait que le choix n'est pas fait.
     async fn book_default(
         &self,
         id: &Id,
@@ -234,8 +255,12 @@ impl AccountView {
         call: &mut Call<'_>,
     ) -> Result<(), MethodError> {
         let possible = self.is_personal && known(writer, id).is_some_and(|book| !book.default);
-        if !possible || writer.until.is_late() {
+        if !possible {
             return Ok(());
+        }
+        let busy = || Err(MethodErrorKind::ServerUnavailable.into());
+        if writer.until.is_late() {
+            return busy();
         }
         let params = BookDefaultParams {
             book: record(id).into(),
@@ -244,7 +269,13 @@ impl AccountView {
         let writing = self.opened.user.account_book_default(params);
         match self.write(call, writing).await {
             Ok(written) => writer.note(written.account),
-            Err(failure) => failure.object().map(drop),
+            Err(Failure::Method(error)) => Err(error),
+            Err(Failure::Object(error))
+                if [SetError::NOT_FOUND, SetError::FORBIDDEN].contains(&error.kind()) =>
+            {
+                Ok(())
+            }
+            Err(Failure::Object(_) | Failure::Changed) => busy(),
         }
     }
 
@@ -324,8 +355,11 @@ fn known<'w>(writer: &'w BookWriter, id: &Id) -> Option<&'w AccountBook> {
     writer.now().iter().find(|book| book.id == id)
 }
 
-fn object(book: &AccountBook) -> Result<Map<String, Value>, MethodError> {
-    match json_of(&AddressBook::new(book)?)? {
+fn object(
+    book: &AccountBook,
+    description: Option<String>,
+) -> Result<Map<String, Value>, MethodError> {
+    match json_of(&AddressBook::new(book, description.as_deref())?)? {
         Value::Object(object) => Ok(object),
         _ => Err(super::unreadable("carnet")),
     }

@@ -37,7 +37,7 @@
     -- Ce qu'un client a lu du compte de jean
     DEFINE FUNCTION OVERWRITE fn::essai_compte() -> object { RETURN fn::contacts_account_list({}).data.find(|$one| $one.owner = auth_identity:jean); };
     DEFINE FUNCTION OVERWRITE fn::essai_fiches() -> object { RETURN { owner: "auth_identity:jean", cards: (SELECT id, epoch, seq FROM fn::essai_compte().books) }; };
-    DEFINE FUNCTION OVERWRITE fn::essai_carnets() -> object { RETURN { owner: "auth_identity:jean", books: (SELECT id, name, description, sort_order, subscribed, default, level FROM fn::essai_compte().books) }; };
+    DEFINE FUNCTION OVERWRITE fn::essai_carnets() -> object { RETURN { owner: "auth_identity:jean", books: (SELECT id, name, details, sort_order, subscribed, default, level FROM fn::essai_compte().books) }; };
 };
 
 -- test: fiches : l'état exigé vaut, puis ne vaut plus, même si un autre carnet du compte a seul changé
@@ -141,7 +141,7 @@ RETURN !record::exists(contacts_card:r1) AND passe:x.a.card_count == 1 AND passe
     LET $chosen = fn::contacts_book_default_set({ book: $made.id, account: fn::essai_carnets() }).data.account;
     LET $removed = fn::contacts_book_delete({ book: $made.id, if_empty: true, account: fn::essai_carnets() }).data.account;
     RETURN $made.account.before.book == ["a", "b", "c"] AND $made.account.after.book == ["a", "b", "c", "neuf"] AND $late.all(|$one| $one.error.code == "CONTACTS_STATE_CHANGED")
-        AND $named.before == $made.account.after AND $named.after[3].{ id, name, description, sort_order } == { id: $made.id, name: "Nommé", description: "Essai", sort_order: 2 }
+        AND $named.before == $made.account.after AND $named.after[3].{ id, name, details, sort_order } == { id: $made.id, name: "Nommé", details: $made.account.after[3].details, sort_order: 2 }
         AND $chosen.before.default == [true, false, false, false] AND $chosen.after.default == [false, false, false, true]
         AND $removed.before == $chosen.after AND $removed.after == $made.account.before AND fn::essai_carnets() == $state;
 };

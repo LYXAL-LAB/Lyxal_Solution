@@ -7,12 +7,10 @@
 
 mod event;
 mod filter;
+mod memory;
 
 use crate::{
-    models::*,
-    object::{datetime, timestamp},
-    view::Reader,
-    CalendarError, CalendarStore,
+    models::*, object::datetime, schedule::addresses, view::Reader, CalendarError, CalendarStore,
 };
 use event::{judge, Opened, Unjudged};
 use filter::exact;
@@ -20,9 +18,9 @@ use jiff::Timestamp;
 use lyxal_dav::{jscalendar::RecurrenceKey, tz::Zone, Address, Budget};
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::ToSql;
+use memory::{name, sort_key, Hit, Kept};
 use std::{
-    cmp::Ordering,
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     sync::{
         atomic::{AtomicU64, Ordering::Relaxed},
         Arc,
@@ -31,6 +29,7 @@ use std::{
 
 pub use filter::{EventCondition, EventField, EventFilter};
 pub use lyxal_dav::query::Words;
+pub use memory::{Room, FIXED_BYTES};
 
 /// Fenêtre développée la plus longue, en jours.
 pub const MAX_EXPANDED_DAYS: i64 = 366;
@@ -41,6 +40,10 @@ const MAX_UID: usize = 1_024;
 
 /// Événements et octets de texte d'un appel à la base.
 const PAGE: i64 = 5_000;
+/// Octets en clair d'un appel, borne de la base.
+const PAGE_BYTES: i64 = 2 * 1024 * 1024;
+/// Événements jugés ensemble : ce qui en est gardé est réservé avant les suivants.
+const JUDGED: usize = 500;
 const TEXTS: usize = 500;
 const TEXT_BYTES: i64 = 4 * 1024 * 1024;
 
@@ -82,7 +85,8 @@ pub struct EventSearch {
     pub calendars: Vec<CalendarRecordId>,
     /// Filtre.
     pub filter: EventFilter,
-    /// Tris, du premier au dernier ; à égalité, par identifiant.
+    /// Tris, du premier au dernier ; à égalité, par identifiant. Ce qui est déjà trié ne l'est plus :
+    /// seul le premier de chaque sorte compte.
     pub sort: Vec<EventSort>,
     /// Une réponse par occurrence. Le filtre exige alors [`EventCondition::After`] et
     /// [`EventCondition::Before`].
@@ -189,6 +193,12 @@ pub enum SearchError {
     /// Fenêtre à développer de plus de [`MAX_EXPANDED_DAYS`] jours.
     #[error("fenêtre à développer trop longue")]
     TooLong,
+    /// [`Room`] ne donne pas tant de place à une recherche.
+    #[error("plus de place en mémoire pour ce qui est trouvé")]
+    NoRoom,
+    /// Le nœud n'a plus de place pour l'instant.
+    #[error("plus de place en mémoire sur le nœud")]
+    Busy,
     /// Refus de la base ou panne.
     #[error(transparent)]
     Failed(#[from] CalendarError),
@@ -211,6 +221,8 @@ pub struct SearchCounts {
     pub refused_bytes: u64,
     /// Refus par [`SearchLimit::Occurrences`].
     pub refused_occurrences: u64,
+    /// Refus faute de place en mémoire.
+    pub refused_memory: u64,
 }
 
 #[derive(Default)]
@@ -222,6 +234,7 @@ struct Counters {
     texts: AtomicU64,
     bytes: AtomicU64,
     occurrences: AtomicU64,
+    memory: AtomicU64,
 }
 
 /// Recherche, sur la session système : la base juge le droit de la personne sur chaque agenda.
@@ -231,45 +244,6 @@ pub struct CalendarSearch {
     bodies: SealedTexts,
     limits: SearchLimits,
     counters: Arc<Counters>,
-}
-
-/// Par identifiant, événements que ce qui est en clair n'écarte pas ; faux : au texte de trancher.
-type Kept = HashMap<String, (EventRow, bool)>;
-
-/// Réponse, et ce qui sert à la trier.
-struct Hit {
-    id: String,
-    uid: String,
-    created: Option<CalendarDatetime>,
-    updated: Option<CalendarDatetime>,
-    start: Option<Timestamp>,
-    found: EventHit,
-}
-
-impl Hit {
-    fn new(row: &EventRow, instance: Option<RecurrenceKey>, start: Option<Timestamp>) -> Self {
-        Self {
-            id: row.id.to_sql(),
-            uid: row.uid.clone(),
-            created: row.event_created,
-            updated: row.event_updated,
-            start,
-            found: EventHit {
-                object: row.id.clone(),
-                instance,
-            },
-        }
-    }
-
-    fn compared(&self, other: &Self, by: EventOrder) -> Ordering {
-        match by {
-            EventOrder::Id => self.id.cmp(&other.id),
-            EventOrder::Uid => self.uid.cmp(&other.uid),
-            EventOrder::Start => self.start.cmp(&other.start),
-            EventOrder::Created => self.created.cmp(&other.created),
-            EventOrder::Updated => self.updated.cmp(&other.updated),
-        }
-    }
 }
 
 impl CalendarSearch {
@@ -299,12 +273,30 @@ impl CalendarSearch {
             refused_opened: counters.texts.load(Relaxed),
             refused_bytes: counters.bytes.load(Relaxed),
             refused_occurrences: counters.occurrences.load(Relaxed),
+            refused_memory: counters.memory.load(Relaxed),
         }
     }
 
     /// Événements trouvés, triés. `CALENDAR_NOT_FOUND` : la personne ne lit pas l'un des agendas.
-    pub async fn run(&self, search: EventSearch) -> Result<Vec<EventHit>, SearchError> {
-        let found = self.find(search).await;
+    ///
+    /// Toute la mémoire employée est demandée à `room` avant d'être prise : [`FIXED_BYTES`], ce qui
+    /// est gardé de chaque page, et la lecture du plus gros texte ouvert. L'appelant la rend quand il
+    /// a fini du résultat.
+    ///
+    /// Abandonnée, la recherche s'arrête après le calcul en cours, qui garde toute sa place jusque-là :
+    /// 4 Mio de textes, ou le reste de [`SearchLimits::work`].
+    pub async fn run<R: Room>(
+        &self,
+        mut search: EventSearch,
+        room: &mut R,
+    ) -> Result<Vec<EventHit>, SearchError> {
+        let mut seen = Vec::new();
+        search.sort.retain(|sort| {
+            let is_new = !seen.contains(&sort.by);
+            seen.push(sort.by);
+            is_new
+        });
+        let found = self.find(search, room).await;
         let counter = match &found {
             Ok(_) => &self.counters.done,
             Err(SearchError::TooWide(limit)) => match limit {
@@ -313,43 +305,60 @@ impl CalendarSearch {
                 SearchLimit::Bytes => &self.counters.bytes,
                 SearchLimit::Occurrences => &self.counters.occurrences,
             },
+            Err(SearchError::NoRoom | SearchError::Busy) => &self.counters.memory,
             Err(_) => return found,
         };
         counter.fetch_add(1, Relaxed);
         found
     }
 
-    async fn find(&self, search: EventSearch) -> Result<Vec<EventHit>, SearchError> {
+    async fn find<R: Room>(
+        &self,
+        search: EventSearch,
+        room: &mut R,
+    ) -> Result<Vec<EventHit>, SearchError> {
         if search.expand {
             let (after, before) = search.window().ok_or(SearchError::Unbounded)?;
             if before.as_second().saturating_sub(after.as_second()) > MAX_EXPANDED_SECONDS {
                 return Err(SearchError::TooLong);
             }
         }
+        room.take(FIXED_BYTES)?;
         let search = Arc::new(search);
-        let kept = self.scan(&search).await?;
-        let (mut hits, mut unsure) = (Vec::new(), Vec::new());
-        for (row, is_found) in kept.into_values() {
-            if is_found {
-                hits.extend(clear(&row));
-            } else {
-                unsure.push(row);
+        let kept = self.scan(&search, room).await?;
+        let (mut hits, mut unsure) = (Vec::with_capacity(kept.len()), Vec::new());
+        for one in kept.into_values() {
+            match one {
+                Kept::Found(found) => hits.extend(found),
+                Kept::Unsure(row) => unsure.push(*row),
             }
         }
         let bytes = unsure.iter().map(|row| row.size);
         if bytes.fold(0, i64::saturating_add) > self.limits.bytes {
             return Err(SearchLimit::Bytes.into());
         }
-        hits.extend(self.open(&search, unsure).await?);
+        hits.extend(self.open(&search, unsure, room).await?);
         let most = usize::try_from(self.limits.occurrences).unwrap_or(usize::MAX);
         if search.expand && hits.len() > most {
             return Err(SearchLimit::Occurrences.into());
         }
-        Ok(blocking(move || sorted(hits, &search.sort)).await?)
+        Ok(blocking(room, move || {
+            hits.sort_unstable();
+            let hits = hits.into_iter().map(|hit| EventHit {
+                object: CalendarRecordId::new("calendar_object", hit.id),
+                instance: hit.instance,
+            });
+            hits.collect()
+        })
+        .await?)
     }
 
     /// Événements des agendas que ce qui est en clair n'écarte pas.
-    async fn scan(&self, search: &Arc<EventSearch>) -> Result<Kept, SearchError> {
+    async fn scan<R: Room>(
+        &self,
+        search: &Arc<EventSearch>,
+        room: &mut R,
+    ) -> Result<BTreeMap<String, Kept>, SearchError> {
         let filter = &search.filter;
         let mut calendars = search.calendars.clone();
         let one = filter.required(&|condition| match condition {
@@ -363,7 +372,7 @@ impl CalendarSearch {
             EventCondition::Uid(uid) => Some(uid.clone()),
             _ => None,
         });
-        let mut kept = Kept::new();
+        let mut kept = BTreeMap::new();
         // Aucun agenda, ou un `uid` que rien ne porte : la base n'en range ni de vide, ni d'aussi long
         let is_possible = |uid: &String| (1..=MAX_UID).contains(&uid.chars().count());
         if calendars.is_empty() || !uid.as_ref().is_none_or(is_possible) {
@@ -376,9 +385,10 @@ impl CalendarSearch {
             uid,
             after: None,
             limit: Some(PAGE),
+            max_bytes: Some(PAGE_BYTES),
             person: Some(search.person()),
         };
-        let mut scanned = 0;
+        let (mut scanned, mut unsure) = (0, 0);
         loop {
             let page = self.store.object_scan(params.clone()).await;
             let page = page.map_err(CalendarError::from)?;
@@ -386,26 +396,30 @@ impl CalendarSearch {
             if scanned > self.limits.scanned {
                 return Err(SearchLimit::Scanned.into());
             }
-            let search = search.clone();
-            kept = blocking(move || {
-                let by_start = search.sorts_by_start();
-                for row in page.items {
+            let mut rest = page.items;
+            while !rest.is_empty() {
+                let next = rest.split_off(rest.len().min(JUDGED));
+                let rows = std::mem::replace(&mut rest, next);
+                let search = search.clone();
+                let judged = blocking(room, move || {
+                    let judged = rows.into_iter().map(|row| clear(row, &search));
+                    judged.collect::<Result<Vec<_>, CalendarError>>()
+                });
+                let judged = judged.await??;
+                let held = judged.iter().filter_map(|(_, one)| one.as_ref());
+                room.take(held.map(Kept::bytes).sum())?;
+                for (id, one) in judged {
                     // Modifié entre deux pages, un événement revient : le dernier lu vaut
-                    let id = row.id.to_sql();
-                    match search.filter.judge(&mut |one| one.judge(&row)) {
-                        Some(false) => kept.remove(&id),
-                        answer => {
-                            // Le texte seul dit aussi le début, s'il faut trier dessus
-                            let ready = !by_start || exact(&row).is_some();
-                            kept.insert(id, (row, answer.is_some() && ready))
-                        }
+                    unsure += usize::from(matches!(one, Some(Kept::Unsure(_))));
+                    let before = match one {
+                        Some(one) => kept.insert(id, one),
+                        None => kept.remove(&id),
                     };
+                    unsure -= usize::from(matches!(before, Some(Kept::Unsure(_))));
                 }
-                kept
-            })
-            .await?;
-            if kept.values().filter(|(_, found)| !found).count() > self.limits.opened {
-                return Err(SearchLimit::Opened.into());
+                if unsure > self.limits.opened {
+                    return Err(SearchLimit::Opened.into());
+                }
             }
             params.after = page.next;
             if params.after.is_none() {
@@ -415,10 +429,11 @@ impl CalendarSearch {
     }
 
     /// Ceux dont le texte remplit le filtre.
-    async fn open(
+    async fn open<R: Room>(
         &self,
         search: &Arc<EventSearch>,
         mut rest: Vec<EventRow>,
+        room: &mut R,
     ) -> Result<Vec<Hit>, SearchError> {
         let mut hits = Vec::new();
         // Sans développer, une série ne rend qu'une date par question
@@ -427,7 +442,7 @@ impl CalendarSearch {
             false => u32::MAX,
         };
         let mut budget = Budget::new(self.limits.work, occurrences);
-        let (mut own, mut bytes) = (None, 0_usize);
+        let (mut own, mut bytes, mut reading) = (None, 0_usize, 0);
         let most = usize::try_from(self.limits.bytes).unwrap_or(usize::MAX);
         while !rest.is_empty() {
             let asked = rest.iter().take(TEXTS).map(|row| row.id.clone());
@@ -449,7 +464,8 @@ impl CalendarSearch {
             if own.is_none() && page.calendars.iter().any(is_shared) {
                 own = Some(self.addresses(search).await?);
             }
-            let readers = readers(page.calendars, own.as_deref().unwrap_or_default());
+            let mine = own.clone().unwrap_or_default();
+            let readers = readers(page.calendars, &mine);
             let next = rest.split_off(read.len().min(rest.len()));
             let mut opened = Vec::with_capacity(read.len());
             for (row, one) in std::mem::replace(&mut rest, next).into_iter().zip(read) {
@@ -482,12 +498,17 @@ impl CalendarSearch {
                     reader: reader.clone(),
                 });
             }
+            // Les textes sont lus l'un après l'autre : la place du plus gros suffit
+            let heaviest = opened.iter().map(Opened::weight).max().unwrap_or_default();
+            room.take(heaviest.saturating_sub(reading))?;
+            reading = reading.max(heaviest);
             let count = u64::try_from(opened.len()).unwrap_or(u64::MAX);
             self.counters.opened.fetch_add(count, Relaxed);
             let search = search.clone();
-            let judged = blocking(move || judge_all(&opened, &search, budget)).await?;
+            let judged = blocking(room, move || judge_all(&opened, &search, budget)).await?;
             let (found, unreadable, left) = judged.ok_or(SearchLimit::Occurrences)?;
             self.counters.unreadable.fetch_add(unreadable, Relaxed);
+            room.take(found.iter().map(Hit::bytes).sum())?;
             hits.extend(found);
             budget = left;
         }
@@ -495,52 +516,67 @@ impl CalendarSearch {
     }
 
     /// Adresses de la personne qui cherche.
-    async fn addresses(&self, search: &EventSearch) -> Result<Vec<Address>, CalendarError> {
+    async fn addresses(&self, search: &EventSearch) -> Result<Arc<[Address]>, CalendarError> {
         let params = ScheduleContextParams {
             person: search.person(),
             calendar: None,
         };
         let found = self.store.schedule_context(params).await?;
-        Ok(addresses(&found.addresses))
+        Ok(addresses(&found.addresses).into())
     }
 }
 
 /// Qui lit chaque agenda.
-fn readers(calendars: Vec<FoundCalendar>, own: &[Address]) -> HashMap<String, Arc<Reader>> {
+fn readers(calendars: Vec<FoundCalendar>, own: &Arc<[Address]>) -> HashMap<String, Arc<Reader>> {
     let readers = calendars.into_iter().map(|one| {
         let reader = Reader {
             level: one.level,
-            own: own.to_vec(),
-            owner: addresses(&one.addresses),
+            own: own.clone(),
+            owner: addresses(&one.addresses).into(),
         };
         (one.id.to_sql(), Arc::new(reader))
     });
     readers.collect()
 }
 
-fn addresses(texts: &[String]) -> Vec<Address> {
-    texts.iter().filter_map(|text| Address::new(text)).collect()
-}
-
-/// Travail hors de la boucle asynchrone.
-async fn blocking<T: Send + 'static>(
+/// Travail hors de la boucle asynchrone. Il emporte toute la place de la recherche, et la rend avec son
+/// résultat ; si personne ne l'attend plus, une fois ce résultat libéré.
+async fn blocking<R: Room, T: Send + 'static>(
+    room: &mut R,
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, CalendarError> {
-    let done = tokio::task::spawn_blocking(work).await;
-    done.map_err(|_| CalendarError::Interrupted)
+    let held = room.hand_over();
+    let done = tokio::task::spawn_blocking(move || (work(), held)).await;
+    let (done, held) = done.map_err(|_| CalendarError::Interrupted)?;
+    room.take_back(held);
+    Ok(done)
 }
 
-/// Réponses d'un événement trouvé sans son texte.
-fn clear(row: &EventRow) -> Vec<Hit> {
-    let start = row.exact.as_deref().and_then(<[_]>::first);
-    let start = start.and_then(timestamp);
-    match &row.instances {
-        None => vec![Hit::new(row, None, start)],
+/// Événement jugé sur ce qui est en clair, et son identifiant ; `None` : écarté.
+fn clear(row: EventRow, search: &EventSearch) -> Result<(String, Option<Kept>), CalendarError> {
+    let id = name(&row)?;
+    let answer = search.filter.judge(&mut |one| one.judge(&row));
+    if answer == Some(false) {
+        return Ok((id, None));
+    }
+    let start = exact(&row).map(|(start, _)| start);
+    // Le texte seul dit aussi le début, s'il faut trier dessus
+    if answer.is_none() || (start.is_none() && search.sorts_by_start()) {
+        return Ok((id, Some(Kept::Unsure(Box::new(row)))));
+    }
+    let hit = |instance| Hit {
+        key: sort_key(&row, start, &search.sort),
+        id: id.clone(),
+        instance,
+    };
+    let hits = match &row.instances {
+        None => vec![hit(None)],
         Some(instances) => {
             let keys = instances.iter().filter_map(|one| one.parse().ok());
-            keys.map(|key| Hit::new(row, Some(key), start)).collect()
+            keys.map(|key| hit(Some(key))).collect()
         }
-    }
+    };
+    Ok((id, Some(Kept::Found(hits))))
 }
 
 /// Réponses, textes illisibles et budget restant ; `None` : trop de dates.
@@ -558,23 +594,4 @@ fn judge_all(
         }
     }
     Some((hits, unreadable, budget))
-}
-
-fn sorted(mut hits: Vec<Hit>, sort: &[EventSort]) -> Vec<EventHit> {
-    hits.sort_unstable_by(|one, other| {
-        let mut orders = sort.iter().map(|sort| {
-            let order = one.compared(other, sort.by);
-            if sort.descending {
-                order.reverse()
-            } else {
-                order
-            }
-        });
-        let first = orders.find(|order| *order != Ordering::Equal);
-        first.unwrap_or_else(|| {
-            let ids = (&one.id, one.found.instance);
-            ids.cmp(&(&other.id, other.found.instance))
-        })
-    });
-    hits.into_iter().map(|hit| hit.found).collect()
 }

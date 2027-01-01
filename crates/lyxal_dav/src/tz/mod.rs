@@ -17,3 +17,8 @@ pub use resolve::{calendar_zone, ZoneMatch, ZoneOrigin, ZoneResolver};
 pub(crate) use resolve::{known_zone, offset_differs};
 pub use write::time_zone_component;
 pub use zone::Zone;
+
+/// Version de la base IANA embarquée (`2026a`) : des dates calculées peuvent changer avec elle.
+pub fn database_version() -> &'static str {
+    jiff_tzdb::VERSION.unwrap_or_default()
+}

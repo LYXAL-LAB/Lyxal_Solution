@@ -46,6 +46,23 @@ impl CalendarError {
         }
     }
 
+    /// Vrai si refaire l'appel peut réussir.
+    pub fn is_retryable(&self) -> bool {
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Call(LyxalCallError::Business(refusal)) => refusal.retryable,
+                LyxalSurrealError::Call(_) => false,
+                other => {
+                    other.is_transient_conflict()
+                        || other.transport_info().is_some_and(|info| info.retryable)
+                }
+            },
+            Self::Secrets(error) => error.is_retryable(),
+            Self::Memory => true,
+            Self::Mail(_) | Self::Crypto(_) | Self::Unreadable | Self::Interrupted => false,
+        }
+    }
+
     /// Code stable, pour le journal.
     pub fn code(&self) -> String {
         match self {
