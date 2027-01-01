@@ -29,8 +29,6 @@
 //! services des tests. L'heure vient d'une horloge injectée ([`PushClock`]). Tous les appels
 //! passent par `lyxal_outbound` (TLS de `lyxal_crypto`, HTTP/2 seulement pour APNs).
 
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use base64::Engine;
 use lyxal_crypto::{
     webpush_encrypt, EcdsaP256SigningKey, RsaSigningKey, SecretBytes, SecretString,
     WEBPUSH_OVERHEAD_BYTES,
@@ -38,9 +36,10 @@ use lyxal_crypto::{
 use lyxal_outbound::auth::oauth2::{
     jwt_bearer, jwt_bearer_assertion, JwtClaims, TokenCache, TokenError,
 };
+use lyxal_outbound::auth::vapid;
 use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION};
 use lyxal_outbound::{
-    bearer_header, jws_compact, sensitive_header, Body, BodyRead, Destination, FixedUrl, HostRule,
+    bearer_header, jws_compact, sensitive_header, Body, BodyRead, Destination, FixedUrl,
     HttpSettings, HttpVersion, Method, OutboundClient, OutboundRequest, Url,
 };
 use serde::Deserialize;
@@ -70,22 +69,10 @@ pub const APNS_SANDBOX_URL: &str = "https://api.sandbox.push.apple.com/3/device/
 pub const MAX_PUSH_PAYLOAD_BYTES: usize = 4096 - WEBPUSH_OVERHEAD_BYTES;
 /// Durée de conservation d'une notification par le service push (TTL, expiration APNs).
 pub const PUSH_TTL_SECONDS: i64 = 86_400;
-/// Durée de vie d'un jeton VAPID (24 h au plus, RFC 8292).
-pub const VAPID_LIFETIME_SECONDS: i64 = 12 * 3600;
 /// Durée de vie demandée pour le jeton du compte de service Google.
 pub const FCM_ASSERTION_SECONDS: i64 = 3600;
 /// Renouvellement du jeton du fournisseur APNs (Apple : entre 20 et 60 minutes).
 pub const APNS_TOKEN_RENEWAL_SECONDS: i64 = 50 * 60;
-
-/// Services push connus de Web Push (mêmes listes que `fn::notification_endpoint_official_hosts`).
-pub const WEBPUSH_HOSTS: HostRule<'static> = HostRule::Listed {
-    exact: &[
-        "fcm.googleapis.com",
-        "updates.push.services.mozilla.com",
-        "web.push.apple.com",
-    ],
-    suffixes: &[".push.services.mozilla.com", ".notify.windows.com"],
-};
 
 /// Horloge des jetons : secondes Unix (injectée par les tests).
 pub type PushClock = Arc<dyn Fn() -> i64 + Send + Sync>;
@@ -421,20 +408,6 @@ fn es256(key: &EcdsaP256SigningKey) -> impl FnOnce(&[u8]) -> Result<Vec<u8>, Pro
     }
 }
 
-/// Jeton VAPID (RFC 8292) pour l'origine `audience` du service push.
-pub fn vapid_token(
-    key: &EcdsaP256SigningKey,
-    audience: &str,
-    subject: &str,
-    now: i64,
-) -> Result<SecretString, ProviderError> {
-    jws_compact(
-        &json!({ "typ": "JWT", "alg": "ES256" }),
-        &json!({ "aud": audience, "exp": now + VAPID_LIFETIME_SECONDS, "sub": subject }),
-        es256(key),
-    )
-}
-
 /// Jeton du fournisseur APNs (`kid`, `iss` : équipe, `iat`).
 pub fn apns_token(
     key: &EcdsaP256SigningKey,
@@ -447,11 +420,6 @@ pub fn apns_token(
         &json!({ "iss": team_id, "iat": now }),
         es256(key),
     )
-}
-
-/// Origine (`schéma://hôte[:port]`) d'une adresse : audience du jeton VAPID.
-fn origin(url: &Url) -> String {
-    url.origin().ascii_serialization()
 }
 
 /// Adresses des services push.
@@ -669,13 +637,12 @@ impl PushApi {
         message: &PushMessage,
     ) -> Result<ProviderReceipt, PushFailure> {
         let subject = setting(&integration.settings.vapid_subject, "vapid_subject")?;
-        let public = URL_SAFE_NO_PAD.encode(key.public_key_uncompressed());
         // La clé donnée aux navigateurs doit être celle de la clé privée du coffre-fort
         if integration
             .settings
             .vapid_public_key
             .as_deref()
-            .is_some_and(|configured| configured != public)
+            .is_some_and(|configured| configured != vapid::public_key(key))
         {
             return Err(ProviderError::configuration(
                 "clé publique VAPID différente de la clé privée du coffre-fort",
@@ -684,7 +651,8 @@ impl PushApi {
         }
         let url = Url::parse(endpoint.expose_secret())
             .map_err(|_| ProviderError::configuration("adresse Web Push illisible"))?;
-        let token = vapid_token(key, &origin(&url), subject, self.now())?;
+        let authorization = vapid::authorization(key, &url, subject, self.now())
+            .map_err(|_| ProviderError::secret("signature ES256 impossible"))?;
         let plaintext = serde_json::to_vec(&message.content())
             .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
         let body = webpush_encrypt(p256dh, auth, &plaintext).map_err(|error| match error {
@@ -693,13 +661,7 @@ impl PushApi {
             _ => PushFailure::device(DeviceRemoval::Invalid, "clés du navigateur refusées"),
         })?;
         let mut headers = HeaderMap::new();
-        headers.insert(
-            AUTHORIZATION,
-            sensitive_header(&zeroize::Zeroizing::new(format!(
-                "vapid t={}, k={public}",
-                token.expose_secret()
-            )))?,
-        );
+        headers.insert(AUTHORIZATION, authorization);
         headers.insert(
             HeaderName::from_static("content-encoding"),
             HeaderValue::from_static("aes128gcm"),
@@ -717,7 +679,7 @@ impl PushApi {
             Method::POST,
             Destination::UserChosen {
                 url: endpoint.expose_secret(),
-                hosts: WEBPUSH_HOSTS,
+                hosts: vapid::PUSH_SERVICES,
                 allowed_hosts: &[],
             },
         )
@@ -1061,6 +1023,8 @@ pub fn apns_refusal(status: u16, reason: &str) -> PushFailure {
 #[allow(clippy::expect_used, clippy::unwrap_used)]
 mod tests {
     use super::*;
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    use base64::Engine;
 
     fn message(body: &str) -> PushMessage {
         PushMessage {
@@ -1196,7 +1160,7 @@ mod tests {
     }
 
     #[test]
-    fn tokens_have_the_expected_claims() {
+    fn the_apns_token_has_the_expected_claims() {
         let key = EcdsaP256SigningKey::generate().expect("clé");
         let claims = |token: &SecretString| -> (Value, Value) {
             let parts: Vec<&str> = token.expose_secret().split('.').collect();
@@ -1211,16 +1175,6 @@ mod tests {
             );
             (decode(parts[0]), decode(parts[1]))
         };
-        let url =
-            Url::parse("https://updates.push.services.mozilla.com/wpush/v2/abc").expect("url");
-        let vapid =
-            vapid_token(&key, &origin(&url), "mailto:contact@alpha.test", 1_000).expect("jeton");
-        let (header, body) = claims(&vapid);
-        assert_eq!(header, json!({ "typ": "JWT", "alg": "ES256" }));
-        assert_eq!(
-            body,
-            json!({ "aud": "https://updates.push.services.mozilla.com", "exp": 1_000 + 12 * 3600, "sub": "mailto:contact@alpha.test" })
-        );
         let apns = apns_token(&key, "ABC123DEFG", "ABCDE12345", 2_000).expect("jeton");
         let (header, body) = claims(&apns);
         assert_eq!(header, json!({ "alg": "ES256", "kid": "ABC123DEFG" }));

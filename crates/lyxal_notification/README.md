@@ -629,8 +629,8 @@ données.
   adresses fixes,
   `PushEndpoints::local` et `PushApi::for_local_tests` réservés aux faux services ; horloge
   injectée `PushClock`), `PushCredentials` (clé VAPID `{ private_key }`, fichier du compte de
-  service Google, clé APNs `{ key_id, private_key }`, `Debug` masqué), jetons `vapid_token`,
-  `apns_token` (ES256, `lyxal_crypto::EcdsaP256SigningKey`, JWS par `lyxal_outbound::jws_compact`),
+  service Google, clé APNs `{ key_id, private_key }`, `Debug` masqué), en-tête VAPID et
+  services Web Push connus de `lyxal_outbound::auth::vapid`, jeton `apns_token` (ES256, `lyxal_crypto::EcdsaP256SigningKey`, JWS par `lyxal_outbound::jws_compact`),
   jeton d'accès FCM obtenu par l'assertion RS256 du compte de service
   (`lyxal_outbound::auth::oauth2::jwt_bearer_assertion` et `jwt_bearer`, RFC 7523), jeton d'accès
   FCM et jeton du fournisseur APNs gardés en mémoire (`lyxal_outbound::auth::oauth2::TokenCache`,
